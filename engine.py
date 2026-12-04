@@ -1,0 +1,306 @@
+"""콕콕 판정·점수 엔진 — LLM 없이 규칙 코드로만 계산한다(같은 입력 → 같은 출력)."""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timedelta
+from urllib.parse import quote
+
+DATA_PATH = os.environ.get(
+    "KOKKOK_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "opportunities.json")
+)
+DEMO_TODAY = "2026-12-08"  # 데모 모드 기준일(재현성용). 실시간 모드는 실제 날짜를 넘긴다.
+
+with open(DATA_PATH, encoding="utf-8") as f:
+    OPPS: list[dict] = json.load(f)
+BY_ID = {o["id"]: o for o in OPPS}
+
+PRESETS = {
+    "A": {
+        "name": "프로필 A — 광주 4학년 취준생",
+        "residence": "광주", "school_region": "광주", "status": "졸업예정", "grade": 4,
+        "age": 25, "major": "컴퓨터공학", "gpa": None, "unemployed": True,
+        "certs": ["정보처리기사", "SQLD"], "interests": ["IT", "데이터", "AI", "공공기관"],
+    },
+    "B": {
+        "name": "프로필 B — 서울 2학년 재학생",
+        "residence": "서울", "school_region": "서울", "status": "재학", "grade": 2,
+        "age": 21, "major": "경영학", "gpa": 3.8, "unemployed": True,
+        "certs": [], "interests": ["마케팅", "정책", "창업", "영상"],
+    },
+}
+
+REGION_ALIAS = {
+    "광주": ["광주", "광주광역시", "전남광주"], "전남": ["전남", "전라남도", "전남광주"],
+    "서울": ["서울", "서울특별시"], "경기": ["경기", "경기도"], "강원": ["강원", "강원도", "강원특별자치도"],
+    "충남": ["충남", "충청남도"], "충북": ["충북", "충청북도"], "제주": ["제주", "제주특별자치도"],
+    "부산": ["부산"], "울산": ["울산"], "경남": ["경남", "경상남도"],
+}
+
+
+def _norm_region(r: str | None) -> str | None:
+    if not r:
+        return None
+    r = r.strip()
+    for k, al in REGION_ALIAS.items():
+        if any(r.startswith(a) for a in al):
+            return k
+    return r
+
+
+def _today(today: str | None) -> datetime:
+    if today:
+        return datetime.fromisoformat(today[:10])
+    return datetime.fromisoformat(DEMO_TODAY)
+
+
+def _deadline(o: dict) -> datetime | None:
+    d = o.get("deadline")
+    return datetime.fromisoformat(d) if d else None
+
+
+def resolve_profile(profile: dict | str | None) -> dict:
+    """'A'/'B' 또는 dict. dict 안에 preset 키가 있으면 그 위에 덮어쓴다."""
+    if profile is None or profile == "":
+        return dict(PRESETS["A"])
+    if isinstance(profile, str):
+        p = profile.strip().upper().replace("프로필", "").strip()
+        return dict(PRESETS.get(p, PRESETS["A"]))
+    base = dict(PRESETS.get(str(profile.get("preset", "")).upper(), {}))
+    base.update({k: v for k, v in profile.items() if v is not None})
+    return base
+
+
+# ---------------------------------------------------------------- 판정
+def check(o: dict, p: dict) -> dict:
+    c = o.get("conditions") or {}
+    quote_ = o.get("eligibility_text", "")
+    items = []  # (조건, 결과, 이유)
+
+    def add(name, result, why):
+        items.append({"조건": name, "판정": result, "이유": why})
+
+    st = p.get("status")
+    allowed = c.get("status_allowed")
+    if allowed and "무관" not in allowed:
+        eff = list(allowed)
+        if "재학" in allowed and not c.get("exclude_graduating"):
+            eff.append("졸업예정")
+        if c.get("exclude_graduating") and st == "졸업예정":
+            add("학적", "불충족", "졸업예정자는 지원 대상에서 제외")
+        elif st is None:
+            add("학적", "확인 필요", "프로필에 학적 정보 없음")
+        elif st in eff:
+            add("학적", "충족", f"{st} → 허용({'·'.join(allowed)})")
+        else:
+            add("학적", "불충족", f"{st}은(는) 허용 학적({'·'.join(allowed)})이 아님")
+    g = p.get("grade")
+    if c.get("grade_max") is not None:
+        if g is None:
+            add("학년", "확인 필요", "프로필에 학년 없음")
+        elif g <= c["grade_max"]:
+            add("학년", "충족", f"{g}학년 ≤ {c['grade_max']}학년")
+        else:
+            add("학년", "불충족", f"{g}학년 > {c['grade_max']}학년 이하 조건")
+    if c.get("grade_min") is not None:
+        if g is None:
+            add("학년(하한)", "확인 필요", "프로필에 학년 없음")
+        elif g >= c["grade_min"]:
+            add("학년(하한)", "충족", f"{g}학년 ≥ {c['grade_min']}학년")
+        else:
+            add("학년(하한)", "불충족", f"{g}학년 < {c['grade_min']}학년 이상 조건")
+    if c.get("degree_required"):
+        if st == "졸업":
+            add("학위", "충족", "학사 학위 취득")
+        else:
+            add("학위", "불충족", "학사 학위 취득자 한정 — 졸업예정·재학은 불가")
+    a = p.get("age")
+    if c.get("age_min") is not None or c.get("age_max") is not None:
+        lo, hi = c.get("age_min"), c.get("age_max")
+        rng = f"만 {lo if lo is not None else ''}~{hi if hi is not None else ''}세"
+        if a is None:
+            add("나이", "확인 필요", "프로필에 나이 없음")
+        elif (lo is None or a >= lo) and (hi is None or a <= hi):
+            add("나이", "충족", f"만 {a}세 → {rng}")
+        else:
+            add("나이", "불충족", f"만 {a}세 → {rng} 밖")
+    for key, label, pkey in (("region_residence", "거주지", "residence"), ("region_school", "학교 소재지", "school_region")):
+        lst = c.get(key)
+        if lst:
+            want = {_norm_region(x) for x in lst}
+            have = _norm_region(p.get(pkey))
+            if have is None:
+                add(label, "확인 필요", f"프로필에 {label} 없음")
+            elif have in want:
+                add(label, "충족", f"{have} → {'·'.join(lst)}")
+            else:
+                add(label, "불충족", f"{have} → {'·'.join(lst)} 한정")
+    if c.get("majors"):
+        m = p.get("major") or ""
+        if not m:
+            add("전공", "확인 필요", "프로필에 전공 없음")
+        elif any(k in m for k in c["majors"]):
+            add("전공", "충족", f"{m} → {'·'.join(c['majors'])}")
+        else:
+            add("전공", "불충족", f"{m}은(는) {'·'.join(c['majors'])} 계열 한정 조건에 해당하지 않음")
+    if c.get("gpa_min") is not None:
+        gpa = p.get("gpa")
+        if gpa is None:
+            add("성적", "확인 필요", f"평점 {c['gpa_min']}/4.5 이상 조건 — 프로필에 성적 없음")
+        elif gpa >= c["gpa_min"]:
+            add("성적", "충족", f"{gpa} ≥ {c['gpa_min']}")
+        else:
+            add("성적", "불충족", f"{gpa} < {c['gpa_min']}")
+    if c.get("unemployed_required"):
+        u = p.get("unemployed")
+        if u is None:
+            add("취업 여부", "확인 필요", "미취업자 한정 — 프로필에 정보 없음")
+        else:
+            add("취업 여부", "충족" if u else "불충족", "미취업" if u else "취업자는 불가")
+    if c.get("income_required"):
+        add("소득", "확인 필요", "소득 기준은 공식 모의계산·서류로만 확정 가능")
+
+    other = c.get("other") or ""
+    if any(k in other for k in ("보유자만", "이수자", "추천 필요", "한정", "공인영어", "국적")):
+        add("기타 조건", "확인 필요", other[:120])
+
+    results = [i["판정"] for i in items]
+    if "불충족" in results:
+        verdict = "불충족"
+    elif "확인 필요" in results:
+        verdict = "확인 필요"
+    else:
+        verdict = "충족"
+    return {"판정": verdict, "근거_원문": quote_, "조건별": items, "참고": c.get("other")}
+
+
+# ---------------------------------------------------------------- 점수
+def score(o: dict, p: dict, verdict: str) -> dict:
+    amt = o.get("benefit_max_krw")
+    if amt is None:
+        b = 10
+    elif amt >= 3_000_000:
+        b = 30
+    elif amt >= 1_000_000:
+        b = 24
+    elif amt >= 500_000:
+        b = 18
+    elif amt >= 100_000:
+        b = 12
+    else:
+        b = 8
+    w = o.get("winners")
+    if w is None:
+        s = 12
+    elif w >= 100:
+        s = 25
+    elif w >= 30:
+        s = 20
+    elif w >= 10:
+        s = 15
+    elif w >= 3:
+        s = 10
+    else:
+        s = 5
+    if o.get("lottery"):
+        s = min(25, s + 3)
+    e = {"form": 25, "short": 20, "document": 12, "interview": 8}.get(o.get("effort"), 12)
+    tags = set(o.get("tags") or [])
+    interests = set(p.get("interests") or [])
+    if tags & interests:
+        i = 20
+    elif "전공무관" in tags:
+        i = 10
+    else:
+        i = 5
+    pen = 10 if verdict == "확인 필요" else 0
+    total = b + s + e + i - pen
+    return {"점수": total, "식": f"혜택 {b} + 선발 {s} + 준비 {e} + 관심 {i} − 확인필요 {pen} = {total}",
+            "혜택": b, "선발": s, "준비": e, "관심": i, "감점": pen}
+
+
+def _brief(o: dict, today: datetime) -> dict:
+    dl = _deadline(o)
+    dday = None if dl is None else (dl.date() - today.date()).days
+    return {"id": o["id"], "분야": o["category"], "공고명": o["title"], "주최": o["organizer"],
+            "혜택": o["benefit_text"], "마감": o.get("deadline") or "상시", "D-day": ("상시" if dday is None else f"D-{dday}" if dday > 0 else "D-day" if dday == 0 else "마감"),
+            "지역": o.get("region"), "링크": o["url"]}
+
+
+def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10, exclude_ids=None, keyword: str = "") -> dict:
+    p = resolve_profile(profile)
+    t = _today(today)
+    ex = set(exclude_ids or [])
+    ok, need, no = [], [], []
+    for o in OPPS:
+        if o["id"] in ex:
+            continue
+        if category and category not in o["category"]:
+            continue
+        if keyword and keyword not in (o["title"] + o["organizer"] + " ".join(o.get("tags") or [])):
+            continue
+        dl = _deadline(o)
+        if dl and dl.date() < t.date():
+            continue
+        ch = check(o, p)
+        sc = score(o, p, ch["판정"])
+        row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"],
+               "근거_원문": ch["근거_원문"], "조건별": ch["조건별"]}
+        (ok if ch["판정"] == "충족" else need if ch["판정"] == "확인 필요" else no).append(row)
+
+    def key(r):
+        d = r["마감"] if r["마감"] != "상시" else "9999"
+        return (d, -r["점수"], r["공고명"])
+
+    cand = sorted(ok + need, key=key)[: max(1, int(top_n))]
+    return {
+        "기준일": t.date().isoformat(), "모드": "데모(기준일 고정)" if not today else "실시간",
+        "프로필": p, "지원가능": cand,
+        "제외": [{"id": r["id"], "공고명": r["공고명"],
+                 "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)],
+        "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no)},
+        "정렬규칙": "마감 빠른 순 → 점수 높은 순 → 공고명",
+    }
+
+
+def checklist(opp_id: str) -> dict:
+    o = BY_ID[opp_id]
+    return {"공고명": o["title"], "제출방법": o.get("how_to_apply"), "서류": o.get("documents") or [],
+            "링크": o["url"], "마감": o.get("deadline")}
+
+
+def calendar(opp_id: str, reminders: list[int] | None = None, today: str = "") -> dict:
+    o = BY_ID[opp_id]
+    dl = _deadline(o)
+    if not dl:
+        return {"공고명": o["title"], "안내": "상시 접수라 마감 일정이 없습니다."}
+    t = _today(today)
+    rem = [r for r in (reminders or [7, 3, 1]) if (dl - timedelta(days=r)).date() >= t.date()]
+    start = dl.strftime("%Y%m%dT%H%M00")
+    end = (dl + timedelta(minutes=30)).strftime("%Y%m%dT%H%M00")
+    title = f"[콕콕] {o['title']} 마감"
+    details = f"{o['benefit_text']}\n신청: {o.get('how_to_apply') or ''}\n원문: {o['url']}"
+    gcal = ("https://calendar.google.com/calendar/render?action=TEMPLATE"
+            f"&text={quote(title)}&dates={start}/{end}&ctz=Asia/Seoul&details={quote(details)}")
+    alarms = "".join(
+        f"BEGIN:VALARM\nTRIGGER:-P{r}D\nACTION:DISPLAY\nDESCRIPTION:{title} D-{r}\nEND:VALARM\n" for r in rem)
+    ics = ("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//kokkok//KR\nBEGIN:VEVENT\n"
+           f"UID:{o['id']}@kokkok\nDTSTART;TZID=Asia/Seoul:{start}\nDTEND;TZID=Asia/Seoul:{end}\n"
+           f"SUMMARY:{title}\nURL:{o['url']}\n{alarms}END:VEVENT\nEND:VCALENDAR")
+    return {"제목": title, "일시": dl.strftime("%Y-%m-%d %H:%M"),
+            "알림": [f"D-{r} ({(dl - timedelta(days=r)).strftime('%m/%d')})" for r in rem],
+            "구글캘린더_추가_링크": gcal, "ics": ics}
+
+
+def briefing(ids: list[str], profile=None, today: str = "") -> str:
+    t = _today(today)
+    p = resolve_profile(profile)
+    lines = [f"📌 이번 주 콕 {len(ids)}건 · {t.date().isoformat()} 기준"]
+    for n, i in enumerate(ids, 1):
+        o = BY_ID[i]
+        ch = check(o, p)
+        sc = score(o, p, ch["판정"])
+        b = _brief(o, t)
+        lines.append(f"{n}. {sc['점수']}점 {o['title']} · {b['D-day']} · {o['url']}")
+    lines.append("— 콕콕이 자격 원문까지 확인했어요")
+    return "\n".join(lines)

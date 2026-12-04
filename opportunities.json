@@ -1,0 +1,1401 @@
+[
+ {
+  "id": "C01",
+  "category": "공모전",
+  "title": "제1회 기프트하다 슬로건 공모전",
+  "organizer": "기프트하다",
+  "url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=030210001&str_no=202611270004",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T23:59",
+  "announce": "2027-01-15",
+  "benefit_text": "대상 1명 상금 5만 원",
+  "benefit_max_krw": 50000,
+  "winners": 1,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "글쓰기",
+   "마케팅",
+   "전공무관"
+  ],
+  "eligibility_text": "제한 없음 (누구나, 1인 최대 3건)",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ]
+  },
+  "documents": [
+   {
+    "name": "슬로건(20자 이내)+짧은 설명(3줄 이내)+이름·연락처",
+    "how": "이메일 본문 작성"
+   }
+  ],
+  "how_to_apply": "이메일 접수(참가비 없음), 메일 제목 [슬로건 공모] 이름"
+ },
+ {
+  "id": "C02",
+  "category": "공모전",
+  "title": "'2027년 제60회 단종문화제' 슬로건 공모전",
+  "organizer": "영월문화관광재단",
+  "url": "https://thinkyou.co.kr/contest/68331/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-17T23:59",
+  "announce": "2026-12-24",
+  "benefit_text": "대상 100만 원 1명 등 총 5명(대상100·최우수50·우수30·장려10만 원×2)",
+  "benefit_max_krw": 1000000,
+  "winners": 5,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "글쓰기",
+   "마케팅",
+   "전공무관"
+  ],
+  "eligibility_text": "단종문화제에 관심있는 국민",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ]
+  },
+  "documents": [
+   {
+    "name": "슬로건(한글 10자 이내)+작품 설명(공백 포함 300자 이내)",
+    "how": "네이버폼 입력"
+   }
+  ],
+  "how_to_apply": "온라인(네이버폼) 접수, 1인 1개, 무료"
+ },
+ {
+  "id": "C03",
+  "category": "공모전",
+  "title": "남녀공학 전환 제주중앙여중 교명 공모",
+  "organizer": "제주중앙여자중학교",
+  "url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=030210001&str_no=202612030021",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-18T18:00",
+  "announce": "2027-01-11",
+  "benefit_text": "최우수상 1명 50만 원, 우수상 2명 20만 원, 장려상 3명 5만 원",
+  "benefit_max_krw": 500000,
+  "winners": 6,
+  "lottery": false,
+  "effort": "form",
+  "region": "제주",
+  "tags": [
+   "글쓰기",
+   "전공무관"
+  ],
+  "eligibility_text": "참여자격 제한 없음",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ]
+  },
+  "documents": [],
+  "how_to_apply": "온라인 링크 또는 QR 코드로 접수(무료). 발표일은 '2027.1.11 이후 개별 통지'"
+ },
+ {
+  "id": "C04",
+  "category": "공모전",
+  "title": "1004섬 분재정원 새 이름 공모",
+  "organizer": "신안군",
+  "url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=030210001&str_no=202611240019",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-23T18:00",
+  "announce": null,
+  "benefit_text": "최우수 100만 원 1명, 우수 50만 원 1명, 장려 20만 원 2명(1004섬신안 상품권)",
+  "benefit_max_krw": 1000000,
+  "winners": 4,
+  "lottery": false,
+  "effort": "short",
+  "region": "전남",
+  "tags": [
+   "글쓰기",
+   "환경",
+   "전공무관"
+  ],
+  "eligibility_text": "전국민",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "원문에 거주지 제한 문구 없음. 방문 접수 불가"
+  },
+  "documents": [
+   {
+    "name": "붙임2 새 이름 공모 제안서 1부",
+    "how": "신안군 홈페이지에서 내려받아 작성"
+   }
+  ],
+  "how_to_apply": "이메일(jinsb0319@korea.kr) 접수, 제목 '1004섬 분재정원 새 이름 공모-제안자 성명', 전화번호 필수. 발표는 '2026. 2월중'으로 표기(연도 불명확)"
+ },
+ {
+  "id": "C05",
+  "category": "공모전",
+  "title": "사랑의열매 배분사업 아이디어 공모전",
+  "organizer": "사회복지공동모금회(후원: 보건복지부)",
+  "url": "https://thinkyou.co.kr/contest/68086/",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-15T23:59",
+  "announce": null,
+  "benefit_text": "대상 200만 원(보건복지부 장관상) 등 총 7건(최우수 100만 원×2, 우수 50만 원×4)",
+  "benefit_max_krw": 2000000,
+  "winners": 7,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "사회공헌",
+   "정책",
+   "전공무관"
+  ],
+  "eligibility_text": "사회문제 해결에 관심이 있는 국민 누구나 (개인, 팀(5인 이내), 기관 단위 신청 가능)",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "팀 5인 이내"
+  },
+  "documents": [
+   {
+    "name": "배분사업 아이디어 제안서(A4 2매)",
+    "how": "공모전 홈페이지 양식"
+   },
+   {
+    "name": "개인정보 제공 동의서",
+    "how": "팀은 대표·팀원 동의서를 한 압축파일로"
+   }
+  ],
+  "how_to_apply": "공모전 홈페이지(www.chest-contest.co.kr) 접수. 결과발표 2027년 3월 중"
+ },
+ {
+  "id": "C06",
+  "category": "공모전",
+  "title": "제2회 가장 4적인 공모전(4컷 만화)",
+  "organizer": "할아버지",
+  "url": "https://thinkyou.co.kr/contest/68451/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T16:00",
+  "announce": null,
+  "benefit_text": "총상금 100만 원, '베스트 4' 타이틀",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "디자인",
+   "전공무관"
+  ],
+  "eligibility_text": "대상: 제한없음 (씽유 메타 설명; 세부 자격은 공모요강 확인 필요)",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ]
+  },
+  "documents": [
+   {
+    "name": "4컷 만화 1인 1작품",
+    "how": "구글폼 첨부"
+   }
+  ],
+  "how_to_apply": "구글폼 접수(이메일만 제출은 불인정, 구글 로그인 필요). 결과발표 2027년 1월 중"
+ },
+ {
+  "id": "C07",
+  "category": "공모전",
+  "title": "[데이콘] 월간 해커톤: HUMAN IN THE LOOP",
+  "organizer": "데이콘",
+  "url": "https://thinkyou.co.kr/contest/68418/",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-04T23:59",
+  "announce": null,
+  "benefit_text": "총 상금 100만 원(대상 60만·최우수 30만·우수 10만 원)",
+  "benefit_max_krw": 600000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "IT",
+   "AI",
+   "데이터"
+  ],
+  "eligibility_text": "일반인, 학생 등 누구나 참가 가능",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ]
+  },
+  "documents": [],
+  "how_to_apply": "공모전 사이트(https://teaser.daker.ai/dacon-human-in-the-loop) 접수"
+ },
+ {
+  "id": "C08",
+  "category": "공모전",
+  "title": "한국벤처투자 '스타트업에 날개를!' 대국민 AI 영상 공모전",
+  "organizer": "한국벤처투자",
+  "url": "https://www.wevity.com/index.php?c=find&cidx=20&gbn=viewok&gp=1&gub=1&ix=112682&s=1",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-29T23:59",
+  "announce": null,
+  "benefit_text": "총상금 500만 원(온누리상품권), 대상 부문별 100만 원, 총 10편 시상",
+  "benefit_max_krw": 1000000,
+  "winners": 10,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "AI",
+   "영상",
+   "창업",
+   "금융"
+  ],
+  "eligibility_text": "대한민국 국민 누구나(개인 또는 3인 이하 팀, 1인·팀당 1편)",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "개인 또는 3인 이하 팀, 1인·팀당 1편. 1분 내외 세로형(9:16) 영상, AI 활용 문구 3초 이상 삽입, 한국벤처투자 CI 삽입, 실존 기업·인물 사용 불가"
+  },
+  "documents": [
+   {
+    "name": "AI 영상(MP4 권장, 1080*1920 이상)",
+    "how": "구글폼 업로드"
+   }
+  ],
+  "how_to_apply": "접수 구글폼(https://forms.gle/PGU8wjnJG8icdeMu5). 주최 공지: kvic.or.kr 공지 id=5251. 목록 페이지에는 상금이 다르게 표기돼 본문 기준으로 기재"
+ },
+ {
+  "id": "C09",
+  "category": "공모전",
+  "title": "뉴테이크 AI 영상 공모전 - NEW TAKE ON AI",
+  "organizer": "뉴테이크(주관: 스튜디오프리윌루전 AI-Kive)",
+  "url": "https://www.wevity.com/index.php?c=find&cidx=20&gbn=viewok&gp=1&gub=1&ix=112589&s=1",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-05T23:59",
+  "announce": "2027-01-22",
+  "benefit_text": "종합 대상 1팀 현금 1,000만 원+뉴테이크 크레딧 1,000만 원 상당(총상금 5,024만 원 상당)",
+  "benefit_max_krw": 10000000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "AI",
+   "영상",
+   "마케팅"
+  ],
+  "eligibility_text": "만 14세 이상 개인 또는 팀",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "age_min": 14,
+   "other": "출품 시점에 타 공모전 수상 이력이 없어야 함. PASS 본인인증 필요. 접수 시작 2026-12-07 10:00"
+  },
+  "documents": [
+   {
+    "name": "영상(MP4, FHD 이상, 2GB 이내)",
+    "how": "AI-Kive 공모전 페이지 업로드"
+   }
+  ],
+  "how_to_apply": "AI-Kive 공모전 페이지(https://aikive.com/event/801d4e8cf26949ddba0ed968517f1e05)에서 부문 선택 후 제출. 접수는 12/07 시작"
+ },
+ {
+  "id": "C10",
+  "category": "공모전",
+  "title": "2026 AI 플레이 콘텐츠 제작 공모전",
+  "organizer": "중앙대학교 디지털교육지원센터",
+  "url": "https://www.wevity.com/?c=find&s=1&gbn=view&gp=1&ix=111800",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T23:59",
+  "announce": null,
+  "benefit_text": "최우수 30만 원 1명, 우수 20만 원 2명, 장려 10만 원 3명",
+  "benefit_max_krw": 300000,
+  "winners": 6,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "AI",
+   "IT"
+  ],
+  "eligibility_text": "중앙대학교 K-MOOC 강좌를 이수한 누구나",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "중앙대학교 K-MOOC 강좌 이수자 한정(이수 여부 확인 필요)"
+  },
+  "documents": [
+   {
+    "name": "[양식1] 작성본",
+    "how": "공개 구글드라이브 폴더에서 양식 내려받아 작성"
+   }
+  ],
+  "how_to_apply": "구글폼 제출. 접수기간 2026-10-20~12-31"
+ },
+ {
+  "id": "C11",
+  "category": "공모전",
+  "title": "매경 AladdinX AI 창업경진대회",
+  "organizer": "매일경제(주관: 고투엑스)",
+  "url": "https://thinkyou.co.kr/contest/68386/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-20T23:59",
+  "announce": "2027-03-12",
+  "benefit_text": "1위 1,000만 원, 2위 500만 원, 3위 200만 원(총상금 1,700만 원) + AI 앱 제작 크레딧·인턴 기회·투자 피칭 기회",
+  "benefit_max_krw": 10000000,
+  "winners": 3,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "AI",
+   "창업",
+   "IT"
+  ],
+  "eligibility_text": "나이, 직업, 전공, 개발 경험과 관계없이 누구나",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "개인 참가, 선착순 1,000명, 참가비 무료. 1차 경진 2027.1.4~1.17, 2차 2.1~2.14, 파이널·시상 3.12(발표일 칸은 파이널 날짜)"
+  },
+  "documents": [],
+  "how_to_apply": "AladdinX 회원가입 후 공식 대회 홈페이지(https://challenge.aladdinx.app/abouts)에서 참가 신청서 제출"
+ },
+ {
+  "id": "C12",
+  "category": "공모전",
+  "title": "2027 BATCH 공개 오디션 예비 창업자 모집",
+  "organizer": "창업천재단 주식회사",
+  "url": "https://thinkyou.co.kr/contest/68316/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T23:59",
+  "announce": "2027-02-15",
+  "benefit_text": "최소 12개월 육성, 사무공간, 법인 공동 설립, 3억 원 시드 투자",
+  "benefit_max_krw": 300000000,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "전국",
+  "tags": [
+   "창업",
+   "전공무관"
+  ],
+  "eligibility_text": "만 25세 이하 (접수 마감일 기준, 2001년 1월 1일 이후 출생) / 아직 법인을 세우지 않은 예비 창업자 / 고등학생, 대학생, 휴학생, 자퇴생 모두 지원할 수 있습니다",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "age_max": 25,
+   "other": "법인 미설립 예비 창업자. 서류심사 1/4~1/15, 인터뷰 1/20~22, 72시간 미션 1/25~28, 오디션 2/3, 최종 발표 2/15. 씽유 표기 대상과 공모요강 자격이 달라 요강 기준 기재"
+  },
+  "documents": [
+   {
+    "name": "온라인 지원서+1분 영상 링크",
+    "how": "지원 페이지 입력"
+   }
+  ],
+  "how_to_apply": "https://startupgenius.xyz/audition/apply 에서 지원"
+ },
+ {
+  "id": "C13",
+  "category": "공모전",
+  "title": "2026 슈만 챌린지: EU-한 파트너십 강화를 위한 정책 아이디어 공모전",
+  "organizer": "주한유럽연합대표부",
+  "url": "https://thinkyou.co.kr/contest/68303/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-30T23:59",
+  "announce": "2027-02-26",
+  "benefit_text": "대상 학생 3명+지도교수 1명 브뤼셀 연수 전액 지원, 2등 태블릿, 3등 50만 원 상당 상품권",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "정책",
+   "글쓰기"
+  ],
+  "eligibility_text": "학부생 및 석사과정생 / 3인 1팀으로 참가 / 전공 제한 없음",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "other": "3인 1팀, 영문 정책 에세이 제출. 발표일 칸은 결선·시상 예정일(2027-02-26)"
+  },
+  "documents": [
+   {
+    "name": "영문 정책 에세이",
+    "how": "구글폼 제출"
+   }
+  ],
+  "how_to_apply": "구글폼 온라인 신청. 공식 공고: eeas.europa.eu 주한EU대표부 게시"
+ },
+ {
+  "id": "C14",
+  "category": "공모전",
+  "title": "2026 미디어아트(빛의읍성·빛의분수대) 영상공모전",
+  "organizer": "전남광주통합특별시 동구",
+  "url": "https://thinkyou.co.kr/contest/68321/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-18T18:00",
+  "announce": null,
+  "benefit_text": "대상 2편 각 100만 원, 우수상 2편 각 50만 원(총 300만 원)",
+  "benefit_max_krw": 1000000,
+  "winners": 4,
+  "lottery": false,
+  "effort": "document",
+  "region": "광주",
+  "tags": [
+   "영상",
+   "디자인"
+  ],
+  "eligibility_text": "제한없음",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "원문에 거주지 제한 문구 없음. 창작 영상 콘텐츠(음향 필요)"
+  },
+  "documents": [],
+  "how_to_apply": "이메일(dudehd7042@korea.kr) 접수. 씽유 게시물의 공식 링크는 뉴스 기사로 연결되어 주최 요강 확인 필요"
+ },
+ {
+  "id": "P01",
+  "category": "지원사업",
+  "title": "국민취업지원제도 (I유형·II유형)",
+  "organizer": "고용노동부(고용24)",
+  "url": "https://m.work24.go.kr/ua/z/z/1300/selectEmssRqutIntro.do",
+  "source_checked": "2026-12-04",
+  "deadline": null,
+  "announce": null,
+  "benefit_text": "I유형 구직촉진수당 월 60만 원 6개월+취업지원서비스, II유형 취업활동비용+취업지원서비스",
+  "benefit_max_krw": 3600000,
+  "winners": null,
+  "lottery": false,
+  "effort": "form",
+  "region": "전국",
+  "tags": [
+   "공공기관",
+   "전공무관"
+  ],
+  "eligibility_text": "선발형(청년특례): 15~34세, 중위소득 120% 이하, 재산 5억원 이하 / Ⅱ유형 청년: 15~34세. 소득·재산·취업경험은 따지지 않습니다. / 학업 중이면 참여가 어렵지만 졸업예정자는 가능합니다.",
+  "conditions": {
+   "status_allowed": [
+    "졸업예정",
+    "졸업",
+    "휴학"
+   ],
+   "age_min": 15,
+   "age_max": 34,
+   "income_required": true,
+   "other": "I유형 청년특례는 중위소득 120% 이하·재산 5억 이하, II유형 청년은 소득·재산 무관. 학업 중이면 참여 어려움(졸업예정자 가능). 상시 접수(마감 없음). 수당 총액은 60만×6개월 환산"
+  },
+  "documents": [
+   {
+    "name": "취업지원 신청서, 개인정보·행정정보 공동이용 동의서 등",
+    "how": "고용24 온라인 작성"
+   }
+  ],
+  "how_to_apply": "고용24 회원가입→구직등록→취업지원 신청(온라인 또는 고용센터 방문). 안내 동영상 1·2회차 수강 필수"
+ },
+ {
+  "id": "P02",
+  "category": "지원사업",
+  "title": "국민내일배움카드",
+  "organizer": "고용노동부(고용24)",
+  "url": "https://m.work24.go.kr/hr/h/a/1100/selectIssuGudn.do",
+  "source_checked": "2026-12-04",
+  "deadline": null,
+  "announce": null,
+  "benefit_text": "5년간 훈련비 기본 300만 원(일부 대상 추가 200만 원, 최대 500만 원), 본인부담 0~55%",
+  "benefit_max_krw": 5000000,
+  "winners": null,
+  "lottery": false,
+  "effort": "form",
+  "region": "전국",
+  "tags": [
+   "공공기관",
+   "전공무관"
+  ],
+  "eligibility_text": "업무 능력을 키우고 싶다면 누구나 국민내일배움카드를 발급받을 수 있습니다. / 제외: 졸업까지 남은 수업연한이 2년 이상인 대학·대학원생",
+  "conditions": {
+   "status_allowed": [
+    "졸업예정",
+    "졸업"
+   ],
+   "other": "졸업까지 남은 수업연한 2년 이상 대학(원)생 제외, 공무원 등 제외. 상시 접수(마감 없음). 추가 200만 원은 일부 대상 한정"
+  },
+  "documents": [],
+  "how_to_apply": "고용24 온라인 또는 관할 고용센터 방문 발급 신청, 실업 상태면 구직등록 선행"
+ },
+ {
+  "id": "P03",
+  "category": "지원사업",
+  "title": "2026 서울청년문화패스",
+  "organizer": "서울문화재단(서울시)",
+  "url": "https://www.sfac.or.kr/site/SFAC_KOR/12/11204032400002023032404.jsp",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T23:59",
+  "announce": null,
+  "benefit_text": "1인당 최대 20만 원 상당 공연·전시 관람비",
+  "benefit_max_krw": 200000,
+  "winners": null,
+  "lottery": false,
+  "effort": "form",
+  "region": "서울",
+  "tags": [
+   "공공기관",
+   "전공무관"
+  ],
+  "eligibility_text": "2002년 1월 1일부터 2005년 12월 31일 사이에 태어난 21~24세 청년 / 신청일 기준으로 주민등록 또는 외국인등록대장상 서울에 거주 / 건강보험료 본인부담금 기준으로 중위소득 150% 이하",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "age_min": 21,
+   "age_max": 24,
+   "region_residence": [
+    "서울"
+   ],
+   "income_required": true,
+   "other": "생애 최초 신청자만, 신한은행 계좌·체크카드 필수, 예산 소진 시 조기 마감, 의무복무 제대군인 최대 3년 연령 가산"
+  },
+  "documents": [],
+  "how_to_apply": "청년몽땅정보통 온라인 신청"
+ },
+ {
+  "id": "P04",
+  "category": "지원사업",
+  "title": "새싹 중랑 DX 3기 패션 마케팅 실무 과정 (인턴10)",
+  "organizer": "서울경제진흥원(SBA) 청년취업사관학교 새싹 중랑캠퍼스",
+  "url": "https://thinkyou.co.kr/extAct/68421/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-15T23:59",
+  "announce": null,
+  "benefit_text": "교육비 전액 지원(예치금 10만 원 선납 후 수료 시 반환), 점심 식대·활동비, 멘토링·포트폴리오 첨삭",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "서울",
+  "tags": [
+   "마케팅",
+   "디자인"
+  ],
+  "eligibility_text": "만 15세 이상 서울 시민 및 서울 거소자(주소지 등록 기준) / 교육 수료 직후 취업 활동에 적극적으로 참여할 수 있는 자 / 최근 3년 이내 서울 소재 대학(원) 재학·졸업 또는 서울 소재 기업 근무 경력이 있는 서울 외 청년도 지원 가능 (정원의 10% 이내)",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "age_min": 15,
+   "region_residence": [
+    "서울"
+   ],
+   "other": "서울 외 청년은 서울 소재 대학(원) 재학·졸업 또는 서울 소재 기업 근무 3년 이내인 경우 정원 10% 이내"
+  },
+  "documents": [],
+  "how_to_apply": "새싹 홈페이지 온라인 수강 신청(https://sesac.seoul.kr/sesac/course/offline/courseDetail.do?crsSn=1146), 문의 02-544-5656"
+ },
+ {
+  "id": "P05",
+  "category": "지원사업",
+  "title": "[KDT] AI·Java 풀스택 개발자 양성 과정 8기",
+  "organizer": "고용노동부 / 한국정보교육원",
+  "url": "https://thinkyou.co.kr/extAct/68454/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T23:59",
+  "announce": null,
+  "benefit_text": "전액 국비 지원(자비 40만 원), 훈련지원금 최대 80만 원 표기, 6개월 과정",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "전국",
+  "tags": [
+   "IT",
+   "전공무관"
+  ],
+  "eligibility_text": "국민 누구나 가능 / 학력 및 전공 무관 / 내일배움카드발급 가능자 및 예정자 / 재직자 또는 경력자도 교육 수강 가능합니다.",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "other": "내일배움카드 발급 가능자. 교육 2026-12-21~2027-06-23 평일 9~17:50, 장소 서울 관악구(한국정보교육원). 훈련지원금 80만 원의 월/총액 기준은 원문 불명확"
+  },
+  "documents": [],
+  "how_to_apply": "한국정보교육원 홈페이지 수강신청 후 사전접수, 방문 상담·면접"
+ },
+ {
+  "id": "P06",
+  "category": "지원사업",
+  "title": "KB IT's Your Life 8기 수강생 모집",
+  "organizer": "KB국민은행",
+  "url": "https://thinkyou.co.kr/extAct/68359/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-20T23:59",
+  "announce": null,
+  "benefit_text": "약 300만 원 상당 지원금, 현직자 멘토링, AI 실습 장비 무상 제공, 취업 컨설팅",
+  "benefit_max_krw": 3000000,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "전국",
+  "tags": [
+   "IT",
+   "AI",
+   "금융"
+  ],
+  "eligibility_text": "국민 내일배움카드를 소지한 대한민국 국적 구직자",
+  "conditions": {
+   "status_allowed": [
+    "무관"
+   ],
+   "unemployed_required": true,
+   "other": "내일배움카드 소지, 대한민국 국적. 교육 2026-12-31~2027-06-25, 대면(서울 광진구 멀티캠퍼스 세종대) 또는 비대면(Zoom) 선택"
+  },
+  "documents": [],
+  "how_to_apply": "홈페이지에서 신청(https://vo.la/ntxnRrA)"
+ },
+ {
+  "id": "P07",
+  "category": "지원사업",
+  "title": "AI 사이버보안·SOC 스페셜리스트 양성 과정 8기",
+  "organizer": "SK쉴더스",
+  "url": "https://thinkyou.co.kr/extAct/68293/",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-22T23:59",
+  "announce": null,
+  "benefit_text": "수료 후 SK쉴더스 면접 기회, 숙소지원금 최대 60만 원, 멘토링·취업지원",
+  "benefit_max_krw": 600000,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "전국",
+  "tags": [
+   "IT",
+   "공공기관"
+  ],
+  "eligibility_text": "지원대상 : 국민내일배움카드 발급이 가능한 국내외 대학 3학년 이상 재학생 및 졸업(예정)자",
+  "conditions": {
+   "status_allowed": [
+    "재학",
+    "졸업예정",
+    "졸업"
+   ],
+   "grade_min": 3,
+   "other": "내일배움카드 발급 가능자. 교육 2026-12-29~2027-06-30. 교육비·수당은 게시글에 명시 없음"
+  },
+  "documents": [],
+  "how_to_apply": "공식 접수 홈페이지 https://ssra.kr/ 접수"
+ },
+ {
+  "id": "S01",
+  "category": "장학금",
+  "title": "2027학년도 1학기 국가장학금 1차 신청",
+  "organizer": "한국장학재단",
+  "url": "https://www.kosaf.go.kr/ko/notice.do?mode=view&seqNo=21508",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-07T18:00",
+  "announce": null,
+  "benefit_text": "학자금 지원구간(소득연계)에 따라 차등 지원(금액은 공지 본문에 없음)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "form",
+  "region": "전국",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "재학생 · 신입생 · 편입생 · 재입학생 · 복학생 등 모든 학적",
+  "conditions": {
+   "status_allowed": [
+    "재학",
+    "휴학"
+   ],
+   "income_required": true,
+   "other": "성적·소득 기준은 공지 본문에 없고 첨부 매뉴얼에서 확인(언론 보도: 재학생은 직전학기 12학점 이상·100점 만점 80점 이상 원칙). 서류제출·가구원 동의는 2027-01-14 18:00까지"
+  },
+  "documents": [
+   {
+    "name": "서류제출 대상자 서류·가구원 정보제공 동의",
+    "how": "한국장학재단 누리집/앱에서 확인 후 제출(대상자만)"
+   }
+  ],
+  "how_to_apply": "한국장학재단 누리집 또는 앱(통합신청), 공동인증서·금융인증서·간편인증"
+ },
+ {
+  "id": "S02",
+  "category": "장학금",
+  "title": "2027년도 제14기 운해장학생 선발",
+  "organizer": "운해장학재단 (연세대 학생지원팀 공지)",
+  "url": "https://www.yonsei.ac.kr/bbs/sc/58/944761/artclView.do",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-28T23:59",
+  "announce": null,
+  "benefit_text": "1인당 연 800만 원(학기당 400만 원) 생활지원비 성격 학업장려금, 총 800명",
+  "benefit_max_krw": 8000000,
+  "winners": 800,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "2026년 12월 현재 기준 재학중인 대학교 1,2,3학년생으로서 / 2026년 12월 31일 기준 만 27세 미만인 자(2000년 1월 1일 이후 출생자)",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_max": 3,
+   "age_max": 26,
+   "income_required": true,
+   "other": "총장 추천 필요(이공계 전문 우수학생 유형 또는 학업우수·가정형편 곤란 유형). 5·6년제 전공은 4학년도 가능. 복학생·전학생·휴학생·교환학생·군입대/해외연수 예정자 신청 불가. 2026-1학기 평점 기준 이상(점수 미기재). 마감 시각 미기재, 우편은 12/28 소인까지"
+  },
+  "documents": [
+   {
+    "name": "신청지원서·선발요강(첨부 서식)",
+    "how": "학교 공지 첨부파일"
+   },
+   {
+    "name": "확약서",
+    "how": "공지 첨부 서식"
+   },
+   {
+    "name": "학생증(총장 직인 날인용)",
+    "how": "학생지원팀 방문 날인"
+   }
+  ],
+  "how_to_apply": "학교 학생지원팀(총장 직인 날인) 후 우편 접수 또는 방문"
+ },
+ {
+  "id": "S03",
+  "category": "장학금",
+  "title": "2027학년도 협성문화재단 협성장학생 선발",
+  "organizer": "재단법인 협성문화재단",
+  "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1213463/artclView.do",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-04T23:59",
+  "announce": null,
+  "benefit_text": "등록금 + 매학기 학습보조금 50만 원(신입생 2027-2학기부터, 재학생 2027-1학기부터 4학년 2학기까지, 매학기 유지심사)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "부산·울산·경남(출신 고교)",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "부산·울산·경남 지역 고교 출신으로 국내 4년제 이상 대학의 신입생이거나 2027년 기준 2~3학년 재학생이어야 합니다. 건설근로자공제회 피공제자의 자녀도 지원할 수 있으며, 이 경우 총 적립일수 600일 이상과 2026년 근로내역 100일 이상이 필요합니다.",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_min": 2,
+   "grade_max": 3,
+   "other": "부산·울산·경남 고교 출신 전형(20~30명) 또는 건설근로자 자녀 전형(20명). 신입생도 지원 가능. 마감일은 등기우편 도착 기준, 시각 미기재. 공고 제목과 본문의 접수 시작일이 다름(12/14 vs 12/24). 성적·소득 기준은 본문에 없음"
+  },
+  "documents": [
+   {
+    "name": "제출서류 목록",
+    "how": "공고 본문에 없음 — 재단 홈페이지/첨부 공문 확인"
+   }
+  ],
+  "how_to_apply": "재단 홈페이지 확인 후 서류를 등기우편으로 접수"
+ },
+ {
+  "id": "S04",
+  "category": "장학금",
+  "title": "2027년 1학기 청년창업농장학금",
+  "organizer": "농어촌희망재단",
+  "url": "https://www.rhof.or.kr/sub/sub0100.jsp",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-05T17:00",
+  "announce": null,
+  "benefit_text": "매학기 등록금 전액 + 학업장려금 250만 원",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "창업"
+  ],
+  "eligibility_text": "대한민국 국적자로서, 국내 대학교에 재학 중인 3학년 이상 학생으로, 사업 시행연도 기준 만 40세 미만인 자 / 직전 학기 백분위 점수 70점 이상 / 12학점 이상 이수",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_min": 3,
+   "age_max": 39,
+   "other": "직전학기 12학점 이상·백분위 70점 이상. 졸업 후 수혜학기당 6개월(180일) 농림축산식품 분야 취·창업 의무종사(미이행 시 환수), 의무교육 이수, 보증보험 가입. 전문대·농업계 대학은 별도 기준. 선발은 서류(정량+취·창업계획서)"
+  },
+  "documents": [
+   {
+    "name": "제출서류 목록",
+    "how": "선발안내 PDF 참조(공지 본문에 없음)"
+   }
+  ],
+  "how_to_apply": "학생장학시스템(youth.rhof.or.kr) 온라인 접수, 접수 2026-12-01 10:00~"
+ },
+ {
+  "id": "S05",
+  "category": "장학금",
+  "title": "에몬스 장학생 제19기 모집",
+  "organizer": "에몬스장학회(에몬스가구)",
+  "url": "https://www.emons.co.kr/introduce/introduce07.php",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-01-08T17:00",
+  "announce": "2027-02-10",
+  "benefit_text": "1인당 생활비성 장학금 500만 원(소속 대학 통해 지급), 총 20명",
+  "benefit_max_krw": 5000000,
+  "winners": 20,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "국내 대학에서 한 학기 이상 수료한 자로서, 2027년 1학기에 재학 예정인 자 / 학과장 또는 지도교수의 추천을 받은 자 / 직전 학기 성적이 백분위 87점 이상 또는 평점평균 3.5/4.5(3.3/4.3) 이상인 자",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "gpa_min": 3.5,
+   "other": "대한민국 국적. 학과장·지도교수 추천 필요. 2027년 입학예정자·2월 졸업예정자·대학원생 제외. 접수 2026-12-14 시작",
+   "exclude_graduating": true
+  },
+  "documents": [
+   {
+    "name": "성장계획서(A4 10장 이내 PDF)",
+    "how": "온라인 작성"
+   },
+   {
+    "name": "장학생 추천서",
+    "how": "학과장/지도교수"
+   },
+   {
+    "name": "성적증명서(전 학년)",
+    "how": "학교 발급"
+   },
+   {
+    "name": "재학증명서 또는 휴학증명서",
+    "how": "학교 발급"
+   },
+   {
+    "name": "가족관계증명서(일반)",
+    "how": "발급"
+   },
+   {
+    "name": "학자금 지원구간 통지서",
+    "how": "한국장학재단"
+   }
+  ],
+  "how_to_apply": "에몬스 홈페이지 본인 계정 온라인 지원(PC), 최종 선발자는 원본 우편 제출"
+ },
+ {
+  "id": "S06",
+  "category": "장학금",
+  "title": "KC미래장학재단 제10기 장학생 (연세대 공과대학 추천)",
+  "organizer": "KC미래장학재단",
+  "url": "https://me.yonsei.ac.kr/ko/news/notices/3748",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-20T23:59",
+  "announce": null,
+  "benefit_text": "학기당 생활비 400만 원, 8학기(졸업 시까지) 지급, 연세대 공과대학 추천 5명",
+  "benefit_max_krw": 32000000,
+  "winners": 5,
+  "lottery": false,
+  "effort": "document",
+  "region": "서울(연세대 공과대학)",
+  "tags": [
+   "IT"
+  ],
+  "eligibility_text": "2027년도 기준 2,3학년 학생 / 전체 평량평균 3.0/4.3 이상인 학생 / 반도체 및 첨단소재 전공자(기계공학, 신소재공학, 전기전자공학, 컴퓨터공학, 지능형반도체공학, 화공생명공학, 물리학, 화학 등) / 한국장학재단 학자금지원구간 9분위 이하인 학생 / 타 민간장학재단의 생활비성 장학금을 수혜하지 않는 학생",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_min": 2,
+   "grade_max": 3,
+   "gpa_min": 3.14,
+   "region_school": [
+    "서울"
+   ],
+   "majors": [
+    "기계",
+    "신소재",
+    "전기전자",
+    "컴퓨터",
+    "반도체",
+    "화공생명",
+    "물리",
+    "화학"
+   ],
+   "income_required": true,
+   "other": "연세대 공과대학 학과 추천 5명. 평점 3.0/4.3은 4.5 만점 환산 약 3.14. 면접 2027-01-25. 총액(8학기×400만 원)은 공고 문구에서 산출"
+  },
+  "documents": [
+   {
+    "name": "장학금 신청서·자기소개서·타장학금 수혜 확인서·지도교수 추천서·개인정보 동의서",
+    "how": "공지 붙임 2 서식"
+   },
+   {
+    "name": "한국장학재단 소득구간 통지서(2026-2학기)",
+    "how": "한국장학재단"
+   },
+   {
+    "name": "재학증명서·성적증명서",
+    "how": "학교 발급(원본, 사진 불가)"
+   },
+   {
+    "name": "가족관계증명서·건강/장기요양보험료 납부확인서·지방세 납세증명서",
+    "how": "본인·부모 각 발급"
+   }
+  ],
+  "how_to_apply": "서류 통합 PDF 1개를 shin.hj@yonsei.ac.kr 로 이메일 제출"
+ },
+ {
+  "id": "S07",
+  "category": "장학금",
+  "title": "2027년도 제주특별자치도 여약사장학회 장학생 선발",
+  "organizer": "제주특별자치도 여약사장학회(제주도약사회)",
+  "url": "https://sejong.korea.ac.kr/bbs/koreaSejong/659/274994/artclView.do",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-30T17:00",
+  "announce": null,
+  "benefit_text": "1인당 약 100만 원, 10명 이내",
+  "benefit_max_krw": 1000000,
+  "winners": 10,
+  "lottery": false,
+  "effort": "document",
+  "region": "제주",
+  "tags": [],
+  "eligibility_text": "제주도 소재 고등학교 출신 약학대학생이어야 합니다. 입학부터 졸업까지 재학해야 하며, 재학 중 타 지역 고교에 다닌 사실이 있으면 지원할 수 없습니다. / 2026년 1학기까지 학업성적이 B학점 이상(4.3 만점 2.9점, 4.5 만점 3.1점 이상)",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "majors": [
+    "약학"
+   ],
+   "gpa_min": 3.1,
+   "income_required": false,
+   "other": "제주도 소재 고교 출신 약대생. 가정형편 고려, 기초수급·차상위 적격자 우선 선발. 우편은 마감일 도착분만 인정"
+  },
+  "documents": [
+   {
+    "name": "장학생 신청서",
+    "how": "공고 서식"
+   },
+   {
+    "name": "2026년 건강보험료납부확인서(부모 모두)",
+    "how": "건강보험공단 발급"
+   },
+   {
+    "name": "재학증명서·2026-1학기까지 성적증명서·고등학교 졸업증명서·가족관계증명서",
+    "how": "발급"
+   },
+   {
+    "name": "개인정보 수집·이용 동의서",
+    "how": "공고 서식"
+   }
+  ],
+  "how_to_apply": "이메일 kpal600@daum.net 또는 등기우편(제주도약사회), 대학 취합 신청도 가능"
+ },
+ {
+  "id": "S08",
+  "category": "장학금",
+  "title": "2027년 청년역량개발지원사업 일본 어학연수 학비지원 장학생",
+  "organizer": "엔젤루트국제교류장학회",
+  "url": "https://www.yonsei.ac.kr/bbs/sc/58/944775/artclView.do",
+  "source_checked": "2026-12-04",
+  "deadline": "2027-02-26T23:59",
+  "announce": null,
+  "benefit_text": "단기(3개월) 최대 10만 엔 일괄 지급, 장기(6개월 이상) 21만~30만 엔(1년 기준 6개월 단위), 1:1 진로설계 자문",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국(일본 어학연수)",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "해외 여행 및 일본 비자 발급에 결격 사유가 없으며, 글로벌 커리어 개발 의지가 확고한 자 / 대학 재학생·휴학생·졸업예정자 및 졸업생 (전공 무관) / 장기(6개월 이상)는 학습이력 150시간 이상 또는 JLPT N5~N2 자격이 필요",
+  "conditions": {
+   "status_allowed": [
+    "재학",
+    "휴학",
+    "졸업예정",
+    "졸업"
+   ],
+   "other": "단기(3개월)는 JLPT 불필요. 결과는 접수 마감일로부터 14일 이내 개별 통보. 금액은 엔화 기준(원화 환산 안 함). 선발 인원 미기재"
+  },
+  "documents": [
+   {
+    "name": "제출서류 목록",
+    "how": "첨부 '선발 운영계획서.pdf' 참조(본문에 없음)"
+   }
+  ],
+  "how_to_apply": "엔젤루트국제교류장학회 홈페이지(www.angelroute.org) 온라인 접수"
+ },
+ {
+  "id": "S09",
+  "category": "장학금",
+  "title": "2026년 국민대학교 동문교수회 생활비지원 장학생 선발",
+  "organizer": "국민대학교 학생지원팀(동문교수회)",
+  "url": "https://www.kookmin.ac.kr/user/kmuNews/notice/7/12675/view.do?currentPageNo=1",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-31T22:59",
+  "announce": null,
+  "benefit_text": "1인당 400만 원 이내(학기당 200만 원, 2027년 1·2학기), 4~5명",
+  "benefit_max_krw": 4000000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "서울(국민대 재학생)",
+  "tags": [
+   "글쓰기"
+  ],
+  "eligibility_text": "국민대학교에 재학 중인 현재 2학년 1학기 이상 - 4학년 1학기 이하 학생 중 / 직전 학기의 취득학점 15학점 이상이면서 성적평점평균이 2.0 이상인 학생.",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_min": 2,
+   "grade_max": 4,
+   "gpa_min": 2.0,
+   "region_school": [
+    "서울"
+   ],
+   "other": "국민대 재학생 한정. 2027-1학기 교환학생 파견 예정자·직전학기 교환파견자 지원 불가. 서류+에세이 → 면접(2027-01-06~16) → 최종선발 2027년 1월 중 예정. 접수 12/22 시작. 소득 기준 없음"
+  },
+  "documents": [
+   {
+    "name": "장학금 지원 신청서(사진 부착)",
+    "how": "소정 양식"
+   },
+   {
+    "name": "에세이(자기소개·가정환경·학업계획)",
+    "how": "자율 서식, 단일 PDF"
+   }
+  ],
+  "how_to_apply": "온국민 포털 > 학생서비스 > 장학정보 > 장학신청 에서 PDF 업로드"
+ },
+ {
+  "id": "S10",
+  "category": "장학금",
+  "title": "문우림 제6기 장학생 선발",
+  "organizer": "문우림(한국고등교육재단 온라인 접수)",
+  "url": "https://www.yonsei.ac.kr/bbs/wj/104/944611/artclView.do",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T23:59",
+  "announce": null,
+  "benefit_text": "장학 혜택·선발 인원은 공지 본문에 없음(첨부 공고문 확인), 2년간 재단 연수 프로그램",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "전국",
+  "tags": [
+   "전공무관"
+  ],
+  "eligibility_text": "대한민국 국적 보유자 ※복수국적자 지원 가능 / 학부 2~3학년이며 2 개 학기 이상 이수자 / 평균 학점 3.5 이상인 자(4.5 만점 기준) / 2 년간 재단 연수 프로그램에 대면 참여할 수 있는 자",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "grade_min": 2,
+   "grade_max": 3,
+   "gpa_min": 3.5,
+   "other": "대한민국 국적(복수국적 가능). 계절학기 제외 2개 학기 이상 이수. 연수 중 어학연수·교환·군복무로 중단 불가. 5·6년제·휴학생 세부 기준은 공고문 참조",
+   "exclude_graduating": false
+  },
+  "documents": [
+   {
+    "name": "온라인 지원서",
+    "how": "apply.kfas.or.kr"
+   },
+   {
+    "name": "성적증명서(최근 학기 반영)",
+    "how": "학교 발급"
+   },
+   {
+    "name": "추천서 1부·공인 어학성적(선택)",
+    "how": "선택 제출"
+   }
+  ],
+  "how_to_apply": "한국고등교육재단 온라인 지원 사이트 apply.kfas.or.kr"
+ },
+ {
+  "id": "I01",
+  "category": "인턴",
+  "title": "고흥군 2027년 상반기 청년 행정인턴",
+  "organizer": "고흥군",
+  "url": "https://www.gnnnews.kr/224942",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T23:59",
+  "announce": "2026-12-31",
+  "benefit_text": "2027-1-11~2-26 중 2개 차수(각 13일, 하루 8시간) 군청·읍면사무소·지역아동센터 등 행정·복지 보조, 보수는 기사에 미기재, 70명",
+  "benefit_max_krw": null,
+  "winners": 70,
+  "lottery": false,
+  "effort": "form",
+  "region": "전남",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "고흥군에 주민등록 주소를 둔 18세 이상 26세 이하 미취업 청년 (공고일 기준 공공근로사업 참여자, 정부·지자체 유사 사업 참여자, 고등학교 재학생 제외)",
+  "conditions": {
+   "age_min": 18,
+   "age_max": 26,
+   "region_residence": [
+    "전남"
+   ],
+   "unemployed_required": true,
+   "other": "출처는 고흥군 보도자료 기사(2026-11-30). 최초 신청자 우선, 기초수급·차상위·장애인·한부모·국가유공자 자녀 순 우선, 정원 미달 시 중위소득 낮은 순. 학적 조건은 기사에 없음"
+  },
+  "documents": [
+   {
+    "name": "신청서 등 구비서류",
+    "how": "목록은 기사에 없음 — 읍·면사무소 확인"
+   }
+  ],
+  "how_to_apply": "주소지 관할 읍·면사무소 방문 또는 등기우편 접수"
+ },
+ {
+  "id": "I02",
+  "category": "인턴",
+  "title": "제30기 KOICA 청년인턴(홍보분야) 모집",
+  "organizer": "한국국제협력단(KOICA)",
+  "url": "https://linkareer.com/activity/367490",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T23:59",
+  "announce": null,
+  "benefit_text": "보수는 회사 내규에 따름(공고에 금액 없음)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "interview",
+  "region": "경기(성남)",
+  "tags": [
+   "공공기관",
+   "마케팅"
+  ],
+  "eligibility_text": "19세이상 34세 이하 / KOICA 청년인턴 홍보분야 인턴 유경험자 지원 불가 / 공인영어성적 보유자만 지원가능 (디자인 직무 지원자는 어학성적 제출 불필요)",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 34,
+   "other": "공인영어성적 보유자만 지원(디자인 직무 제외). KOICA 홍보분야 인턴 경험자 불가. 접수 2026-11-27~12-11, 마감 시각 미기재. 학적 조건·인원은 확인 불가. 서류→면접→최종합격"
+  },
+  "documents": [
+   {
+    "name": "입사지원서·공인영어성적",
+    "how": "KOICA 채용 사이트(koica.recruiter.co.kr)"
+   }
+  ],
+  "how_to_apply": "KOICA 채용 사이트(koica.recruiter.co.kr) 온라인 지원"
+ },
+ {
+  "id": "I03",
+  "category": "인턴",
+  "title": "광진구 2027년 상반기 청년 행정아르바이트(청년 행정인턴)",
+  "organizer": "서울특별시 광진구",
+  "url": "https://www.job-post.co.kr/news/articleView.html?idxno=243212",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-14T23:59",
+  "announce": "2026-12-15",
+  "benefit_text": "2027년 상반기 90명(2차수 각 45명: 일반 35·특별 10), 보수·근무기간은 기사에 미기재",
+  "benefit_max_krw": null,
+  "winners": 90,
+  "lottery": false,
+  "effort": "form",
+  "region": "서울",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "신청 대상은 오는 7일 기준 광진구에 주민등록을 둔 19~30세 청년이다.",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 30,
+   "region_residence": [
+    "서울"
+   ],
+   "other": "2026년 봄·가을 참여자 제외. 특별선발: 기초수급·차상위·등록장애인·북한이탈주민 및 자녀·국가유공자 및 자녀. 접수 12/7~12/14(아직 접수 시작 전). 출처는 구 보도자료 기사"
+  },
+  "documents": [],
+  "how_to_apply": "광진구청 누리집 온라인 신청(12/7~12/14), 결과 12/15 누리집 발표"
+ },
+ {
+  "id": "I04",
+  "category": "인턴",
+  "title": "수원시 2027 상반기 청년행정체험",
+  "organizer": "경기도 수원시",
+  "url": "https://www.kifuture.com/news/article.html?no=178859",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T18:00",
+  "announce": "2026-12-17",
+  "benefit_text": "시간당 12,630원 기본급+주휴수당, 2027년 1~3월 중 4주 근무(시청·구청·동행정복지센터 등), 150명",
+  "benefit_max_krw": null,
+  "winners": 150,
+  "lottery": true,
+  "effort": "form",
+  "region": "경기",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "공고일(12월 1일) 기준 수원시 주민등록 거주, 만 19세 이상 만 39세 이하 미취업 청년",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 39,
+   "region_residence": [
+    "경기"
+   ],
+   "unemployed_required": true,
+   "other": "기존 참여자 제외. 난수 무작위 추첨으로 부서 지정, 결과 12/17 17시 이후 발표. 접수 12/4 09:00~12/11 18:00. 출처는 지역 언론 기사"
+  },
+  "documents": [],
+  "how_to_apply": "수원시 홈페이지 온라인 신청"
+ },
+ {
+  "id": "I05",
+  "category": "인턴",
+  "title": "강동구 2027년 상반기 청년 행정체험단",
+  "organizer": "서울특별시 강동구",
+  "url": "https://www.kbcs.kr/news/article.html?no=500085",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T18:00",
+  "announce": "2026-12-18",
+  "benefit_text": "2027-1-11~2-5 하루 5시간·주 5일, 생활임금 시급 12,757원 기준 만근 시 약 151만 원(세후), 30명",
+  "benefit_max_krw": 1510000,
+  "winners": 30,
+  "lottery": false,
+  "effort": "form",
+  "region": "서울",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "2026-12-02 기준 강동구에 주민등록된 19~29세 청년 (최근 1년 내 참여자 제외)",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 29,
+   "region_residence": [
+    "서울"
+   ],
+   "other": "일반 21명(구청·보건소 등 행정·복지 보조) + 특화 9명(지역아동센터 학습강사). 결과 12/18 구 홈페이지·문자. 출처는 지역 언론 기사(구 공고 원문 미확인)"
+  },
+  "documents": [],
+  "how_to_apply": "강동구청 홈페이지에서 신청"
+ },
+ {
+  "id": "I06",
+  "category": "인턴",
+  "title": "양양군 2027년 동계 청년 행정체험단",
+  "organizer": "강원특별자치도 양양군",
+  "url": "https://www.cfnews.kr/news/article.html?no=113963",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T23:59",
+  "announce": "2026-12-15",
+  "benefit_text": "2027-1-4~31 중 20일 근무(하루 8시간), 일 111,560원(중식비 포함) 총 약 302만 3,440원, 16명",
+  "benefit_max_krw": 3023440,
+  "winners": 16,
+  "lottery": true,
+  "effort": "form",
+  "region": "강원",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "모집공고일(2026년 11월 30일) 기준 양양군에 주민등록을 둔 19~29세 청년(1997.1.1.~2007.12.31. 출생). 또는 부모 중 한 명이 양양군에 주민등록을 둔 전문대학 이상 재학생·휴학생",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 29,
+   "region_residence": [
+    "강원"
+   ],
+   "other": "1가정 1자녀 원칙, 기초수급·등록장애인 우선. 전산 공개추첨 12/15 11시. 접수 12/7~12/11 군청 홈페이지. 출처는 지역 언론 기사"
+  },
+  "documents": [],
+  "how_to_apply": "양양군청 홈페이지 '청년 행정체험단 모집' 게시물에서 온라인 신청"
+ },
+ {
+  "id": "I07",
+  "category": "인턴",
+  "title": "계룡시 2027년 겨울방학 대학생 행정인턴",
+  "organizer": "충청남도 계룡시",
+  "url": "https://www.hankookin.net/sub_read.html?uid=362633",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-12T23:59",
+  "announce": "2026-12-16",
+  "benefit_text": "2027-1-4~1-29 시청·사업소·읍면동 행정 보조 및 현장 지원, 보수는 기사에 미기재, 17명",
+  "benefit_max_krw": null,
+  "winners": 17,
+  "lottery": true,
+  "effort": "form",
+  "region": "충남",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "전문대학 이상 재학생·휴학생으로, 공고 전일 기준 본인 또는 부모의 주민등록 주소지가 계룡시인 자",
+  "conditions": {
+   "status_allowed": [
+    "재학",
+    "휴학"
+   ],
+   "region_residence": [
+    "충남"
+   ],
+   "other": "본인 또는 부모 계룡시 주소. 접수 12/1~12/12(온라인), 전산 공개추첨 12/16 14시. 출처는 지역 언론 기사"
+  },
+  "documents": [],
+  "how_to_apply": "계룡시 홈페이지 '소통/참여-대학생 행정인턴' 게시판 온라인 신청"
+ },
+ {
+  "id": "I08",
+  "category": "인턴",
+  "title": "괴산군 2027년 청년인턴 모집",
+  "organizer": "충청북도 괴산군",
+  "url": "https://www.hksisaeconomy.com/news/article.html?no=1309858",
+  "source_checked": "2026-12-04",
+  "deadline": "2026-12-11T23:59",
+  "announce": "2026-12-31",
+  "benefit_text": "2027-1-4~12-31 괴산군 일자리종합지원센터 근무, 1명, 보수 미기재",
+  "benefit_max_krw": null,
+  "winners": 1,
+  "lottery": false,
+  "effort": "form",
+  "region": "충북",
+  "tags": [
+   "정책",
+   "공공기관"
+  ],
+  "eligibility_text": "청년인턴 신청 대상은 공고일 기준 주소지가 괴산군인 자 또는 관내 결혼이민자 가운데 39세 이하(1988년 1월 1일 이후 출생자)이며 고등학교 졸업 이상이어야 한다.",
+  "conditions": {
+   "status_allowed": [
+    "졸업"
+   ],
+   "age_max": 39,
+   "region_residence": [
+    "충북"
+   ],
+   "other": "대학(원) 재학생·휴학생, 취업이 결정된 자 제외. 12월 말 최종 선발 개별 통보. 출처는 지역 언론 기사"
+  },
+  "documents": [
+   {
+    "name": "신분증 및 구비서류",
+    "how": "목록은 기사에 없음 — 괴산군청 경제과 확인"
+   }
+  ],
+  "how_to_apply": "접수기간 내 괴산군청 경제과 일자리창출팀 방문 신청"
+ }
+]
