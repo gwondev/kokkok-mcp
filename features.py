@@ -72,9 +72,7 @@ def parse_profile(text: str) -> dict:
     regions_any = [r for r in REGIONS if r in flat]
     if not res and len(regions_any) == 1:
         res = regions_any[0]
-    assumed = False
-    if not sch and res and len(regions_any) <= 1 and re.search(r"대학|학교|학년|대생|재학|휴학|졸업", flat):
-        sch, assumed = res, True
+    assumed = False  # 학교 소재지는 추측하지 않는다(말하지 않으면 '확인 필요')
     if res:
         prof["residence"] = res
         found.append(f"거주지 {res}")
