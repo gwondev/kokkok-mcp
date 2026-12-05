@@ -54,7 +54,7 @@ def _to_list(v, item=str):
         if item is int:
             try:
                 out.append(int(float(str(x))))
-            except ValueError:
+            except (ValueError, OverflowError):
                 continue
         elif str(x).strip():
             out.append(str(x).strip()[:40])
@@ -380,7 +380,7 @@ def youth_policy_search(keyword: str = "", region: str = "", age: Any = None, pa
           destructiveHint=False, idempotentHint=False, openWorldHint=True),
           description=(
     "외부로 메시지를 보내는 도구다. 공고 id 목록(최대 5개)으로 서버가 브리핑 문구(점수·공고명·D-day·링크)를 직접 만들어, "
-    "이 서버에 연결된 카카오 계정의 '나와의 채팅'으로 보낸다(200자, 1번 공고 원문 버튼). 임의 문구나 임의 링크는 받지 않는다. "
+    "콕콕 운영자의 시연용 카카오 계정 '나와의 채팅'으로 카드형 메시지를 보낸다(사용자 본인 카톡이 아님, 원문 버튼 포함). 임의 문구나 임의 링크는 받지 않는다. "
     "전송은 분당 3회·하루 30회로 제한된다. 키가 없거나 한도에 걸리면 보내지 않고 상태와 문구를 돌려준다. "
     "opportunity_ids: 공고 id 목록. " + PROFILE_DOC
 ))

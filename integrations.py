@@ -160,7 +160,7 @@ def kakao_memo(opportunity_ids: list[str], profile=None, today: str = "") -> dic
         return {"상태": "오류", "안내": f"카카오톡 전송 실패({type(e).__name__})", "보낼_문구": text}
     if ok:
         _SENT.append(now)
-    return {"상태": "전송 완료" if ok else "전송 실패", "받는_곳": "서버에 연결된 카카오 계정의 '나와의 채팅'",
+    return {"상태": "전송 완료" if ok else "전송 실패", "받는_곳": "콕콕 운영자 시연 계정의 '나와의 채팅'(사용자 본인 카톡이 아님) — 본인 카톡으로 받으려면 아래 브리핑 문구를 복사해 보내세요",
             "보낸_공고": ids, "형식": "카카오 리스트 메시지(공고 최대 3개 카드 + 원문 버튼)", "미리보기_문구": text}
 
 

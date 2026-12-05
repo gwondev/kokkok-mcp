@@ -57,7 +57,9 @@ def test_regressions_from_judges():
     # 위기 표현은 반드시 위기 안내, 일상 표현은 오탐 없음
     for q in ["자살하고 싶어요", "살고 싶지 않아요", "다 끝내고 싶어"]:
         assert F.consult(q).get("위기_안내") is True, q
-    assert not F.consult("과제 빨리 끝내고 싶어요 취업 막막").get("위기_안내")
+    for q in ["과제 빨리 끝내고 싶어요 취업 막막", "목숨 걸고 취업 준비 중이에요", "그만 살찌고 싶다 운동 공모전"]:
+        assert not F.consult(q).get("위기_안내"), q
+    assert F.consult("목숨을 끊고 싶어요").get("위기_안내") is True
     assert "창업" not in F.consult("청년 지원사업 뭐 있어? 생활비가 빠듯해").get("읽은_고민", [])
     # 시·군·구 주민 한정 공고는 같은 시·도라도 '확인 필요'
     assert E.check(E.BY_ID["I05"], E.resolve_profile("B"))["판정"] == "확인 필요"
@@ -78,3 +80,10 @@ def test_regressions_from_judges():
     # 밤 12시 = 23:59, 오전 12시 = 0시
     assert F.parse_schedule("12월 20일 밤 12시 마감")["일정"]["시각"] == "23:59"
     assert F.parse_schedule("12월 20일 오전 12시 시험")["일정"]["시각"] == "00:00"
+
+
+def test_reminders_overflow():
+    import asyncio, server
+    for v in (["1e400"], [float("inf")], [-1, 999]):
+        r = asyncio.run(server.mcp.call_tool("make_calendar_event", {"opportunity_id": "S03", "reminders_days": v}))
+        assert "D--" not in str(r)
