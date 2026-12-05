@@ -227,7 +227,13 @@ def _brief(o: dict, today: datetime) -> dict:
             "지역": o.get("region"), "링크": o["url"]}
 
 
-def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10, exclude_ids=None, keyword: str = "") -> dict:
+def _cut(x: str, n: int) -> str:
+    x = x or ""
+    return x if len(x) <= n else x[: n - 1] + "…"
+
+
+def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10, exclude_ids=None, keyword: str = "",
+              detail: bool = False) -> dict:
     p = resolve_profile(profile)
     t = _today(today)
     ex = set(exclude_ids or [])
@@ -245,7 +251,8 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
         row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"],
-               "근거_원문": ch["근거_원문"], "조건별": ch["조건별"]}
+               "근거_원문": ch["근거_원문"] if detail else _cut(ch["근거_원문"], 140),
+               "조건별": ch["조건별"] if detail else [i for i in ch["조건별"] if i["판정"] != "충족"]}
         (ok if ch["판정"] == "충족" else need if ch["판정"] == "확인 필요" else no).append(row)
 
     def key(r):
@@ -257,8 +264,10 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         "기준일": t.date().isoformat(), "모드": "데모(기준일 고정)" if not today else "실시간",
         "프로필": p, "지원가능": cand,
         "제외": [{"id": r["id"], "공고명": r["공고명"],
-                 "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)],
-        "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no)},
+                 "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)],
+        "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no), "지원가능_전체": len(ok) + len(need),
+                "이번_결과": len(cand), "남은_지원가능": max(0, len(ok) + len(need) - len(cand))},
+        "더_보기": "남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다." if len(ok) + len(need) > len(cand) else "",
         "정렬규칙": "마감 빠른 순 → 점수 높은 순 → 공고명",
     }
 

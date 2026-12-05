@@ -47,12 +47,13 @@ PROFILE_DOC = (
     "추천·지원 가능 공고 조회 요청에 사용한다. "
     + PROFILE_DOC +
     " category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 데모 기준일 2026-12-08 고정 — 재현성용; "
-    "오늘 날짜를 넣으면 실시간 기준). top_n: 최대 개수(기본 10). exclude_ids: 결과에서 뺄 공고 id 목록. "
-    "keyword: 제목·주최·태그 검색어(선택)."
+    "오늘 날짜를 넣으면 실시간 기준). top_n: 최대 개수(기본 6). exclude_ids: 결과에서 뺄 공고 id 목록. "
+    "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수가 있다. "
+    "detail=true면 모든 조건과 전체 제외 목록을 준다."
 ))
-def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: int = 10,
-              exclude_ids: list[str] | None = None, keyword: str = "") -> dict:
-    return engine.recommend(profile, category, today, top_n, exclude_ids, keyword)
+def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: int = 6,
+              exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False) -> dict:
+    return engine.recommend(profile, category, today, top_n, exclude_ids, keyword, detail)
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
@@ -140,7 +141,7 @@ def rules_and_presets() -> dict:
         "정렬": "마감 빠른 순 → 점수 높은 순 → 공고명",
         "데모 기준일": engine.DEMO_TODAY,
         "공고 수": len(engine.OPPS),
-        "버전": "1.2",
+        "버전": "1.3",
     }
 
 
@@ -230,7 +231,7 @@ def send_kakao_memo(text: str, link: str = "") -> dict:
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "version": "1.2", "tools": 16,
+                         "version": "1.3", "tools": 16,
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
                          "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
