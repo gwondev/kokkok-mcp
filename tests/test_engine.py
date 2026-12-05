@@ -40,3 +40,13 @@ def test_parse_profile_basic():
     assert p["residence"] == "광주" and p["grade"] == 4 and p["age"] == 25
     assert p["status"] == "졸업예정" and p["major"] == "컴퓨터공학" and "AI" in p["interests"]
     assert "school_region" not in p  # 학교 소재지는 추측하지 않는다
+
+
+def test_consult():
+    import features
+    r = features.consult("요즘 생활비가 빠듯하고 취업도 막막해요", "A")
+    assert r["읽은_고민"][:2] == ["생활비·돈", "취업·경력"]
+    assert all(p["판정"] != "불충족" for f in r["필요별"] for p in f["공고"])
+    assert features.consult("다 끝내고 싶어요")["위기_안내"] is True
+    assert "되묻기" in features.consult("날씨 좋다")
+    assert features.consult("돈", "A") == features.consult("돈", "A")

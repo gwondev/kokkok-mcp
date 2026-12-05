@@ -314,3 +314,85 @@ def profile_from_query(q) -> dict | str:
     if q.get("interests"):
         p["interests"] = [x for x in str(q.get("interests"))[:100].split(",") if x]
     return p if p else "A"
+
+
+# ───────────── 고민 상담 비서 ─────────────
+# 고민 문장 → (규칙으로) 필요 읽기 → 그 필요를 풀어 줄 '지원 가능한' 공고 + 공고 밖의 방법.
+# 결정론적 규칙이다: 같은 문장·같은 프로필·같은 기준일이면 결과가 같다.
+CRISIS_WORDS = ["죽고 싶", "죽고싶", "사라지고 싶", "사라지고싶", "자해", "극단적", "살기 싫", "살기싫", "끝내고 싶"]
+
+NEEDS = [
+    {"필요": "생활비·돈", "words": ["생활비", "돈", "월세", "알바", "용돈", "빠듯", "빚", "대출", "통장", "가난", "형편", "경제적"],
+     "pick": lambda o: o["category"] == "장학금" and any(k in o["benefit_text"] for k in ["생활", "학업장려", "학습보조"])
+                       or o["id"] == "P01" or (o["category"] == "인턴" and any(k in o["benefit_text"] for k in ["시급", "일 ", "임금", "원"])),
+     "이유": "돈이 바로 들어오는 것(생활비성 장학금·구직 수당·방학 인턴 급여)부터 골랐어요.",
+     "방법": ["학교 장학팀 공지(교내 생활비 장학금은 외부보다 경쟁이 낮은 편)", "대학일자리플러스센터·학생처의 근로장학 자리 문의"]},
+    {"필요": "등록금", "words": ["등록금", "학비", "학자금"],
+     "pick": lambda o: o["category"] == "장학금" and any(k in o["benefit_text"] for k in ["등록금", "학자금", "소득연계"]) or o["id"] == "S01",
+     "이유": "등록금을 직접 덜어 주는 장학금만 골랐어요.",
+     "방법": ["한국장학재단 국가장학금 신청 기간을 놓치지 않기(1차 신청이 재학생에게 유리)"]},
+    {"필요": "취업·경력", "words": ["취업", "취준", "서류", "탈락", "떨어", "경력", "경험", "인턴", "면접", "막막", "스펙", "백수", "졸업"],
+     "pick": lambda o: o["category"] == "인턴" or o["id"] in ("P01", "P02", "P05", "P06", "P07") or "공공기관" in (o.get("tags") or []),
+     "이유": "이력서에 바로 한 줄이 되는 인턴·행정체험과, 취업 연계가 붙은 국비 과정을 골랐어요.",
+     "방법": ["대학일자리플러스센터 1:1 취업 상담(자소서 첨삭 포함, 재학생 무료)", "고용24 국민취업지원제도 상담으로 취업지원서비스 받기"]},
+    {"필요": "진로 고민", "words": ["진로", "뭘 해야", "뭐 해야", "모르겠", "방향", "적성", "하고 싶은"],
+     "pick": lambda o: o["id"] in ("P01",) or (o["category"] == "인턴" and o.get("effort") == "form") or (o["category"] == "공모전" and o.get("effort") == "short"),
+     "이유": "부담 없이 해 보며 방향을 가늠할 수 있는 짧은 체험·가벼운 공모전을 골랐어요.",
+     "방법": ["학교 진로상담(직업선호도·적성검사 무료)", "관심 분야 현직자 멘토링이 붙은 과정에 지원해 보기"]},
+    {"필요": "실력·포트폴리오", "words": ["포트폴리오", "포폴", "실력", "개발", "코딩", "프로젝트", "수상", "자격증", "공부"],
+     "pick": lambda o: o["category"] == "공모전" and o.get("effort") == "document" or o["id"] in ("P02", "P05", "P06", "P07"),
+     "이유": "결과물이 남는 공모전과 실습 중심 국비 과정을 골랐어요.",
+     "방법": ["공모전 결과물은 수상과 별개로 포트폴리오 한 장으로 정리해 두기"]},
+    {"필요": "창업", "words": ["창업", "사업", "스타트업", "아이템"],
+     "pick": lambda o: "창업" in (o.get("tags") or []),
+     "이유": "창업 지원·투자로 이어지는 것만 골랐어요.",
+     "방법": ["학교 창업지원단(창업동아리 지원금·공간)"]},
+    {"필요": "지침·쉼", "words": ["지쳐", "지친", "힘들", "번아웃", "우울", "외로", "스트레스", "불안", "쉬고"],
+     "pick": lambda o: o["id"] == "P03" or (o["category"] == "공모전" and o.get("effort") == "short"),
+     "이유": "부담이 적고 기분 전환이 되는 것만 골랐어요. 지금은 많이 벌이기보다 하나만 해도 충분해요.",
+     "방법": ["학교 학생상담센터(재학생 무료 상담)", "힘든 마음이 계속되면 정신건강 위기상담 109(24시간)"]},
+    {"필요": "어학·해외", "words": ["어학", "영어", "일본", "해외", "유학", "토익"],
+     "pick": lambda o: o["id"] in ("S08", "C13"),
+     "이유": "어학연수 학비나 해외 연수로 이어지는 것을 골랐어요.",
+     "방법": []},
+]
+
+
+def consult(concern: str, profile=None, today: str = "", per_need: int = 3) -> dict:
+    """고민 문장을 읽고, 그 고민을 덜어 줄 '지원 가능한' 공고와 공고 밖의 방법을 함께 돌려준다."""
+    text = str(concern or "").strip()[:500]
+    if not text:
+        return {"오류": "고민을 한두 문장으로 알려 주세요. 예: '요즘 생활비가 빠듯하고 취업도 막막해요'"}
+    if any(w in text.replace(" ", "") for w in [c.replace(" ", "") for c in CRISIS_WORDS]):
+        return {"위기_안내": True,
+                "안내": "지금 많이 힘드신 것 같아요. 공고보다 먼저, 이야기를 들어 줄 사람과 연결되는 게 중요해요.",
+                "연락처": ["정신건강 위기상담 109 (24시간, 무료)", "가까운 사람에게 지금 연락해 보기"],
+                "공고": []}
+    n = min(max(1, engine._num(per_need, int) or 3), 5)
+    rec = engine.recommend(profile, today=today, top_n=50)
+    rows = {r["id"]: r for r in rec["지원가능"]}
+    found = []
+    for need in NEEDS:
+        hits = [w for w in need["words"] if w in text]
+        if not hits:
+            continue
+        picks = [rows[o["id"]] for o in engine.OPPS if o["id"] in rows and need["pick"](o)]
+        picks.sort(key=lambda r: (r["판정"] != "충족", -r["점수"], r["마감"]))
+        found.append({"필요": need["필요"], "읽은_말": hits, "고른_이유": need["이유"],
+                      "공고": [{"id": r["id"], "분야": r["분야"], "공고명": r["공고명"], "혜택": r.get("혜택", ""),
+                               "마감": r["마감"], "D-day": r.get("D-day", ""), "판정": r["판정"], "점수": r["점수"]}
+                              for r in picks[:n]],
+                      "공고_밖의_방법": need["방법"]})
+    if not found:
+        return {"기준일": rec["기준일"], "읽은_고민": [], "필요별": [],
+                "되묻기": "어떤 점이 가장 힘드신지 조금만 더 알려 주세요. (예: 돈·생활비 / 취업·경력 / 진로 / 실력·포트폴리오 / 지침)"}
+    seen, order = set(), []
+    for f in found:
+        for p in f["공고"]:
+            if p["id"] not in seen:
+                seen.add(p["id"]); order.append(p["id"])
+    return {"기준일": rec["기준일"], "프로필": rec["프로필"],
+            "읽은_고민": [f["필요"] for f in found], "필요별": found,
+            "먼저_볼_공고": order[:3],
+            "다음_단계": "마음에 드는 공고는 자격 판정(check_eligibility)·서류(document_checklist)·캘린더(make_calendar_event)로 이어 갈 수 있어요.",
+            "원칙": "자격 판정을 통과한(충족·확인 필요) 공고만 골랐고, 고민 해석은 정해진 단어 규칙으로 해서 같은 문장이면 같은 결과가 나와요."}

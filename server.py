@@ -158,6 +158,16 @@ def parse_profile(text: str) -> dict:
     return features.parse_profile(text)
 
 
+@mcp.tool(title="고민 상담 비서", annotations=ToolAnnotations(title="고민 상담 비서", **RO),
+          description=(
+    "사용자가 요즘 힘든 점을 문장으로 말하면(예: '생활비가 빠듯하고 취업도 막막해요') 정해진 단어 규칙으로 필요(생활비·돈, 등록금, 취업·경력, "
+    "진로 고민, 실력·포트폴리오, 창업, 지침·쉼, 어학·해외)를 읽고, 필요마다 자격 판정을 통과한 공고와 공고 밖의 방법(학교 상담센터 등)을 돌려준다. "
+    "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다."
+))
+def consult_concern(concern: str, profile: Any = "A", today: str = "", per_need: Any = 3) -> dict:
+    return features.consult(concern, profile, today, per_need)
+
+
 @mcp.tool(title="공고 비교", annotations=ToolAnnotations(title="공고 비교", **RO),
           description=(
     "공고 2~5개를 같은 기준(판정·콕 점수·혜택·선발 인원·준비 방식·예상 준비 시간·마감·걸리는 조건)으로 나란히 비교한다. "
@@ -232,7 +242,7 @@ def send_kakao_memo(opportunity_ids: list[str], profile: Any = "A", today: str =
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "version": "1.5", "tools": 16,
+                         "version": "1.6", "tools": 17,
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
                          "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})

@@ -16,6 +16,7 @@
 | `make_calendar_event` | 구글 캘린더 바로 추가 링크 + .ics + D-7/3/1 알림 |
 | `share_briefing` | 카카오톡 공유용 브리핑 문구 |
 | `rules_and_presets` | 판정 규칙·점수 산식·시연 프로필 |
+| `consult_concern` | 고민 문장(생활비·취업·진로·지침 등) → 필요 읽기 → 필요별 지원 가능 공고 + 공고 밖의 방법(규칙 기반, 위기 표현은 109 안내) |
 | `parse_profile` | 자기소개 문장 → 판정용 프로필(규칙 파서, 빠진 항목 안내) |
 | `compare_opportunities` | 공고 2~5개 같은 기준으로 나란히 비교 |
 | `plan_applications` | 마감 역산 준비 일정표·주별 부담·과부하 경고 |
