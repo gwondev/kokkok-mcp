@@ -246,6 +246,18 @@ async def index(_: Request):
     return PlainTextResponse("kokkok mcp server")
 
 
+STATIC_FILES = {"icon.png", "favicon.png", "contest.png", "scholar.png", "intern.png", "support.png"}
+
+
+@mcp.custom_route("/static/{name}", methods=["GET"])
+async def static_file(request: Request):
+    name = request.path_params.get("name", "")
+    path = os.path.join(WEB_DIR, "static", name)
+    if name in STATIC_FILES and os.path.exists(path):
+        return FileResponse(path, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+    return PlainTextResponse("not found", status_code=404)
+
+
 @mcp.custom_route("/api/opportunities", methods=["GET"])
 async def api_opps(_: Request):
     return JSONResponse([engine._brief(o, engine._today("")) | {"id": o["id"]} for o in engine.OPPS])
