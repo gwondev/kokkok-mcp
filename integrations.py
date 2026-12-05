@@ -68,6 +68,14 @@ def youth_policies(keyword: str = "", region: str = "", age: int | None = None, 
             "참고": "온통청년 정책은 소득·지역 세부 요건이 많아 판정은 '확인 필요'로 보고 원문을 확인한다."}
 
 
+def _json_env(name: str) -> dict:
+    try:
+        v = json.loads(os.environ.get(name) or "{}")
+        return v if isinstance(v, dict) else {}
+    except ValueError:
+        return {}
+
+
 # ---------------------------------------------------------------- 카카오톡 나에게 보내기
 _TOKEN: dict = {"v": None, "exp": 0.0}
 
@@ -75,12 +83,15 @@ _TOKEN: dict = {"v": None, "exp": 0.0}
 def _kakao_token() -> str | None:
     if _TOKEN["v"] and time.time() < _TOKEN["exp"] - 60:
         return _TOKEN["v"]
-    rest, refresh = os.environ.get("KAKAO_REST_API_KEY"), os.environ.get("KAKAO_REFRESH_TOKEN")
+    kj = _json_env("KAKAO_JSON")  # 시크릿 칸 절약용: {"rest_api_key","refresh_token","client_secret"} 하나로 받기
+    rest = kj.get("rest_api_key") or os.environ.get("KAKAO_REST_API_KEY")
+    refresh = kj.get("refresh_token") or os.environ.get("KAKAO_REFRESH_TOKEN")
+    secret = kj.get("client_secret") or os.environ.get("KAKAO_CLIENT_SECRET")
     if not rest or not refresh:
         return None
     form = {"grant_type": "refresh_token", "client_id": rest, "refresh_token": refresh}
-    if os.environ.get("KAKAO_CLIENT_SECRET"):
-        form["client_secret"] = os.environ["KAKAO_CLIENT_SECRET"]
+    if secret:
+        form["client_secret"] = secret
     r = httpx.post("https://kauth.kakao.com/oauth/token", data=form, timeout=10)
     j = r.json()
     if "access_token" not in j:
@@ -193,3 +204,52 @@ def verify_source(opportunity_id: str) -> dict:
     return {"공고명": o["title"], "원문": str(r.url), "접속": f"HTTP {r.status_code}", "제목_단어_일치": f"{len(hit)}/{len(words)}",
             "마감일_표기_발견": dl_found, "마감_문구_감지": closed, "판단": verdict + (" · 페이지에 '마감' 문구가 있어 조기 마감 여부를 확인한다" if closed else ""),
             "저장된_마감": o.get("deadline"), "저장_확인일": o.get("source_checked")}
+
+
+# ---------------------------------------------------------------- Gmail(소유자 본인 메일함, 읽기 전용)
+# GOOGLE_OAUTH_JSON = {"client_id","client_secret","refresh_token","owner_code"} 시크릿 하나.
+# 메일함 주인만 owner_code로 열 수 있다. 제목·보낸 사람·날짜·미리보기만 읽고 저장하지 않는다.
+_G = {"v": None, "exp": 0.0}
+_FAIL: list[float] = []
+GMAIL_QUERY = "newer_than:{d}d -in:sent -category:promotions (결과 OR 합격 OR 면접 OR 발표 OR 선발 OR 응시 OR 전형 OR 진출 OR 증빙 OR 접수)"
+
+
+def _g_token(cfg: dict) -> str:
+    if _G["v"] and time.time() < _G["exp"] - 60:
+        return _G["v"]
+    r = httpx.post("https://oauth2.googleapis.com/token", timeout=10, data={
+        "grant_type": "refresh_token", "client_id": cfg["client_id"], "client_secret": cfg["client_secret"],
+        "refresh_token": cfg["refresh_token"]})
+    j = r.json()
+    if "access_token" not in j:
+        raise RuntimeError(j.get("error_description") or j.get("error") or f"HTTP {r.status_code}")
+    _G["v"], _G["exp"] = j["access_token"], time.time() + int(j.get("expires_in", 3600))
+    return _G["v"]
+
+
+def gmail_recent(owner_code: str, days: int = 14) -> dict:
+    import hmac
+    cfg = _json_env("GOOGLE_OAUTH_JSON")
+    if not all(cfg.get(k) for k in ("client_id", "client_secret", "refresh_token", "owner_code")):
+        return {"연결": False, "안내": "메일 자동 확인이 연결되지 않았어요. 결과 메일 제목이나 내용을 붙여 넣으면 같은 규칙으로 확인해 드려요."}
+    now = time.time()
+    _FAIL[:] = [x for x in _FAIL if now - x < 3600]
+    if len(_FAIL) >= 5:
+        return {"연결": True, "오류": "확인 코드가 여러 번 틀려 1시간 동안 메일 확인을 막았어요."}
+    if not hmac.compare_digest(str(owner_code or ""), str(cfg["owner_code"])):
+        _FAIL.append(now)
+        return {"연결": True, "오류": "메일함 주인 확인 코드가 맞지 않아요. 메일 확인은 메일함 주인만 할 수 있어요."}
+    d = min(max(1, int(days or 14)), 60)
+    tok = _g_token(cfg)
+    h = {"Authorization": f"Bearer {tok}"}
+    base = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
+    lst = httpx.get(base, headers=h, params={"q": GMAIL_QUERY.format(d=d), "maxResults": 30}, timeout=10).json()
+    out = []
+    for m in lst.get("messages", [])[:30]:
+        j = httpx.get(f"{base}/{m['id']}", headers=h, timeout=10,
+                      params=[("format", "metadata"), ("metadataHeaders", "Subject"), ("metadataHeaders", "From"), ("metadataHeaders", "Date")]).json()
+        hd = {x["name"]: x["value"] for x in j.get("payload", {}).get("headers", [])}
+        out.append({"subject": hd.get("Subject", ""), "sender": hd.get("From", ""), "date": hd.get("Date", ""),
+                    "snippet": j.get("snippet", ""), "unread": "UNREAD" in (j.get("labelIds") or []),
+                    "viewUrl": f"https://mail.google.com/mail/u/0/#all/{m['id']}"})
+    return {"연결": True, "메일": out, "기간_일": d}

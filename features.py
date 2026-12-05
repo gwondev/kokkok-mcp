@@ -396,3 +396,158 @@ def consult(concern: str, profile=None, today: str = "", per_need: int = 3) -> d
             "먼저_볼_공고": order[:3],
             "다음_단계": "마음에 드는 공고는 자격 판정(check_eligibility)·서류(document_checklist)·캘린더(make_calendar_event)로 이어 갈 수 있어요.",
             "원칙": "자격 판정을 통과한(충족·확인 필요) 공고만 골랐고, 고민 해석은 정해진 단어 규칙으로 해서 같은 문장이면 같은 결과가 나와요."}
+
+
+# ───────────── 내 일정(면접·서류 마감) 말로 넣기 ─────────────
+_WD = {"월": 0, "화": 1, "수": 2, "목": 3, "금": 4, "토": 5, "일": 6}
+_KIND = [("면접", ["면접", "인터뷰"]), ("시험", ["필기", "시험", "인적성", "NCS", "ncs", "역량검사", "코딩테스트", "코테"]),
+         ("서류 마감", ["마감", "제출", "까지", "접수", "서류"]), ("결과 발표", ["발표", "결과"])]
+_ALARM = {"면접": [1], "시험": [3, 1], "서류 마감": [3, 1], "결과 발표": [0], "기타": [1]}
+
+
+def parse_schedule(text: str, today: str = "") -> dict:
+    """'12월 15일 오후 2시 한전 면접' 같은 말을 일정으로 바꾼다(규칙 파서). 저장하지 않고, 확인 문장·캘린더 링크를 돌려준다."""
+    raw = str(text or "").strip()[:200]
+    if not raw:
+        return {"오류": "일정을 말해 주세요. 예: '12월 15일 오후 2시 한전 면접'"}
+    t = engine._today(today).date()
+    s = raw
+    d = None
+    m = re.search(r"(20\d\d)[-./년 ]\s*(\d{1,2})[-./월 ]\s*(\d{1,2})일?", s)
+    if m:
+        d = (int(m[1]), int(m[2]), int(m[3])); s = s.replace(m[0], " ")
+    if not d:
+        m = re.search(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일", s) or re.search(r"(?<![\d:])(\d{1,2})[./](\d{1,2})(?![\d:])", s)
+        if m:
+            mo, dd = int(m[1]), int(m[2]); y = t.year + (1 if (mo, dd) < (t.month, t.day) else 0)
+            d = (y, mo, dd); s = s.replace(m[0], " ")
+    if not d:
+        rel = {"오늘": 0, "내일": 1, "모레": 2, "글피": 3}
+        for k, v in rel.items():
+            if k in s:
+                x = t + timedelta(days=v); d = (x.year, x.month, x.day); s = s.replace(k, " "); break
+    if not d:
+        m = re.search(r"(다음\s*주|담주|이번\s*주|이번주)?\s*([월화수목금토일])요일", s)
+        if m:
+            wd = _WD[m[2]]; base = t
+            if m[1] and ("다음" in m[1] or "담" in m[1]):
+                base = t - timedelta(days=t.weekday()) + timedelta(days=7)
+                x = base + timedelta(days=wd)
+            elif m[1]:
+                x = t - timedelta(days=t.weekday()) + timedelta(days=wd)
+            else:
+                x = t + timedelta(days=(wd - t.weekday()) % 7 or 7)
+            d = (x.year, x.month, x.day); s = s.replace(m[0], " ")
+    if not d:
+        m = re.search(r"(?<!\d)(\d{1,2})\s*일(?!정)", s)
+        if m:
+            dd = int(m[1]); y, mo = t.year, t.month
+            if dd < t.day:
+                mo += 1
+                if mo == 13: y, mo = y + 1, 1
+            d = (y, mo, dd); s = s.replace(m[0], " ")
+    if not d:
+        return {"되묻기": "날짜를 못 읽었어요. '12월 15일', '다음 주 금요일', '내일'처럼 날짜를 함께 말해 주세요.", "입력": raw}
+    try:
+        day = datetime(*d)
+    except ValueError:
+        return {"되묻기": f"{d[1]}월 {d[2]}일은 없는 날짜예요. 다시 말해 주세요.", "입력": raw}
+    hh = mm = None
+    m = re.search(r"(오전|오후|저녁|밤|낮|아침|새벽)?\s*(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?|(반))?", s)
+    if m and not (m[1] is None and re.fullmatch(r"\s*\d{1,2}\s*:\s*", m[0] or "") ):
+        hh = int(m[2]); mm = 30 if m[4] else int(m[3] or 0)
+        ap = m[1] or ""
+        if ap in ("오후", "저녁", "밤") and hh < 12: hh += 12
+        elif ap in ("낮",) and hh < 7: hh += 12
+        elif not ap and 1 <= hh <= 7: hh += 12  # '2시 면접' → 14시로 본다(업무 시간 관례)
+        if not (0 <= hh <= 23 and 0 <= mm <= 59): hh = mm = None
+        else: s = s.replace(m[0], " ")
+    kind = next((k for k, ws in _KIND if any(w in raw for w in ws)), "기타")
+    title = re.sub(r"\s+", " ", re.sub(r"(에|까지|있어|있음|잡혔어|추가해\s*줘|넣어\s*줘|등록해\s*줘|일정|캘린더|요일)", " ", s)).strip(" ,.~")
+    title = title or kind
+    if kind != "기타" and kind.split()[0] not in title and not any(w in title for w in dict(_KIND)[kind]):
+        title = f"{title} {kind}"
+    start = day.replace(hour=hh, minute=mm) if hh is not None else day
+    allday = hh is None
+    wk = "월화수목금토일"[day.weekday()]
+    when = f"{day.month}월 {day.day}일({wk})" + ("" if allday else f" {'오전' if start.hour < 12 else '오후'} {start.hour % 12 or 12}시" + (f" {start.minute}분" if start.minute else ""))
+    dday = (day.date() - t).days
+    from urllib.parse import quote
+    if allday:
+        dates = f"{day:%Y%m%d}/{(day + timedelta(days=1)):%Y%m%d}"
+    else:
+        dates = f"{start:%Y%m%dT%H%M00}/{(start + timedelta(hours=1)):%Y%m%dT%H%M00}"
+    gcal = ("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + quote(title) + "&dates=" + dates
+            + "&ctz=Asia/Seoul&details=" + quote("콕콕에서 추가한 내 일정"))
+    alarms = _ALARM[kind]
+    ev = {"제목": title, "종류": kind, "날짜": day.date().isoformat(), "시각": None if allday else f"{start:%H:%M}",
+          "종일": allday, "D-day": f"D-{dday}" if dday > 0 else ("D-day" if dday == 0 else "지난 날짜"), "알림_며칠_전": alarms}
+    out = {"일정": ev, "확인_문장": f"{when}, '{title}'({kind}) 맞나요?",
+           "구글캘린더_추가_링크": gcal, "저장": "콕콕은 일정을 서버에 저장하지 않아요. 링크로 내 캘린더에 넣거나, 맞춤 캘린더 화면에서 '내 일정'으로 넣으면 이 기기에만 저장돼요."}
+    if dday < 0:
+        out["주의"] = "이미 지난 날짜예요. 날짜를 다시 확인해 주세요."
+    if hh is not None and not re.search(r"오전|오후|저녁|밤|낮|아침|새벽|\d{1,2}\s*:", raw) and 13 <= start.hour <= 19:
+        out["주의"] = f"오전·오후를 말하지 않아 {start.hour}시(오후)로 넣었어요. 오전이면 알려 주세요."
+    return out
+
+
+# ───────────── 메일에서 놓친 결과 찾기 ─────────────
+_MAIL_SKIP = ["기다리고 있어요", "추천 공고", "포지션 추천", "(광고)", "[광고]", "뉴스레터", "거래지원", "업데이트를 전해", "개인정보 이용", "이용약관"]
+_MAIL_RULES = [
+    ("결과", ["결과 안내", "결과안내", "결과 발표", "결과발표", "합격", "불합격", "선발 결과", "최종 선발", "결과 리포트", "결과 통보", "전형 결과"],
+     "결과가 나왔어요. 열어서 합격 여부와 다음 단계를 확인해 주세요."),
+    ("다음 단계", ["진출", "면접 안내", "면접 일정", "면접 대상", "응시 안내", "검사 안내", "역량검사", "인성검사", "필기전형 안내", "AI면접", "AI영상면접", "증빙", "서류 제출 안내", "보완", "추가 서류"],
+     "해야 할 일이 있어요. 응시·제출 기한을 확인해 주세요."),
+    ("접수 확인", ["지원해 주셔서 감사", "접수 완료", "접수되었습니다", "지원서가 제출", "지원 완료"], "접수 기록이에요. 결과 발표일만 챙기면 돼요."),
+]
+
+
+def _org(subj: str, sender: str) -> str:
+    m = re.search(r"\[([^\]]{2,20})\]", subj)
+    if m and not any(k in m[1] for k in ("광고", "안내", "공지")):
+        return m[1].strip()
+    m = re.search(r"(20\d\d년(?:도)?\s*)?(.{2,16}?)(?:\s*(?:\d{4}|20\d\d)|\s*\d분기|\s*(?:체험형|정기|채용|하반기|상반기|에 지원|에서))", subj)
+    if m:
+        return m[2].strip(" -·")
+    return sender.split("@")[-1].split(".")[0] if "@" in sender else ""
+
+
+def mail_results(mails, me: str = "", today: str = "") -> dict:
+    """메일 목록(제목·보낸사람·날짜·미리보기·읽음여부)을 규칙으로 분류해, 결과·다음 단계·접수 확인만 골라 준다. 본문은 저장하지 않는다."""
+    if isinstance(mails, str):
+        blocks = [b.strip() for b in re.split(r"\n\s*\n|^-{3,}$", mails, flags=re.M) if b.strip()]
+        mails = [{"subject": b.splitlines()[0][:200], "snippet": " ".join(b.splitlines()[1:])[:300]} for b in blocks]
+    if not isinstance(mails, list):
+        return {"오류": "메일 목록(제목·보낸사람·날짜) 또는 메일 내용을 붙여 넣어 주세요."}
+    t = engine._today(today).date()
+    picked, skipped = [], 0
+    for m_ in mails[:100]:
+        if not isinstance(m_, dict):
+            continue
+        subj = str(m_.get("subject") or "")[:200]; snip = str(m_.get("snippet") or "")[:300]
+        sender = str(m_.get("sender") or m_.get("from") or "")[:100]
+        if (me and me.lower() in sender.lower()) or any(k in subj for k in _MAIL_SKIP):
+            skipped += 1; continue
+        hay = subj + " " + snip
+        rule = next(((k, msg) for k, ws, msg in _MAIL_RULES if any(w in hay for w in ws)), None)
+        if not rule:
+            continue
+        dates = re.findall(r"(\d{1,2})\s*[월./]\s*(\d{1,2})\s*일?\s*(?:\([월화수목금토일]\))?\s*(\d{1,2}:\d{2})?", snip)
+        due = None
+        for mo, dd, hm in dates:
+            try:
+                x = datetime(t.year + (1 if (int(mo), int(dd)) < (t.month, t.day) and int(mo) < 6 and t.month > 9 else 0), int(mo), int(dd)).date()
+            except ValueError:
+                continue
+            if x >= t:
+                due = x.isoformat() + (f" {hm}" if hm else ""); break
+        picked.append({"종류": rule[0], "기관": _org(subj, sender), "제목": subj, "받은_날짜": str(m_.get("date") or "")[:16],
+                       "안_읽음": bool(m_.get("unread")), "기한_추정": due, "할_일": rule[1], "링크": m_.get("viewUrl") or m_.get("link") or ""})
+    order = {"다음 단계": 0, "결과": 1, "접수 확인": 2}
+    picked.sort(key=lambda r: (not r["안_읽음"], order[r["종류"]], r["기한_추정"] or "9999"))
+    missed = [p for p in picked if p["안_읽음"] and p["종류"] != "접수 확인"]
+    return {"기준일": t.isoformat(), "놓친_것": len(missed),
+            "요약": (f"안 읽은 결과·할 일 {len(missed)}건이 있어요." if missed else "안 읽은 결과·할 일은 없어요.")
+                    + f" 결과 {sum(p['종류']=='결과' for p in picked)}건 · 할 일 {sum(p['종류']=='다음 단계' for p in picked)}건 · 접수 확인 {sum(p['종류']=='접수 확인' for p in picked)}건",
+            "항목": picked, "광고·내가 보낸 메일 제외": skipped,
+            "원칙": "제목과 미리보기만 규칙으로 분류하고, 메일 본문은 저장하지 않아요. 합격·불합격은 메일을 열어 직접 확인해 주세요."}

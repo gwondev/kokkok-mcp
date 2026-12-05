@@ -1,6 +1,8 @@
 """콕콕 판정·점수 엔진 — LLM 없이 규칙 코드로만 계산한다(같은 입력 → 같은 출력)."""
 from __future__ import annotations
 
+import re
+
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -208,7 +210,10 @@ def check(o: dict, p: dict) -> dict:
         add("소득", "확인 필요", "소득 기준은 공식 모의계산·서류로만 확정 가능")
 
     other = c.get("other") or ""
-    if any(k in other for k in ("보유자만", "이수자", "추천 필요", "한정", "공인영어", "국적")):
+    if any(k in other for k in ("의무종사", "의무 종사", "환수", "의무복무")):
+        seg = next((x.strip() for x in re.split(r"[.·]\s", other) if any(k in x for k in ("의무", "환수"))), other)
+        add("수혜 후 의무", "확인 필요", "받은 뒤 지켜야 할 의무가 있음 — " + seg[:100])
+    elif any(k in other for k in ("보유자만", "이수자", "추천 필요", "한정", "공인영어", "국적")):
         add("기타 조건", "확인 필요", other[:120])
 
     results = [i["판정"] for i in items]

@@ -16,6 +16,98 @@ import engine
 import features
 import integrations
 
+
+# ───────────── 관대한 입력 처리 ─────────────
+# 에이전트(LLM)가 null·숫자·목록·객체처럼 타입이 다른 값을 넣어도 MCP 입구에서 거절하지 않고, 안에서 원래 타입으로 바로잡는다.
+# 도구 설명(JSON Schema)에는 원래 타입(string 등)을 그대로 보여 준다. 마지막 안전망으로 예외도 '오류' 안내로 바꾼다.
+import functools
+import inspect
+import re as _re
+import typing
+from typing import Annotated
+from pydantic import WithJsonSchema
+
+_LONG = {"mail_text": 6000, "text": 500, "concern": 500}
+
+
+def _to_str(v, name):
+    if v is None or isinstance(v, (dict, bool)):
+        return ""
+    if isinstance(v, (list, tuple)):
+        v = ",".join(str(x) for x in v if x is not None)
+    return str(v)[: _LONG.get(name, 2000)]
+
+
+def _to_list(v, item=str):
+    if v is None or isinstance(v, (dict, bool)):
+        return None
+    if isinstance(v, (str, int, float)):
+        v = [x for x in _re.split(r"[\s,;/]+", str(v)) if x]
+    out = []
+    for x in list(v)[:50]:
+        if x is None or isinstance(x, (dict, list)):
+            continue
+        if item is int:
+            try:
+                out.append(int(float(str(x))))
+            except ValueError:
+                continue
+        elif str(x).strip():
+            out.append(str(x).strip()[:40])
+    return out
+
+
+def _lenient(fn):
+    hints = typing.get_type_hints(fn)
+    sig = inspect.signature(fn)
+    kinds = {}
+    params = []
+    for p in sig.parameters.values():
+        h = hints.get(p.name, Any)
+        txt = str(h)
+        if h is str:
+            k, js = "str", {"type": "string"}
+        elif "list[int]" in txt:
+            k, js = "ilist", {"type": "array", "items": {"type": "integer"}}
+        elif "list[str]" in txt:
+            k, js = "slist", {"type": "array", "items": {"type": "string"}}
+        else:
+            k, js = "any", None
+        kinds[p.name] = (k, p.default is inspect.Parameter.empty or ("None" not in txt and k.endswith("list")))
+        default = p.default if p.default is not inspect.Parameter.empty else ("" if k == "str" else None)
+        ann = Annotated[Any, WithJsonSchema(js)] if js else Any
+        params.append(p.replace(annotation=ann, default=default))
+
+    @functools.wraps(fn)
+    def wrapper(**kw):
+        fixed = {}
+        for name, v in kw.items():
+            k, need_list = kinds.get(name, ("any", False))
+            if k == "str":
+                fixed[name] = _to_str(v, name)
+            elif k in ("slist", "ilist"):
+                lv = _to_list(v, int if k == "ilist" else str)
+                fixed[name] = (lv or []) if need_list else lv
+            else:
+                fixed[name] = v
+        try:
+            return fn(**fixed)
+        except Exception as e:  # noqa: BLE001 — 도구는 예외 대신 안내를 돌려준다
+            return {"오류": f"처리 중 문제가 생겼어요: {type(e).__name__}", "안내": "입력값을 확인해 다시 시도해 주세요."}
+
+    wrapper._required = [p.name for p in sig.parameters.values() if p.default is inspect.Parameter.empty]
+    wrapper.__signature__ = sig.replace(parameters=params)
+    wrapper.__annotations__ = {p.name: p.annotation for p in params}
+    del wrapper.__wrapped__
+    return wrapper
+
+
+def _int(v, default):
+    try:
+        return int(float(str(v).strip()))
+    except (TypeError, ValueError):
+        return default
+
 PORT = int(os.environ.get("PORT", "8000"))
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -50,6 +142,7 @@ PROFILE_DOC = (
     "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수가 있다. "
     "detail=true면 모든 조건과 전체 제외 목록을 준다."
 ))
+@_lenient
 def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: Any = 6,
               exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False) -> dict:
     return engine.recommend(profile, category, today, top_n, exclude_ids, keyword, detail)
@@ -61,6 +154,7 @@ def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: An
     "특정 공고의 지원 가능 여부 확인에 사용한다. 결과에 조건별 판정, 근거_원문(공고 자격 원문), 점수식이 포함된다. "
     + PROFILE_DOC + " opportunity_id: 공고 id(예 'S03'). today: 비우면 기본 기준일."
 ))
+@_lenient
 def check_eligibility(opportunity_id: str, profile: Any = "A", today: str = "") -> dict:
     o = engine.BY_ID.get(opportunity_id)
     if not o:
@@ -77,6 +171,7 @@ def check_eligibility(opportunity_id: str, profile: Any = "A", today: str = "") 
     "공고를 검색한다(판정 없이 목록만). query는 제목·주최·태그·자격 문장에서 찾는다. category로 분야를 거를 수 있다. "
     "분야·키워드 둘러보기에 사용한다. 마감 지난 공고는 제외되고 마감순으로 정렬된다."
 ))
+@_lenient
 def search_opportunities(query: str = "", category: str = "", today: str = "") -> list[dict]:
     t = engine._today(today)
     res = []
@@ -95,6 +190,7 @@ def search_opportunities(query: str = "", category: str = "", today: str = "") -
 
 @mcp.tool(title="공고 상세", annotations=ToolAnnotations(title="공고 상세", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
           description="공고 상세(자격 원문, 조건, 혜택, 제출 방법, 제출 서류, 원문 링크)를 돌려준다. opportunity_id 예: 'C07'.")
+@_lenient
 def get_opportunity(opportunity_id: str) -> dict:
     return engine.BY_ID.get(opportunity_id) or {"오류": f"없는 공고 id: {opportunity_id}"}
 
@@ -103,6 +199,7 @@ def get_opportunity(opportunity_id: str) -> dict:
           description=(
     "공고의 제출 서류 체크리스트와 제출 방법을 돌려준다. 결과에는 공고 데이터에 기록된 서류만 포함된다."
 ))
+@_lenient
 def document_checklist(opportunity_id: str) -> dict:
     if opportunity_id not in engine.BY_ID:
         return {"오류": f"없는 공고 id: {opportunity_id}"}
@@ -114,6 +211,7 @@ def document_checklist(opportunity_id: str) -> dict:
     "공고 마감 일정을 캘린더에 넣을 수 있게 만든다: 구글 캘린더 '바로 추가' 링크, .ics 파일 내용(톡캘린더·아이폰·아웃룩 가져오기용), "
     "D-7·D-3·D-1 알림(기준일 이전 알림은 제외). 마감 일정 등록에 사용한다. 결과에 바로 추가 링크와 .ics 내용이 포함된다."
 ))
+@_lenient
 def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = None, today: str = "") -> dict:
     if opportunity_id not in engine.BY_ID:
         return {"오류": f"없는 공고 id: {opportunity_id}"}
@@ -125,6 +223,7 @@ def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = 
     "고른 공고들로 카카오톡 '나에게 보내기'·단톡방 공유에 붙여 넣을 짧은 브리핑 문구를 만든다(점수·공고명·D-day·링크). "
     "공유 문구 작성에 사용한다."
 ))
+@_lenient
 def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> str:
     ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:10]
     return engine.briefing(ids, profile, today)
@@ -132,6 +231,7 @@ def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = 
 
 @mcp.tool(title="판정 규칙·시연 프로필", annotations=ToolAnnotations(title="판정 규칙·시연 프로필", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
           description="미리 정의된 시연 프로필 A·B의 내용과 콕 점수 산식·판정 규칙 설명을 돌려준다. 규칙 설명 요청에 사용한다.")
+@_lenient
 def rules_and_presets() -> dict:
     return {
         "프로필": engine.PRESETS,
@@ -154,18 +254,57 @@ RO = dict(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWor
     "사용자가 쓴 자기소개 문장(예: '광주 사는 컴공 4학년, 25살, 졸업예정이고 취준 중, AI 관심')을 규칙 코드로 읽어 "
     "판정용 프로필 객체로 바꾼다. 결과에 인식한 항목과 빠진 항목이 포함된다. 결과의 '프로필'은 다른 도구의 profile 인자로 그대로 쓸 수 있다."
 ))
+@_lenient
 def parse_profile(text: str) -> dict:
     return features.parse_profile(text)
 
 
-@mcp.tool(title="고민 상담 비서", annotations=ToolAnnotations(title="고민 상담 비서", **RO),
+@mcp.tool(title="고민 상담", annotations=ToolAnnotations(title="고민 상담", **RO),
           description=(
     "사용자가 요즘 힘든 점을 문장으로 말하면(예: '생활비가 빠듯하고 취업도 막막해요') 정해진 단어 규칙으로 필요(생활비·돈, 등록금, 취업·경력, "
     "진로 고민, 실력·포트폴리오, 창업, 지침·쉼, 어학·해외)를 읽고, 필요마다 자격 판정을 통과한 공고와 공고 밖의 방법(학교 상담센터 등)을 돌려준다. "
     "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다."
 ))
+@_lenient
 def consult_concern(concern: str, profile: Any = "A", today: str = "", per_need: Any = 3) -> dict:
     return features.consult(concern, profile, today, per_need)
+
+
+@mcp.tool(title="내 일정 말로 넣기", annotations=ToolAnnotations(title="내 일정 말로 넣기", **RO),
+          description=(
+    "사용자가 말한 일정(예: '12월 15일 오후 2시 한전 면접', '다음 주 금요일까지 서류 제출', '18일 2차 발표')을 규칙 코드로 읽어 "
+    "날짜·시각·종류(면접/시험/서류 마감/결과 발표/기타)·알림 일수를 정리하고 확인 문장과 구글 캘린더 추가 링크를 돌려준다. "
+    "서버에 저장하지 않는다. 날짜를 못 읽으면 되묻기 문장을, 오전·오후가 애매하면 주의 문장을 돌려준다."
+))
+@_lenient
+def add_my_schedule(text: str, today: str = "") -> dict:
+    return features.parse_schedule(text, today)
+
+
+@mcp.tool(title="놓친 결과 메일 확인", annotations=ToolAnnotations(title="놓친 결과 메일 확인", readOnlyHint=True,
+          destructiveHint=False, idempotentHint=True, openWorldHint=True),
+          description=(
+    "지원 결과·면접·검사 응시·서류 보완 메일을 규칙으로 골라 '안 읽은 결과·할 일'을 먼저 보여 준다. 광고와 내가 보낸 메일은 뺀다. "
+    "mail_text에 메일 제목·내용을 붙여 넣으면 그것을 분류한다. owner_code를 주면 연결된 메일함 주인 본인의 Gmail을 읽기 전용으로 "
+    "최근 days일 확인한다(제목·보낸 사람·날짜·미리보기만, 저장하지 않음). 합격 여부는 단정하지 않고 메일을 열어 확인하라고 안내한다."
+))
+@_lenient
+def check_mail_results(mail_text: str = "", owner_code: str = "", days: Any = 14, today: str = "") -> dict:
+    if owner_code:
+        try:
+            g = integrations.gmail_recent(owner_code, _int(days, 14))
+        except Exception as e:  # noqa: BLE001
+            return {"오류": f"메일 확인 실패: {str(e)[:120]}"}
+        if "메일" not in g:
+            return g
+        r = features.mail_results(g["메일"], today=today)
+        r["출처"] = f"연결된 Gmail 최근 {g['기간_일']}일(읽기 전용)"
+        return r
+    if not str(mail_text).strip():
+        return {"안내": "결과 메일 제목이나 내용을 붙여 넣어 주세요. 여러 통이면 빈 줄로 나눠 주세요."}
+    r = features.mail_results(str(mail_text)[:6000], today=today)
+    r["출처"] = "붙여 넣은 메일"
+    return r
 
 
 @mcp.tool(title="공고 비교", annotations=ToolAnnotations(title="공고 비교", **RO),
@@ -173,6 +312,7 @@ def consult_concern(concern: str, profile: Any = "A", today: str = "", per_need:
     "공고 2~5개를 같은 기준(판정·콕 점수·혜택·선발 인원·준비 방식·예상 준비 시간·마감·걸리는 조건)으로 나란히 비교한다. "
     "여러 공고 중 고르는 요청에 사용한다. " + PROFILE_DOC + " opportunity_ids: 공고 id 목록."
 ))
+@_lenient
 def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
     return features.compare(opportunity_ids, profile, today)
 
@@ -183,6 +323,7 @@ def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today:
     "준비 시간은 신청 폼 1·짧은 글 3·서류 8·면접 12시간 고정값. hours_per_week: 한 주에 쓸 수 있는 시간(기본 10). "
     + PROFILE_DOC
 ))
+@_lenient
 def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "A", today: str = "",
                       hours_per_week: Any = 10) -> dict:
     return features.plan(opportunity_ids, profile, today, hours_per_week)
@@ -193,6 +334,7 @@ def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "
     "판정이 '확인 필요'인 조건들을 모아 주최 측에 보낼 문의 메일 제목·본문 초안을 만든다(보내지는 않는다). "
     "결과에 확인할 조건 목록과 근거 원문, 원문 링크가 포함된다. " + PROFILE_DOC + " sender_name: 서명에 쓸 이름(선택)."
 ))
+@_lenient
 def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = "") -> dict:
     return features.inquiry(opportunity_id, profile, str(sender_name or "")[:20])
 
@@ -201,6 +343,7 @@ def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = ""
           description=(
     "within_days일(기본 7) 안에 마감되는 지원 가능 공고만 골라 알림 문구와 함께 돌려준다. 매일·매주 마감 알림 요청에 사용한다. " + PROFILE_DOC
 ))
+@_lenient
 def due_soon(profile: Any = "A", within_days: Any = 7, today: str = "") -> dict:
     return features.due_soon(profile, within_days, today)
 
@@ -211,6 +354,7 @@ def due_soon(profile: Any = "A", within_days: Any = 7, today: str = "") -> dict:
     "저장된 공고의 원문 페이지에 지금 접속해 제목 단어 일치, 마감일 표기, '마감' 문구 여부를 확인한다. "
     "저장 정보가 아직 유효한지 확인하는 요청에 사용한다. 결과에 접속 상태와 판단이 포함된다."
 ))
+@_lenient
 def verify_source(opportunity_id: str) -> dict:
     return integrations.verify_source(opportunity_id)
 
@@ -222,6 +366,7 @@ def verify_source(opportunity_id: str) -> dict:
     "keyword: 정책명 검색어, region: 지역명(선택), age: 만 나이(선택, 대상 연령 밖 정책 제외), page_size: 최대 30. "
     "내장 공고에 없는 청년정책 조회에 사용한다. 서버에 API 키가 없으면 '미연결' 안내가 결과로 온다."
 ))
+@_lenient
 def youth_policy_search(keyword: str = "", region: str = "", age: Any = None, page_size: Any = 10) -> dict:
     return integrations.youth_policies(keyword, region, age, page_size)
 
@@ -234,15 +379,23 @@ def youth_policy_search(keyword: str = "", region: str = "", age: Any = None, pa
     "전송은 분당 3회·하루 30회로 제한된다. 키가 없거나 한도에 걸리면 보내지 않고 상태와 문구를 돌려준다. "
     "opportunity_ids: 공고 id 목록. " + PROFILE_DOC
 ))
+@_lenient
 def send_kakao_memo(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
     return integrations.kakao_memo(opportunity_ids, profile, today)
 
 
 # ---------------------------------------------------------------- 웹 화면 + 프록시
+# 원래 필수였던 인자는 도구 설명에 계속 '필수'로 보여 준다(빠져도 실패 대신 안내를 돌려준다).
+for _t in mcp._tool_manager.list_tools():
+    _req = getattr(_t.fn, "_required", [])
+    if _req:
+        _t.parameters["required"] = _req
+
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "version": "1.6", "tools": 17,
+                         "version": "1.6", "tools": 19,
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
                          "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
