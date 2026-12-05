@@ -89,6 +89,33 @@ def _kakao_token() -> str | None:
     return _TOKEN["v"]
 
 
+IMG_BASE = os.environ.get("KOKKOK_IMG_BASE", "https://raw.githubusercontent.com/gwondev/kokkok-mcp/main/static")
+CAT_IMG = {"공모전": "contest", "장학금": "scholar", "인턴": "intern", "지원사업": "support"}
+
+
+def list_template(ids: list[str], profile=None, today: str = "") -> dict:
+    """카카오 리스트 템플릿: 헤더 + 공고 카드 최대 3개(썸네일·점수·D-day·혜택) + 버튼."""
+    t = engine._today(today)
+    p = engine.resolve_profile(profile)
+    items = []
+    for i in ids[:3]:
+        o = engine.BY_ID[i]
+        ch = engine.check(o, p)
+        sc = engine.score(o, p, ch["판정"])
+        b = engine._brief(o, t)
+        mark = "✔" if ch["판정"] == "충족" else "△"
+        items.append({"title": f"{sc['점수']}점 {o['title']}"[:60],
+                      "description": f"{mark} {b['D-day']} · {o['benefit_text']}"[:60],
+                      "image_url": f"{IMG_BASE}/{CAT_IMG.get(o['category'], 'contest')}.png",
+                      "image_width": 400, "image_height": 400,
+                      "link": {"web_url": o["url"], "mobile_web_url": o["url"]}})
+    first = engine.BY_ID[ids[0]]["url"]
+    more = f" 외 {len(ids) - 3}건" if len(ids) > 3 else ""
+    return {"object_type": "list", "header_title": f"콕콕 · 지원 가능한 공고 {len(ids)}건{more} ({t.month}/{t.day} 기준)"[:200],
+            "header_link": {"web_url": first, "mobile_web_url": first}, "contents": items,
+            "buttons": [{"title": "1번 공고 원문 보기", "link": {"web_url": first, "mobile_web_url": first}}]}
+
+
 _SENT: list[float] = []
 KAKAO_PER_MIN, KAKAO_PER_DAY = 3, 30
 
@@ -112,8 +139,7 @@ def kakao_memo(opportunity_ids: list[str], profile=None, today: str = "") -> dic
         return {"상태": "오류", "안내": f"카카오 토큰 갱신 실패: {str(e)[:120]}", "보낼_문구": text}
     if not tok:
         return {"상태": "미연결", "안내": "서버에 카카오 연동 키가 없어 보내지 않았다. 문구를 카카오톡에 붙여 넣으면 된다.", "보낼_문구": text}
-    body = text if len(text) <= 200 else text[:197] + "…"
-    tmpl = {"object_type": "text", "text": body, "link": {"web_url": link, "mobile_web_url": link}, "button_title": "1번 공고 원문"}
+    tmpl = list_template(ids, profile, today)
     try:
         r = httpx.post("https://kapi.kakao.com/v2/api/talk/memo/default/send",
                        headers={"Authorization": f"Bearer {tok}"},
@@ -124,7 +150,7 @@ def kakao_memo(opportunity_ids: list[str], profile=None, today: str = "") -> dic
     if ok:
         _SENT.append(now)
     return {"상태": "전송 완료" if ok else "전송 실패", "받는_곳": "서버에 연결된 카카오 계정의 '나와의 채팅'",
-            "보낸_공고": ids, "보낸_문구": body}
+            "보낸_공고": ids, "형식": "카카오 리스트 메시지(공고 최대 3개 카드 + 원문 버튼)", "미리보기_문구": text}
 
 
 # ---------------------------------------------------------------- 원문 실시간 확인
