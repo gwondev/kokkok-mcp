@@ -16,12 +16,16 @@ import engine
 import features
 import integrations
 
+VERSION = "1.6"
+
 
 # ───────────── 관대한 입력 처리 ─────────────
 # 에이전트(LLM)가 null·숫자·목록·객체처럼 타입이 다른 값을 넣어도 MCP 입구에서 거절하지 않고, 안에서 원래 타입으로 바로잡는다.
 # 도구 설명(JSON Schema)에는 원래 타입(string 등)을 그대로 보여 준다. 마지막 안전망으로 예외도 '오류' 안내로 바꾼다.
 import functools
 import inspect
+
+import anyio
 import re as _re
 import typing
 from typing import Annotated
@@ -79,7 +83,7 @@ def _lenient(fn):
         params.append(p.replace(annotation=ann, default=default))
 
     @functools.wraps(fn)
-    def wrapper(**kw):
+    async def wrapper(**kw):
         fixed = {}
         for name, v in kw.items():
             k, need_list = kinds.get(name, ("any", False))
@@ -91,7 +95,8 @@ def _lenient(fn):
             else:
                 fixed[name] = v
         try:
-            return fn(**fixed)
+            # 동기 도구(외부 사이트 확인 등)가 이벤트 루프를 막지 않도록 스레드에서 돌린다 → 한 사용자의 느린 요청이 다른 사용자를 멈추지 않음
+            return await anyio.to_thread.run_sync(functools.partial(fn, **fixed))
         except Exception as e:  # noqa: BLE001 — 도구는 예외 대신 안내를 돌려준다
             return {"오류": f"처리 중 문제가 생겼어요: {type(e).__name__}", "안내": "입력값을 확인해 다시 시도해 주세요."}
 
@@ -105,7 +110,7 @@ def _lenient(fn):
 def _int(v, default):
     try:
         return int(float(str(v).strip()))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 PORT = int(os.environ.get("PORT", "8000"))
@@ -224,7 +229,7 @@ def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = 
     "공유 문구 작성에 사용한다."
 ))
 @_lenient
-def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> str:
+def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> str | dict:
     ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:10]
     return engine.briefing(ids, profile, today)
 
@@ -241,7 +246,7 @@ def rules_and_presets() -> dict:
         "기준일": "today를 비우면 데모 기준일(" + engine.DEMO_TODAY + ")과 오늘(KST) 중 늦은 날. 같은 날 같은 입력이면 같은 결과이고, 이미 마감된 공고는 나오지 않는다.",
         "현재_기본_기준일": engine.base_date().date().isoformat(),
         "공고 수": len(engine.OPPS),
-        "버전": "1.5",
+        "버전": VERSION,
     }
 
 
@@ -395,7 +400,7 @@ for _t in mcp._tool_manager.list_tools():
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "version": "1.6", "tools": 19,
+                         "version": VERSION, "tools": len(mcp._tool_manager.list_tools()),
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
                          "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
@@ -448,19 +453,42 @@ async def api_opps(_: Request):
 
 
 _HITS: dict[str, list[float]] = {}
-CHAT_PER_MIN, CHAT_PER_DAY = 5, 100
+_ALL: list[float] = []
+CHAT_PER_MIN, CHAT_PER_DAY, CHAT_GLOBAL_PER_MIN = 10, 150, 60
 
 
 def _allow(ip: str) -> bool:
+    """IP당 분당 10·하루 150, 서버 전체 분당 60. 오래된 기록은 지운다(메모리 무한 증가 방지)."""
     import time
     now = time.time()
+    _ALL[:] = [x for x in _ALL if now - x < 60]
+    if len(_ALL) >= CHAT_GLOBAL_PER_MIN:
+        return False
+    if len(_HITS) > 5000:
+        for k in [k for k, v in _HITS.items() if not v or now - v[-1] > 86400]:
+            _HITS.pop(k, None)
     h = [x for x in _HITS.get(ip, []) if now - x < 86400]
     if len([x for x in h if now - x < 60]) >= CHAT_PER_MIN or len(h) >= CHAT_PER_DAY:
         _HITS[ip] = h
         return False
     h.append(now)
     _HITS[ip] = h
+    _ALL.append(now)
     return True
+
+
+def _client_ip(request: Request) -> str:
+    """X-Forwarded-For의 '마지막' 값(우리 앞 프록시가 붙인 값)을 쓴다. 첫 값은 사용자가 마음대로 바꿀 수 있어 쓰지 않는다."""
+    import ipaddress
+    peer = request.client.host if request.client else "?"
+    try:
+        behind_proxy = ipaddress.ip_address(peer).is_private or ipaddress.ip_address(peer).is_loopback
+    except ValueError:
+        behind_proxy = False
+    if not behind_proxy:  # 프록시 없이 직접 붙은 요청은 헤더를 믿지 않는다
+        return peer
+    hops = [x.strip() for x in (request.headers.get("x-forwarded-for") or "").split(",") if x.strip()]
+    return hops[-1][:64] if hops else peer
 
 
 @mcp.custom_route("/api/chat", methods=["POST"])
@@ -469,7 +497,7 @@ async def api_chat(request: Request):
     key = os.environ.get("AGENT_API_KEY")
     if not url or not key:
         return JSONResponse({"error": "에이전트 연결 설정이 없어 데모 모드로만 동작합니다."}, status_code=503)
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+    ip = _client_ip(request)
     if not _allow(ip):
         return JSONResponse({"error": f"요청이 많아요. 1분에 {CHAT_PER_MIN}번까지 물어볼 수 있어요."}, status_code=429)
     try:

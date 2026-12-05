@@ -1,6 +1,7 @@
 """콕콕 판정·점수 엔진 — LLM 없이 규칙 코드로만 계산한다(같은 입력 → 같은 출력)."""
 from __future__ import annotations
 
+import math
 import re
 
 import json
@@ -76,13 +77,33 @@ def _valid_date(x) -> bool:
         return False
 
 
+def _today_raw(today) -> datetime | None:
+    if not today or isinstance(today, (dict, list, bool)):
+        return None
+    try:
+        return datetime.fromisoformat(str(today).strip()[:10])
+    except ValueError:
+        return None
+
+
+def today_mode(today) -> str:
+    """기준일을 어떻게 정했는지 한 줄로 알려 준다(결과에 표시)."""
+    t = _today_raw(today)
+    if t is None:
+        return "기본 기준일(today 형식 오류로 대체)" if today else "기본 기준일(데모 기준일과 오늘 KST 중 늦은 날)"
+    if _today(today) != t:
+        return "기본 기준일로 보정(지난 날짜·먼 미래 날짜는 받지 않음)"
+    return "지정 기준일"
+
+
 def _today(today: str | None) -> datetime:
-    """today가 올바른 YYYY-MM-DD면 그 날, 비었거나 형식이 틀리면 기본 기준일."""
-    if today:
-        try:
-            return datetime.fromisoformat(str(today).strip()[:10])
-        except ValueError:
-            pass
+    """today가 올바른 YYYY-MM-DD이고 '오늘(KST) 이후 ~ 2100년 이전'이면 그 날, 아니면 기본 기준일.
+    에이전트가 지난 연도를 넣어 마감된 공고가 되살아나는 일을 막는다(KOKKOK_ALLOW_PAST=1이면 과거 허용: 테스트·재현용)."""
+    t = _today_raw(today)
+    if t is not None:
+        floor = _kst_now().replace(hour=0, minute=0, second=0, microsecond=0)
+        if (t >= floor or os.environ.get("KOKKOK_ALLOW_PAST") == "1") and t.year < 2100:
+            return t
     return base_date()
 
 
@@ -96,8 +117,10 @@ def _num(v, kind):
         if isinstance(v, bool):
             return None
         x = kind(str(v).strip().replace("세", "").replace("학년", ""))
+        if isinstance(x, float) and (math.isnan(x) or math.isinf(x)):
+            return None
         return x
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -105,7 +128,14 @@ def resolve_profile(profile: dict | str | None) -> dict:
     """'A'/'B' 또는 dict. dict 안에 preset 키가 있으면 그 위에 덮어쓴다. 숫자 항목은 숫자로 바꾸고, 바꿀 수 없으면 버린다(→ 확인 필요)."""
     if isinstance(profile, str):
         p = profile.strip().upper().replace("프로필", "").strip()
-        return dict(PRESETS.get(p, PRESETS["A"]))
+        if p in PRESETS:
+            return dict(PRESETS[p])
+        if p:  # 자유 문장이면 조용히 A로 바꾸지 않고 문장을 읽는다
+            import features
+            got = features.parse_profile(profile[:300]).get("프로필") or {}
+            if got:
+                return resolve_profile({**got, "name": "자기소개에서 읽은 프로필"})
+        return dict(PRESETS["A"])
     if not isinstance(profile, dict) or not profile:
         return dict(PRESETS["A"])
     base = dict(PRESETS.get(str(profile.get("preset", "")).upper(), {}))
@@ -117,10 +147,38 @@ def resolve_profile(profile: dict | str | None) -> dict:
         base["unemployed"] = base["unemployed"].strip().lower() in ("true", "1", "예", "네", "미취업", "yes")
     if isinstance(base.get("interests"), str):
         base["interests"] = [x.strip() for x in base["interests"].replace("·", ",").split(",") if x.strip()]
+    if not isinstance(base.get("interests"), list):
+        base["interests"] = [] if base.get("interests") in (None, "") else [str(base["interests"])]
+    base["interests"] = [str(x) for x in base["interests"] if x is not None and not isinstance(x, (dict, list))][:20]
+    for k in ("residence", "school_region", "major", "name"):
+        if k in base and base[k] is not None:
+            base[k] = str(base[k])[:60] if not isinstance(base[k], (dict, list, bool)) else None
+    if "status" in base:
+        base["status"] = _norm_status(base["status"])
     return base
 
 
+STATUS_SYN = {"재학": "재학", "재학생": "재학", "재학중": "재학", "재학 중": "재학", "대학생": "재학",
+              "휴학": "휴학", "휴학생": "휴학", "휴학중": "휴학", "휴학 중": "휴학",
+              "졸업": "졸업", "졸업생": "졸업", "졸업자": "졸업", "기졸업": "졸업",
+              "졸업예정": "졸업예정", "졸업 예정": "졸업예정", "졸업예정자": "졸업예정", "졸업 예정자": "졸업예정"}
+
+
+def _norm_status(v):
+    """학적 동의어를 표준값으로. 모르는 값은 None(→ '확인 필요')."""
+    if v is None or isinstance(v, (dict, list, bool)):
+        return None
+    s = str(v).strip()
+    return STATUS_SYN.get(s) or STATUS_SYN.get(s.replace(" ", ""))
+
+
 # ---------------------------------------------------------------- 판정
+def _next_term(o: dict) -> bool:
+    """다음 학기·다음 해 지원 공고인가(제목에 2027·1학기·하반기 등). 졸업예정자 판정에 쓴다."""
+    t = o.get("title", "")
+    return o.get("category") == "장학금" and ("2027" in t or "1학기" in t)
+
+
 def check(o: dict, p: dict) -> dict:
     c = o.get("conditions") or {}
     quote_ = o.get("eligibility_text", "")
@@ -139,6 +197,8 @@ def check(o: dict, p: dict) -> dict:
             add("학적", "불충족", "졸업예정자는 지원 대상에서 제외")
         elif st is None:
             add("학적", "확인 필요", "프로필에 학적 정보 없음")
+        elif st == "졸업예정" and "졸업예정" not in allowed and "재학" in allowed and _next_term(o):
+            add("학적", "확인 필요", "졸업예정 — 다음 학기에도 재학 중이어야 하는지 확인 필요(2월 졸업이면 대상이 아닐 수 있음)")
         elif st in eff:
             add("학적", "충족", f"{st} → 허용({'·'.join(allowed)})")
         else:
@@ -315,7 +375,9 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
     n = min(max(1, n), 50)
     cand = sorted(ok + need, key=key)[:n]
     return {
-        "기준일": t.date().isoformat(), "모드": "지정 기준일" if _valid_date(today) else ("기본 기준일(today 형식 오류로 대체)" if today else "기본 기준일(데모 기준일과 오늘 KST 중 늦은 날)"),
+        "기준일": t.date().isoformat(), "모드": today_mode(today),
+        "안내": ("" if cand else (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
+                 else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")),
         "데이터": f"실제 공고 {len(OPPS)}건 · 원문 확인 2026-12-04",
         "프로필": p, "지원가능": cand,
         "제외": [{"id": r["id"], "공고명": r["공고명"],
@@ -339,7 +401,8 @@ def calendar(opp_id: str, reminders: list[int] | None = None, today: str = "") -
     if not dl:
         return {"공고명": o["title"], "안내": "상시 접수라 마감 일정이 없습니다."}
     t = _today(today)
-    rem = [r for r in (reminders or [7, 3, 1]) if (dl - timedelta(days=r)).date() >= t.date()]
+    rem = sorted({r for r in (reminders or [7, 3, 1]) if isinstance(r, int) and 0 <= r <= 60} or {7, 3, 1}, reverse=True)
+    rem = [r for r in rem if (dl - timedelta(days=r)).date() >= t.date()]
     start = dl.strftime("%Y%m%dT%H%M00")
     end = (dl + timedelta(minutes=30)).strftime("%Y%m%dT%H%M00")
     title = f"[콕콕] {o['title']} 마감"
