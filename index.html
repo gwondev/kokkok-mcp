@@ -813,6 +813,9 @@ const STARTERS = [
   { icon: 'gift', q: '장학금만 보여 줘', d: '분야를 좁혀서 추천' },
   { icon: 'clock', q: '이번 주 마감인 공모전 있어?', d: '마감 빠른 순으로 확인' },
   { icon: 'calc', q: '콕 점수는 어떻게 계산해?', d: '판정 규칙과 점수 산식' },
+  { icon: 'spark', q: '광주 사는 컴공 4학년, 25살 취준생이야. 뭐 낼 수 있어?', d: '자기소개 한 줄로 프로필 자동 인식' },
+  { icon: 'clock', q: '1·2·3번 비교하고 준비 일정 짜 줘', d: '공고 비교 + 마감 역산 일정표' },
+  { icon: 'gift', q: '월세 지원 같은 청년정책도 찾아 줘', d: '온통청년 청년정책 실시간 검색' },
 ];
 const ddayNum = (s) => { const m = /^D-(\d+)/i.exec(s || ''); return m ? +m[1] : /^D-day/i.test(s || '') ? 0 : null; };
 function ddayBadge(text) {
@@ -833,7 +836,7 @@ function renderLanding() {
     h('ul', { class: 'values', 'aria-label': '콕콕이 다른 점' },
       [['shield', '규칙 엔진 판정', '자격과 점수를 코드로 계산해 늘 같은 결과'],
        ['quote', '원문 근거', '판정마다 공고 문장을 그대로 인용'],
-       ['bell', '마감까지 챙김', '서류 체크리스트 · 캘린더 알림 · 카톡 공유']].map(([i, t, d]) => h('li', { class: 'value' }, h('span', { class: 'vi' }, ic(i)), h('span', null, h('b', null, t), h('span', null, d))))),
+       ['bell', '마감까지 챙김', '서류 체크리스트 · 준비 일정표 · 캘린더 알림 · 카톡 전송']].map(([i, t, d]) => h('li', { class: 'value' }, h('span', { class: 'vi' }, ic(i)), h('span', null, h('b', null, t), h('span', null, d))))),
     h('div', { class: 'statcard', 'aria-label': '공고 현황' },
       h('div', { class: 'stat-top' },
         h('div', { class: 'stat-big num' }, String(total), h('small', null, '건')),
