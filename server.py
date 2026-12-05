@@ -13,6 +13,8 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
 
 import engine
+import features
+import integrations
 
 PORT = int(os.environ.get("PORT", "8000"))
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -138,14 +140,100 @@ def rules_and_presets() -> dict:
         "정렬": "마감 빠른 순 → 점수 높은 순 → 공고명",
         "데모 기준일": engine.DEMO_TODAY,
         "공고 수": len(engine.OPPS),
+        "버전": "1.2",
     }
+
+
+# ---------------------------------------------------------------- v1.2 추가 도구
+RO = dict(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+
+
+@mcp.tool(title="자기소개로 프로필 만들기", annotations=ToolAnnotations(title="자기소개로 프로필 만들기", **RO),
+          description=(
+    "사용자가 쓴 자기소개 문장(예: '광주 사는 컴공 4학년, 25살, 졸업예정이고 취준 중, AI 관심')을 규칙 코드로 읽어 "
+    "판정용 프로필 객체로 바꾼다. 결과에 인식한 항목과 빠진 항목이 포함된다. 결과의 '프로필'은 다른 도구의 profile 인자로 그대로 쓸 수 있다."
+))
+def parse_profile(text: str) -> dict:
+    return features.parse_profile(text)
+
+
+@mcp.tool(title="공고 비교", annotations=ToolAnnotations(title="공고 비교", **RO),
+          description=(
+    "공고 2~5개를 같은 기준(판정·콕 점수·혜택·선발 인원·준비 방식·예상 준비 시간·마감·걸리는 조건)으로 나란히 비교한다. "
+    "여러 공고 중 고르는 요청에 사용한다. " + PROFILE_DOC + " opportunity_ids: 공고 id 목록."
+))
+def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
+    return features.compare(opportunity_ids, profile, today)
+
+
+@mcp.tool(title="지원 준비 일정표", annotations=ToolAnnotations(title="지원 준비 일정표", **RO),
+          description=(
+    "고른 공고들(비우면 추천 상위 8건)의 마감에서 거꾸로 계산해 공고별 착수 권장일, 주별 예상 준비 시간, 과부하 주 경고를 만든다. "
+    "준비 시간은 신청 폼 1·짧은 글 3·서류 8·면접 12시간 고정값. hours_per_week: 한 주에 쓸 수 있는 시간(기본 10). "
+    + PROFILE_DOC
+))
+def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "A", today: str = "",
+                      hours_per_week: int = 10) -> dict:
+    return features.plan(opportunity_ids, profile, today, hours_per_week)
+
+
+@mcp.tool(title="자격 문의 메일 초안", annotations=ToolAnnotations(title="자격 문의 메일 초안", **RO),
+          description=(
+    "판정이 '확인 필요'인 조건들을 모아 주최 측에 보낼 문의 메일 제목·본문 초안을 만든다(보내지는 않는다). "
+    "결과에 확인할 조건 목록과 근거 원문, 원문 링크가 포함된다. " + PROFILE_DOC + " sender_name: 서명에 쓸 이름(선택)."
+))
+def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = "") -> dict:
+    return features.inquiry(opportunity_id, profile, sender_name)
+
+
+@mcp.tool(title="임박 마감 알림", annotations=ToolAnnotations(title="임박 마감 알림", **RO),
+          description=(
+    "within_days일(기본 7) 안에 마감되는 지원 가능 공고만 골라 알림 문구와 함께 돌려준다. 매일·매주 마감 알림 요청에 사용한다. " + PROFILE_DOC
+))
+def due_soon(profile: Any = "A", within_days: int = 7, today: str = "") -> dict:
+    return features.due_soon(profile, within_days, today)
+
+
+@mcp.tool(title="공고 원문 실시간 확인", annotations=ToolAnnotations(title="공고 원문 실시간 확인", readOnlyHint=True,
+          destructiveHint=False, idempotentHint=True, openWorldHint=True),
+          description=(
+    "저장된 공고의 원문 페이지에 지금 접속해 제목 단어 일치, 마감일 표기, '마감' 문구 여부를 확인한다. "
+    "저장 정보가 아직 유효한지 확인하는 요청에 사용한다. 결과에 접속 상태와 판단이 포함된다."
+))
+def verify_source(opportunity_id: str) -> dict:
+    return integrations.verify_source(opportunity_id)
+
+
+@mcp.tool(title="온통청년 청년정책 실시간 검색", annotations=ToolAnnotations(title="온통청년 청년정책 실시간 검색", readOnlyHint=True,
+          destructiveHint=False, idempotentHint=True, openWorldHint=True),
+          description=(
+    "한국고용정보원 온통청년 청년정책 API로 정부·지자체 청년정책(주거·일자리·금융·교육·복지)을 실시간 검색한다. "
+    "keyword: 정책명 검색어, region: 지역명(선택), age: 만 나이(선택, 대상 연령 밖 정책 제외), page_size: 최대 30. "
+    "내장 공고에 없는 청년정책 조회에 사용한다. 서버에 API 키가 없으면 '미연결' 안내가 결과로 온다."
+))
+def youth_policy_search(keyword: str = "", region: str = "", age: int | None = None, page_size: int = 10) -> dict:
+    return integrations.youth_policies(keyword, region, age, page_size)
+
+
+@mcp.tool(title="카카오톡 나에게 보내기", annotations=ToolAnnotations(title="카카오톡 나에게 보내기", readOnlyHint=False,
+          destructiveHint=False, idempotentHint=False, openWorldHint=True),
+          description=(
+    "브리핑 문구를 이 서버에 연결된 카카오 계정의 '나와의 채팅'으로 보낸다(최대 200자, 원문 보기 버튼 1개). "
+    "사용자가 카톡으로 보내 달라고 요청했을 때 사용한다. text: 보낼 문구, link: 버튼에 연결할 주소(선택). "
+    "서버에 카카오 키가 없으면 보내지 않고 '미연결' 안내와 문구를 돌려준다."
+))
+def send_kakao_memo(text: str, link: str = "") -> dict:
+    return integrations.kakao_memo(text, link)
 
 
 # ---------------------------------------------------------------- 웹 화면 + 프록시
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY"))})
+                         "version": "1.2", "tools": 16,
+                         "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
+                         "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
+                         "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
 
 
 @mcp.custom_route("/", methods=["GET"])

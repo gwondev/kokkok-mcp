@@ -1,0 +1,255 @@
+"""콕콕 v1.2 추가 기능 — 모두 규칙 코드(LLM 없음)라 같은 입력이면 같은 결과.
+
+- parse_profile: 자연어 자기소개 → 구조화 프로필
+- compare: 공고 2~5개 나란히 비교
+- plan: 지원 준비 일정 역산(공고별 착수일·주간 부담·겹침 경고)
+- inquiry: '확인 필요' 조건에 대한 주최 측 문의 메일 초안
+- due_soon: N일 안에 마감되는 지원 가능 공고(매일 알림용)
+"""
+from __future__ import annotations
+
+import math
+import re
+from datetime import datetime, timedelta
+
+import engine
+
+# ---------------------------------------------------------------- 자연어 프로필
+REGIONS = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원",
+           "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
+REGION_LONG = {"서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천",
+               "광주광역시": "광주", "대전광역시": "대전", "울산광역시": "울산", "세종특별자치시": "세종",
+               "경기도": "경기", "강원도": "강원", "강원특별자치도": "강원", "충청북도": "충북", "충청남도": "충남",
+               "전라북도": "전북", "전북특별자치도": "전북", "전라남도": "전남", "경상북도": "경북", "경상남도": "경남",
+               "제주도": "제주", "제주특별자치도": "제주"}
+INTEREST_WORDS = {
+    "IT": ["IT", "개발", "코딩", "프로그래밍", "소프트웨어", "SW", "컴퓨터", "앱", "웹"],
+    "데이터": ["데이터", "분석", "통계", "빅데이터"],
+    "AI": ["AI", "인공지능", "머신러닝", "딥러닝", "LLM", "에이전트"],
+    "창업": ["창업", "스타트업", "사업"],
+    "디자인": ["디자인", "UX", "UI", "그래픽"],
+    "영상": ["영상", "유튜브", "숏폼", "UCC", "편집"],
+    "글쓰기": ["글쓰기", "에세이", "수필", "작문", "슬로건", "네이밍"],
+    "마케팅": ["마케팅", "홍보", "광고", "브랜딩", "SNS"],
+    "정책": ["정책", "아이디어", "제안", "행정"],
+    "공공기관": ["공기업", "공공기관", "공무원", "공사", "공단"],
+    "금융": ["금융", "은행", "증권", "경제", "투자"],
+    "환경": ["환경", "기후", "탄소", "ESG", "에너지"],
+    "사회공헌": ["봉사", "사회공헌", "나눔", "복지"],
+}
+MAJOR_WORDS = ["컴퓨터공학", "소프트웨어", "전자공학", "전기공학", "정보통신", "기계공학", "산업공학", "화학공학",
+               "경영학", "경제학", "회계", "행정학", "법학", "정치외교", "사회복지", "심리학", "국어국문", "영어영문",
+               "디자인", "미디어", "신문방송", "간호학", "의학", "약학", "건축", "토목", "수학", "물리", "화학", "생명과학",
+               "통계학", "교육학", "체육", "음악", "미술", "관광", "호텔", "식품영양", "농업", "환경공학"]
+
+
+MAJOR_ABBR = {"컴공": "컴퓨터공학", "컴퓨터과": "컴퓨터공학", "소프트웨어과": "소프트웨어", "전자과": "전자공학", "전기과": "전기공학",
+              "기계과": "기계공학", "산공": "산업공학", "화공": "화학공학", "경영과": "경영학", "경영학과": "경영학", "경제과": "경제학",
+              "행정과": "행정학", "법대": "법학", "사복": "사회복지", "심리과": "심리학", "국문": "국어국문", "영문": "영어영문",
+              "신방": "신문방송", "간호과": "간호학", "통계과": "통계학", "경영": "경영학"}
+
+
+def _region_from(text: str, after: str) -> str | None:
+    """'광주 사는' / '거주지 광주' / '광주광역시에 살아요' 같은 표현에서 지역을 찾는다."""
+    for long, short in REGION_LONG.items():
+        text = text.replace(long, short)
+    m = re.search(rf"({'|'.join(REGIONS)})\s*(?:에|에서)?\s*(?:{after})", text)
+    return m.group(1) if m else None
+
+
+def parse_profile(text: str) -> dict:
+    t = (text or "").strip()
+    flat = t
+    for long, short in REGION_LONG.items():
+        flat = flat.replace(long, short)
+    prof: dict = {}
+    found: list[str] = []
+
+    res = _region_from(flat, "살|거주|사는|산다|주소|집") or (
+        re.search(rf"거주(?:지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat) or [None, None])[1]
+    sch = _region_from(flat, "소재|에 있는 대학|대학|대학교|학교|캠퍼스") or (
+        re.search(rf"학교\s*(?:소재지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat) or [None, None])[1]
+    regions_any = [r for r in REGIONS if r in flat]
+    if not res and len(regions_any) == 1:
+        res = regions_any[0]
+    assumed = False
+    if not sch and res and len(regions_any) <= 1 and re.search(r"대학|학교|학년|대생|재학|휴학|졸업", flat):
+        sch, assumed = res, True
+    if res:
+        prof["residence"] = res
+        found.append(f"거주지 {res}")
+    if sch:
+        prof["school_region"] = sch
+        found.append(f"학교 소재지 {sch}" + ("(거주지와 같다고 가정 — 다르면 알려 주기)" if assumed else ""))
+
+    if re.search(r"졸업\s*예정|졸예|막학기|마지막\s*학기", flat):
+        prof["status"] = "졸업예정"
+    elif re.search(r"휴학", flat):
+        prof["status"] = "휴학"
+    elif re.search(r"졸업(?:했|함|생|자)|졸업한|학사\s*취득", flat):
+        prof["status"] = "졸업"
+    elif re.search(r"재학|학년|대학생|학부생|다니", flat):
+        prof["status"] = "재학"
+    if "status" in prof:
+        found.append(f"학적 {prof['status']}")
+
+    m = re.search(r"([1-6])\s*학년", flat)
+    if m:
+        prof["grade"] = int(m.group(1))
+        found.append(f"{m.group(1)}학년")
+        if prof.get("status") is None:
+            prof["status"] = "재학"
+    m = re.search(r"(?:만\s*)?(\d{2})\s*(?:살|세)", flat)
+    if m and 14 <= int(m.group(1)) <= 45:
+        prof["age"] = int(m.group(1))
+        found.append(f"만 {m.group(1)}세" if "만" in m.group(0) else f"{m.group(1)}세(만 나이로 가정)")
+    m = re.search(r"(?:학점|평점|GPA|성적)\s*[:은는]?\s*([0-4]\.\d{1,2})", flat, re.I) or re.search(r"([0-4]\.\d{1,2})\s*/\s*4\.5", flat)
+    if m:
+        prof["gpa"] = float(m.group(1))
+        found.append(f"평점 {m.group(1)}")
+    for short, full in MAJOR_ABBR.items():
+        if short in flat and full not in flat:
+            flat = flat.replace(short, full)
+    for mj in MAJOR_WORDS:
+        if mj in flat or (mj.endswith("학") and mj[:-1] + "과" in flat):
+            prof["major"] = mj
+            found.append(f"전공 {mj}")
+            break
+    if re.search(r"미취업|취준|취업\s*준비|구직|백수|무직", flat):
+        prof["unemployed"] = True
+        found.append("미취업")
+    elif re.search(r"재직|직장인|회사\s*다니|근무\s*중", flat):
+        prof["unemployed"] = False
+        found.append("재직 중")
+    interests = [k for k, words in INTEREST_WORDS.items() if any(w.lower() in flat.lower() for w in words)]
+    if interests:
+        prof["interests"] = interests
+        found.append("관심 " + "·".join(interests))
+    missing = [label for key, label in (("residence", "거주지"), ("school_region", "학교 소재지"), ("status", "학적"),
+                                        ("grade", "학년"), ("age", "나이"), ("major", "전공"), ("gpa", "평점"),
+                                        ("unemployed", "취업 여부")) if key not in prof]
+    return {"프로필": prof, "인식": found, "빠진_항목": missing,
+            "안내": "빠진 항목은 판정에서 '확인 필요'로 처리된다. 정확도를 높이려면 빠진 항목을 더 알려 주면 된다." if missing else "판정에 필요한 항목이 모두 있다."}
+
+
+# ---------------------------------------------------------------- 비교
+def compare(ids: list[str], profile=None, today: str = "") -> dict:
+    p = engine.resolve_profile(profile)
+    t = engine._today(today)
+    rows = []
+    for i in ids[:5]:
+        o = engine.BY_ID.get(i)
+        if not o:
+            rows.append({"id": i, "오류": "없는 공고 id"})
+            continue
+        ch = engine.check(o, p)
+        sc = engine.score(o, p, ch["판정"])
+        b = engine._brief(o, t)
+        rows.append({"id": i, "공고명": o["title"], "분야": o["category"], "판정": ch["판정"], "점수": sc["점수"],
+                     "혜택": o["benefit_text"], "선발": o.get("winners"), "준비": EFFORT_LABEL.get(o.get("effort"), "문서"),
+                     "예상_준비시간": f"{EFFORT_HOURS.get(o.get('effort'), 8)}시간", "마감": b["마감"], "D-day": b["D-day"],
+                     "걸리는_조건": [c["조건"] + ":" + c["이유"] for c in ch["조건별"] if c["판정"] != "충족"],
+                     "점수식": sc["식"]})
+    valid = [r for r in rows if "오류" not in r and r["판정"] != "불충족"]
+    pick = sorted(valid, key=lambda r: (-r["점수"], r["마감"]))[0] if valid else None
+    return {"기준일": t.date().isoformat(), "비교": rows,
+            "점수_1위": ({"id": pick["id"], "공고명": pick["공고명"], "이유": f"지원 가능 공고 중 콕 점수 최고({pick['점수']}점)"} if pick else None),
+            "기준": "불충족 제외 → 콕 점수 높은 순 → 마감 빠른 순"}
+
+
+# ---------------------------------------------------------------- 준비 일정 역산
+EFFORT_HOURS = {"form": 1, "short": 3, "document": 8, "interview": 12}
+EFFORT_LABEL = {"form": "신청 폼", "short": "짧은 글", "document": "서류 작성", "interview": "서류+면접"}
+
+
+def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: int = 10) -> dict:
+    p = engine.resolve_profile(profile)
+    t = engine._today(today)
+    hpw = max(1, int(hours_per_week or 10))
+    daily = hpw / 7
+    if not ids:
+        rec = engine.recommend(p, "", today, 8)
+        ids = [r["id"] for r in rec["지원가능"]]
+    tasks = []
+    for i in ids:
+        o = engine.BY_ID.get(i)
+        if not o:
+            continue
+        dl = engine._deadline(o)
+        if dl is None or dl.date() < t.date():
+            continue
+        h = EFFORT_HOURS.get(o.get("effort"), 8)
+        need_days = max(1, math.ceil(h / daily))
+        buffer = 1 if o.get("effort") in ("document", "interview") else 0
+        start = dl.date() - timedelta(days=need_days + buffer)
+        late = start < t.date()
+        tasks.append({"id": i, "공고명": o["title"], "마감": dl.strftime("%Y-%m-%d %H:%M"), "준비": EFFORT_LABEL.get(o.get("effort"), "서류 작성"),
+                      "예상_시간": h, "착수_권장일": max(start, t.date()).isoformat(),
+                      "상태": "지금 시작해야 빠듯함" if late else "여유 있음" if (start - t.date()).days >= 3 else "곧 시작",
+                      "_s": start, "_d": dl.date()})
+    tasks.sort(key=lambda x: (x["_d"], x["공고명"]))
+    weeks: dict[str, float] = {}
+    for x in tasks:
+        s = max(x["_s"], t.date())
+        span = max(1, (x["_d"] - s).days)
+        per = x["예상_시간"] / span
+        d = s
+        while d < x["_d"] or d == s:
+            wk = (d - timedelta(days=d.weekday())).isoformat()
+            weeks[wk] = weeks.get(wk, 0) + per
+            d += timedelta(days=1)
+            if d >= x["_d"]:
+                break
+    load = [{"주_시작(월)": k, "예상_시간": round(v, 1), "판단": "과부하 — 하나는 미루거나 빼는 게 좋음" if v > hpw else "가능"}
+            for k, v in sorted(weeks.items())]
+    for x in tasks:
+        x.pop("_s"), x.pop("_d")
+    total = sum(x["예상_시간"] for x in tasks)
+    return {"기준일": t.date().isoformat(), "주당_가용시간": hpw, "일정": tasks, "주별_부담": load,
+            "총_예상시간": total, "산식": "준비 시간: 신청 폼 1·짧은 글 3·서류 8·면접 12시간, 착수일 = 마감 − 필요 일수(주당 가용시간 기준) − 서류형 여유 1일",
+            "경고": [w for w in (f"{l['주_시작(월)']} 주 예상 {l['예상_시간']}시간 > 가용 {hpw}시간" for l in load if l["예상_시간"] > hpw)]}
+
+
+# ---------------------------------------------------------------- 문의 초안
+def inquiry(opportunity_id: str, profile=None, sender_name: str = "") -> dict:
+    o = engine.BY_ID.get(opportunity_id)
+    if not o:
+        return {"오류": f"없는 공고 id: {opportunity_id}"}
+    p = engine.resolve_profile(profile)
+    ch = engine.check(o, p)
+    unsure = [c for c in ch["조건별"] if c["판정"] == "확인 필요"]
+    if not unsure:
+        return {"공고명": o["title"], "안내": f"판정이 '{ch['판정']}'이라 문의할 조건이 없다.", "판정": ch["판정"]}
+    me = []
+    if p.get("status"):
+        me.append(f"{p.get('school_region') or ''} 소재 대학 {p.get('grade') or ''}{'학년 ' if p.get('grade') else ''}{p['status']}".strip())
+    if p.get("major"):
+        me.append(f"{p['major']} 전공")
+    if p.get("residence"):
+        me.append(f"{p['residence']} 거주")
+    qs = []
+    for n, c in enumerate(unsure, 1):
+        if c["조건"] == "소득":
+            qs.append(f"{n}. 소득 기준은 어떤 서류(예: 건강보험료 납부확인서, 소득금액증명)로 확인하시는지요?")
+        elif c["조건"] == "기타 조건":
+            qs.append(f"{n}. 공고의 '{c['이유'][:60]}' 조건에 제 상황이 해당하는지 확인 부탁드립니다.")
+        else:
+            qs.append(f"{n}. '{c['조건']}' 조건({c['이유']})에 대해, 제 경우 지원이 가능한지 여쭙니다.")
+    name = sender_name or "OOO"
+    body = (f"안녕하세요, {o['organizer']} 담당자님.\n'{o['title']}' 공고를 보고 지원을 준비 중인 {name}입니다"
+            f"{'(' + ', '.join(me) + ')' if me else ''}.\n\n공고의 자격 요건 중 아래 내용을 확인하고 싶어 문의드립니다.\n"
+            + "\n".join(qs) + "\n\n바쁘신 중에 확인해 주시면 감사하겠습니다.\n" + name + " 드림")
+    return {"공고명": o["title"], "받는_곳": o["organizer"], "제목": f"[문의] {o['title']} 지원 자격 확인", "본문": body,
+            "확인할_조건": [c["조건"] for c in unsure], "근거_원문": ch["근거_원문"], "원문_링크": o["url"],
+            "주의": "연락처는 원문 링크의 공고에서 확인한다. 보내기 전에 이름·학교 등 개인정보를 직접 확인한다."}
+
+
+# ---------------------------------------------------------------- 임박 마감
+def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
+    t = engine._today(today)
+    rec = engine.recommend(profile, "", today, 999)
+    lim = t.date() + timedelta(days=max(0, int(within_days)))
+    rows = [r for r in rec["지원가능"] if r["마감"] != "상시" and datetime.fromisoformat(r["마감"]).date() <= lim]
+    return {"기준일": t.date().isoformat(), "기간": f"{within_days}일 이내", "건수": len(rows),
+            "공고": [{k: r[k] for k in ("id", "분야", "공고명", "마감", "D-day", "판정", "점수", "링크")} for r in rows],
+            "알림_문구": (f"⏰ {within_days}일 안에 마감 {len(rows)}건: " + ", ".join(f"{r['공고명']}({r['D-day']})" for r in rows[:5])) if rows else f"{within_days}일 안에 마감되는 지원 가능 공고가 없다."}

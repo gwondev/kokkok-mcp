@@ -3,6 +3,6 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY engine.py server.py opportunities.json index.html ./
+COPY engine.py features.py integrations.py server.py opportunities.json index.html ./
 EXPOSE 8000
 CMD ["python", "server.py"]
