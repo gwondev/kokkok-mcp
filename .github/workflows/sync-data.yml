@@ -1,0 +1,35 @@
+name: 공공데이터 동기화
+
+# 공식 API(알리오·한국장학재단·고용24)에서 원본을 받아 data-sync 브랜치에 커밋한다.
+# 콕콕 서버는 실시간으로 부르지 않고, 검수한 결과만 opportunities.json 스냅샷에 반영한다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["sync/REQUEST"]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 공식 API 동기화
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          WORK24_TRAINING_KEY: ${{ secrets.WORK24_TRAINING_KEY }}
+        run: python tools/sync_public_data.py
+      - name: data-sync 브랜치에 결과 커밋
+        run: |
+          git config user.name "kokkok-sync-bot"
+          git config user.email "gwondev@users.noreply.github.com"
+          git checkout -B data-sync
+          git add -f sync/raw
+          git commit -m "공공데이터 동기화 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')" || echo "변경 없음"
+          git push -f origin data-sync
