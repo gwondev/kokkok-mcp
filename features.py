@@ -58,7 +58,7 @@ def _region_from(text: str, after: str) -> str | None:
 
 
 def parse_profile(text: str) -> dict:
-    t = (text or "").strip()
+    t = str(text or "").strip()[:1000]
     flat = t
     for long, short in REGION_LONG.items():
         flat = flat.replace(long, short)
@@ -135,7 +135,7 @@ def compare(ids: list[str], profile=None, today: str = "") -> dict:
     p = engine.resolve_profile(profile)
     t = engine._today(today)
     rows = []
-    for i in ids[:5]:
+    for i in [str(x) for x in (ids or [])][:5]:
         o = engine.BY_ID.get(i)
         if not o:
             rows.append({"id": i, "오류": "없는 공고 id"})
@@ -150,7 +150,7 @@ def compare(ids: list[str], profile=None, today: str = "") -> dict:
                      "점수식": sc["식"]})
     valid = [r for r in rows if "오류" not in r and r["판정"] != "불충족"]
     pick = sorted(valid, key=lambda r: (-r["점수"], r["마감"]))[0] if valid else None
-    return {"기준일": t.date().isoformat(), "비교": rows,
+    return {"기준일": t.date().isoformat(), "비교": rows, **({"무시된_id": [r["id"] for r in rows if "오류" in r]} if any("오류" in r for r in rows) else {}),
             "점수_1위": ({"id": pick["id"], "공고명": pick["공고명"], "이유": f"지원 가능 공고 중 콕 점수 최고({pick['점수']}점)"} if pick else None),
             "기준": "불충족 제외 → 콕 점수 높은 순 → 마감 빠른 순"}
 
@@ -163,7 +163,9 @@ EFFORT_LABEL = {"form": "신청 폼", "short": "짧은 글", "document": "서류
 def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: int = 10) -> dict:
     p = engine.resolve_profile(profile)
     t = engine._today(today)
-    hpw = max(1, int(hours_per_week or 10))
+    hpw = engine._num(hours_per_week, int)
+    adjusted = hpw is None or hpw <= 0
+    hpw = 10 if adjusted else min(hpw, 80)
     daily = hpw / 7
     if not ids:
         rec = engine.recommend(p, "", today, 8)
@@ -203,7 +205,7 @@ def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: i
     for x in tasks:
         x.pop("_s"), x.pop("_d")
     total = sum(x["예상_시간"] for x in tasks)
-    return {"기준일": t.date().isoformat(), "주당_가용시간": hpw, "일정": tasks, "주별_부담": load,
+    return {"기준일": t.date().isoformat(), "주당_가용시간": hpw, **({"보정": "주당 가용시간이 올바르지 않아 10시간으로 계산"} if adjusted and hours_per_week not in (None, 10) else {}), "일정": tasks, "주별_부담": load,
             "총_예상시간": total, "산식": "준비 시간: 신청 폼 1·짧은 글 3·서류 8·면접 12시간, 착수일 = 마감 − 필요 일수(주당 가용시간 기준) − 서류형 여유 1일",
             "경고": [w for w in (f"{l['주_시작(월)']} 주 예상 {l['예상_시간']}시간 > 가용 {hpw}시간" for l in load if l["예상_시간"] > hpw)]}
 
@@ -245,8 +247,10 @@ def inquiry(opportunity_id: str, profile=None, sender_name: str = "") -> dict:
 # ---------------------------------------------------------------- 임박 마감
 def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
     t = engine._today(today)
-    rec = engine.recommend(profile, "", today, 999)
-    lim = t.date() + timedelta(days=max(0, int(within_days)))
+    wd = engine._num(within_days, int)
+    within_days = 7 if wd is None else min(max(0, wd), 90)
+    rec = engine.recommend(profile, "", today, 50)
+    lim = t.date() + timedelta(days=within_days)
     rows = [r for r in rec["지원가능"] if r["마감"] != "상시" and datetime.fromisoformat(r["마감"]).date() <= lim]
     return {"기준일": t.date().isoformat(), "기간": f"{within_days}일 이내", "건수": len(rows),
             "공고": [{k: r[k] for k in ("id", "분야", "공고명", "마감", "D-day", "판정", "점수", "링크")} for r in rows],

@@ -26,6 +26,9 @@ def _ymd(s: str | None) -> str | None:
 
 
 def youth_policies(keyword: str = "", region: str = "", age: int | None = None, page_size: int = 10) -> dict:
+    keyword, region = str(keyword or "")[:50], str(region or "")[:20]
+    age = engine._num(age, int) if age is not None else None
+    page_size = engine._num(page_size, int) or 10
     key = os.environ.get("YOUTH_API_KEY")
     if not key:
         return {"상태": "미연결", "안내": "온통청년 API 키(YOUTH_API_KEY)가 서버에 설정되지 않아 실시간 정책 검색을 할 수 없다. "
@@ -86,28 +89,42 @@ def _kakao_token() -> str | None:
     return _TOKEN["v"]
 
 
-def kakao_memo(text: str, link: str = "") -> dict:
+_SENT: list[float] = []
+KAKAO_PER_MIN, KAKAO_PER_DAY = 3, 30
+
+
+def kakao_memo(opportunity_ids: list[str], profile=None, today: str = "") -> dict:
+    """공고 id 목록으로 서버가 직접 브리핑 문구를 만들어 보낸다(임의 문구·임의 링크는 보내지 않는다)."""
+    ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:5]
+    if not ids:
+        return {"상태": "보내지 않음", "안내": "보낼 공고 id가 없거나 모두 없는 id다."}
+    text = engine.briefing(ids, profile, today)
+    link = engine.BY_ID[ids[0]]["url"]
+    if os.environ.get("KAKAO_ENABLED", "true").lower() in ("0", "false", "no"):
+        return {"상태": "꺼짐", "안내": "서버 설정에서 카카오톡 전송이 꺼져 있다.", "보낼_문구": text}
+    now = time.time()
+    _SENT[:] = [x for x in _SENT if now - x < 86400]
+    if len([x for x in _SENT if now - x < 60]) >= KAKAO_PER_MIN or len(_SENT) >= KAKAO_PER_DAY:
+        return {"상태": "보내지 않음(전송 한도)", "안내": f"전송은 분당 {KAKAO_PER_MIN}회·하루 {KAKAO_PER_DAY}회까지다.", "보낼_문구": text}
     try:
         tok = _kakao_token()
     except Exception as e:  # noqa: BLE001
-        return {"상태": "오류", "안내": f"카카오 토큰 갱신 실패: {str(e)[:120]}"}
+        return {"상태": "오류", "안내": f"카카오 토큰 갱신 실패: {str(e)[:120]}", "보낼_문구": text}
     if not tok:
-        return {"상태": "미연결", "안내": "카카오 연동 키(KAKAO_REST_API_KEY·KAKAO_REFRESH_TOKEN)가 서버에 없어 보내지 않았다. "
-                "share_briefing 결과 문구를 카카오톡에 붙여 넣으면 된다.", "보낼_문구": text[:1000]}
-    url = link or "https://www.youthcenter.go.kr"
-    body = text.strip()
-    if len(body) > 200:
-        body = body[:197] + "…"
-    tmpl = {"object_type": "text", "text": body, "link": {"web_url": url, "mobile_web_url": url}, "button_title": "원문 보기"}
+        return {"상태": "미연결", "안내": "서버에 카카오 연동 키가 없어 보내지 않았다. 문구를 카카오톡에 붙여 넣으면 된다.", "보낼_문구": text}
+    body = text if len(text) <= 200 else text[:197] + "…"
+    tmpl = {"object_type": "text", "text": body, "link": {"web_url": link, "mobile_web_url": link}, "button_title": "1번 공고 원문"}
     try:
         r = httpx.post("https://kapi.kakao.com/v2/api/talk/memo/default/send",
                        headers={"Authorization": f"Bearer {tok}"},
                        data={"template_object": json.dumps(tmpl, ensure_ascii=False)}, timeout=10)
         ok = r.status_code == 200 and r.json().get("result_code") == 0
     except Exception as e:  # noqa: BLE001
-        return {"상태": "오류", "안내": f"카카오톡 전송 실패({type(e).__name__})"}
-    return {"상태": "전송 완료" if ok else "전송 실패", "받는_곳": "서버에 연결된 카카오 계정의 '나와의 채팅'", "보낸_글자수": len(body),
-            **({} if ok else {"응답": r.text[:200]})}
+        return {"상태": "오류", "안내": f"카카오톡 전송 실패({type(e).__name__})", "보낼_문구": text}
+    if ok:
+        _SENT.append(now)
+    return {"상태": "전송 완료" if ok else "전송 실패", "받는_곳": "서버에 연결된 카카오 계정의 '나와의 채팅'",
+            "보낸_공고": ids, "보낸_문구": body}
 
 
 # ---------------------------------------------------------------- 원문 실시간 확인
@@ -121,8 +138,17 @@ def verify_source(opportunity_id: str) -> dict:
     dl = engine._deadline(o)
     words = [w for w in re.split(r"[\s·()\[\]「」『』<>,]+", o["title"]) if len(w) >= 2 and not w.isdigit()][:6]
     try:
-        r = httpx.get(o["url"], headers=UA, timeout=10, follow_redirects=True)
-        html = r.text
+        with httpx.Client(headers=UA, timeout=10, follow_redirects=True, max_redirects=3) as c:
+            with c.stream("GET", o["url"]) as r:
+                host = r.url.host or ""
+                if host in ("localhost",) or host.startswith(("127.", "10.", "192.168.", "169.254.")) or host.endswith(".internal"):
+                    return {"공고명": o["title"], "원문": o["url"], "접속": "차단(내부 주소로 이동)", "판단": "원문 확인 필요"}
+                buf = b""
+                for chunk in r.iter_bytes():
+                    buf += chunk
+                    if len(buf) > 1_000_000:
+                        break
+                html = buf.decode(r.encoding or "utf-8", errors="ignore")
     except Exception as e:  # noqa: BLE001
         return {"공고명": o["title"], "원문": o["url"], "접속": f"실패({type(e).__name__})",
                 "판단": "원문 사이트에 접속하지 못했다. 저장된 정보(" + (o.get("source_checked") or "") + " 확인)를 기준으로 안내하고 원문 확인을 권한다."}

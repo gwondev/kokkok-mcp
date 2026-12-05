@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 DATA_PATH = os.environ.get(
@@ -48,10 +48,40 @@ def _norm_region(r: str | None) -> str | None:
     return r
 
 
+def _kst_now() -> datetime:
+    return datetime.now(timezone(timedelta(hours=9))).replace(tzinfo=None)
+
+
+def base_date() -> datetime:
+    """기본 기준일: 환경 변수 KOKKOK_BASE_DATE(YYYY-MM-DD)가 있으면 그 날, 없으면 max(데모 기준일, 오늘 KST).
+    같은 날 같은 입력이면 항상 같은 결과이고, 심사 시점에 이미 마감된 공고는 나오지 않는다."""
+    env = os.environ.get("KOKKOK_BASE_DATE", "").strip()
+    if env:
+        try:
+            return datetime.fromisoformat(env[:10])
+        except ValueError:
+            pass
+    demo = datetime.fromisoformat(DEMO_TODAY)
+    now = _kst_now().replace(hour=0, minute=0, second=0, microsecond=0)
+    return max(demo, now)
+
+
+def _valid_date(x) -> bool:
+    try:
+        datetime.fromisoformat(str(x).strip()[:10])
+        return bool(x)
+    except ValueError:
+        return False
+
+
 def _today(today: str | None) -> datetime:
+    """today가 올바른 YYYY-MM-DD면 그 날, 비었거나 형식이 틀리면 기본 기준일."""
     if today:
-        return datetime.fromisoformat(today[:10])
-    return datetime.fromisoformat(DEMO_TODAY)
+        try:
+            return datetime.fromisoformat(str(today).strip()[:10])
+        except ValueError:
+            pass
+    return base_date()
 
 
 def _deadline(o: dict) -> datetime | None:
@@ -59,15 +89,32 @@ def _deadline(o: dict) -> datetime | None:
     return datetime.fromisoformat(d) if d else None
 
 
+def _num(v, kind):
+    try:
+        if isinstance(v, bool):
+            return None
+        x = kind(str(v).strip().replace("세", "").replace("학년", ""))
+        return x
+    except (TypeError, ValueError):
+        return None
+
+
 def resolve_profile(profile: dict | str | None) -> dict:
-    """'A'/'B' 또는 dict. dict 안에 preset 키가 있으면 그 위에 덮어쓴다."""
-    if profile is None or profile == "":
-        return dict(PRESETS["A"])
+    """'A'/'B' 또는 dict. dict 안에 preset 키가 있으면 그 위에 덮어쓴다. 숫자 항목은 숫자로 바꾸고, 바꿀 수 없으면 버린다(→ 확인 필요)."""
     if isinstance(profile, str):
         p = profile.strip().upper().replace("프로필", "").strip()
         return dict(PRESETS.get(p, PRESETS["A"]))
+    if not isinstance(profile, dict) or not profile:
+        return dict(PRESETS["A"])
     base = dict(PRESETS.get(str(profile.get("preset", "")).upper(), {}))
     base.update({k: v for k, v in profile.items() if v is not None})
+    for k, kind in (("age", int), ("grade", int), ("gpa", float)):
+        if k in base and base[k] is not None:
+            base[k] = _num(base[k], kind)
+    if "unemployed" in base and isinstance(base["unemployed"], str):
+        base["unemployed"] = base["unemployed"].strip().lower() in ("true", "1", "예", "네", "미취업", "yes")
+    if isinstance(base.get("interests"), str):
+        base["interests"] = [x.strip() for x in base["interests"].replace("·", ",").split(",") if x.strip()]
     return base
 
 
@@ -259,9 +306,12 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         d = r["마감"] if r["마감"] != "상시" else "9999"
         return (d, -r["점수"], r["공고명"])
 
-    cand = sorted(ok + need, key=key)[: max(1, int(top_n))]
+    n = _num(top_n, int) or 6
+    n = min(max(1, n), 50)
+    cand = sorted(ok + need, key=key)[:n]
     return {
-        "기준일": t.date().isoformat(), "모드": "데모(기준일 고정)" if not today else "실시간",
+        "기준일": t.date().isoformat(), "모드": "지정 기준일" if _valid_date(today) else ("기본 기준일(today 형식 오류로 대체)" if today else "기본 기준일(데모 기준일과 오늘 KST 중 늦은 날)"),
+        "데이터": f"실제 공고 {len(OPPS)}건 · 원문 확인 2026-12-04",
         "프로필": p, "지원가능": cand,
         "제외": [{"id": r["id"], "공고명": r["공고명"],
                  "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)],

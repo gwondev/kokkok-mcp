@@ -46,12 +46,11 @@ PROFILE_DOC = (
     "콕 점수(100점 고정 산식)를 계산해 마감 빠른 순→점수 순으로 돌려준다. 불충족 공고는 '제외'에 첫 불충족 사유와 함께 담긴다. "
     "추천·지원 가능 공고 조회 요청에 사용한다. "
     + PROFILE_DOC +
-    " category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 데모 기준일 2026-12-08 고정 — 재현성용; "
-    "오늘 날짜를 넣으면 실시간 기준). top_n: 최대 개수(기본 6). exclude_ids: 결과에서 뺄 공고 id 목록. "
+    " category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 기본 기준일 = 데모 기준일 2026-12-08과 오늘 KST 중 늦은 날, 형식이 틀리면 기본 기준일). top_n: 최대 개수(기본 6). exclude_ids: 결과에서 뺄 공고 id 목록. "
     "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수가 있다. "
     "detail=true면 모든 조건과 전체 제외 목록을 준다."
 ))
-def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: int = 6,
+def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: Any = 6,
               exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False) -> dict:
     return engine.recommend(profile, category, today, top_n, exclude_ids, keyword, detail)
 
@@ -60,7 +59,7 @@ def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: in
           description=(
     "공고 하나에 대해 사용자가 지원 가능한지 조건별로 판정한다(학적·학년·학위·나이·거주지·학교 소재지·전공·성적·취업 여부·소득). "
     "특정 공고의 지원 가능 여부 확인에 사용한다. 결과에 조건별 판정, 근거_원문(공고 자격 원문), 점수식이 포함된다. "
-    + PROFILE_DOC + " opportunity_id: 공고 id(예 'S03'). today: 비우면 데모 기준일."
+    + PROFILE_DOC + " opportunity_id: 공고 id(예 'S03'). today: 비우면 기본 기준일."
 ))
 def check_eligibility(opportunity_id: str, profile: Any = "A", today: str = "") -> dict:
     o = engine.BY_ID.get(opportunity_id)
@@ -127,7 +126,7 @@ def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = 
     "공유 문구 작성에 사용한다."
 ))
 def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> str:
-    ids = [i for i in opportunity_ids if i in engine.BY_ID]
+    ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:10]
     return engine.briefing(ids, profile, today)
 
 
@@ -139,9 +138,10 @@ def rules_and_presets() -> dict:
         "판정": "조건별로 충족/확인 필요/불충족. 하나라도 불충족이면 제외, 정보가 없으면 확인 필요(추측 금지). 졸업예정자는 '재학' 허용 공고에 포함(제외 명시 공고 빼고). 소득 요건은 항상 확인 필요.",
         "점수": "혜택(최대 금액 구간 8~30) + 선발(인원 구간 5~25, 추첨 +3) + 준비(폼25·짧은 글20·문서12·면접8) + 관심(태그 일치20·전공무관10·그 밖5) − 확인필요 10",
         "정렬": "마감 빠른 순 → 점수 높은 순 → 공고명",
-        "데모 기준일": engine.DEMO_TODAY,
+        "기준일": "today를 비우면 데모 기준일(" + engine.DEMO_TODAY + ")과 오늘(KST) 중 늦은 날. 같은 날 같은 입력이면 같은 결과이고, 이미 마감된 공고는 나오지 않는다.",
+        "현재_기본_기준일": engine.base_date().date().isoformat(),
         "공고 수": len(engine.OPPS),
-        "버전": "1.3",
+        "버전": "1.5",
     }
 
 
@@ -174,7 +174,7 @@ def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today:
     + PROFILE_DOC
 ))
 def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "A", today: str = "",
-                      hours_per_week: int = 10) -> dict:
+                      hours_per_week: Any = 10) -> dict:
     return features.plan(opportunity_ids, profile, today, hours_per_week)
 
 
@@ -184,14 +184,14 @@ def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "
     "결과에 확인할 조건 목록과 근거 원문, 원문 링크가 포함된다. " + PROFILE_DOC + " sender_name: 서명에 쓸 이름(선택)."
 ))
 def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = "") -> dict:
-    return features.inquiry(opportunity_id, profile, sender_name)
+    return features.inquiry(opportunity_id, profile, str(sender_name or "")[:20])
 
 
 @mcp.tool(title="임박 마감 알림", annotations=ToolAnnotations(title="임박 마감 알림", **RO),
           description=(
     "within_days일(기본 7) 안에 마감되는 지원 가능 공고만 골라 알림 문구와 함께 돌려준다. 매일·매주 마감 알림 요청에 사용한다. " + PROFILE_DOC
 ))
-def due_soon(profile: Any = "A", within_days: int = 7, today: str = "") -> dict:
+def due_soon(profile: Any = "A", within_days: Any = 7, today: str = "") -> dict:
     return features.due_soon(profile, within_days, today)
 
 
@@ -212,26 +212,27 @@ def verify_source(opportunity_id: str) -> dict:
     "keyword: 정책명 검색어, region: 지역명(선택), age: 만 나이(선택, 대상 연령 밖 정책 제외), page_size: 최대 30. "
     "내장 공고에 없는 청년정책 조회에 사용한다. 서버에 API 키가 없으면 '미연결' 안내가 결과로 온다."
 ))
-def youth_policy_search(keyword: str = "", region: str = "", age: int | None = None, page_size: int = 10) -> dict:
+def youth_policy_search(keyword: str = "", region: str = "", age: Any = None, page_size: Any = 10) -> dict:
     return integrations.youth_policies(keyword, region, age, page_size)
 
 
 @mcp.tool(title="카카오톡 나에게 보내기", annotations=ToolAnnotations(title="카카오톡 나에게 보내기", readOnlyHint=False,
           destructiveHint=False, idempotentHint=False, openWorldHint=True),
           description=(
-    "브리핑 문구를 이 서버에 연결된 카카오 계정의 '나와의 채팅'으로 보낸다(최대 200자, 원문 보기 버튼 1개). "
-    "사용자가 카톡으로 보내 달라고 요청했을 때 사용한다. text: 보낼 문구, link: 버튼에 연결할 주소(선택). "
-    "서버에 카카오 키가 없으면 보내지 않고 '미연결' 안내와 문구를 돌려준다."
+    "외부로 메시지를 보내는 도구다. 공고 id 목록(최대 5개)으로 서버가 브리핑 문구(점수·공고명·D-day·링크)를 직접 만들어, "
+    "이 서버에 연결된 카카오 계정의 '나와의 채팅'으로 보낸다(200자, 1번 공고 원문 버튼). 임의 문구나 임의 링크는 받지 않는다. "
+    "전송은 분당 3회·하루 30회로 제한된다. 키가 없거나 한도에 걸리면 보내지 않고 상태와 문구를 돌려준다. "
+    "opportunity_ids: 공고 id 목록. " + PROFILE_DOC
 ))
-def send_kakao_memo(text: str, link: str = "") -> dict:
-    return integrations.kakao_memo(text, link)
+def send_kakao_memo(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
+    return integrations.kakao_memo(opportunity_ids, profile, today)
 
 
 # ---------------------------------------------------------------- 웹 화면 + 프록시
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
     return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
-                         "version": "1.3", "tools": 16,
+                         "version": "1.5", "tools": 16,
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
                          "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
@@ -250,17 +251,44 @@ async def api_opps(_: Request):
     return JSONResponse([engine._brief(o, engine._today("")) | {"id": o["id"]} for o in engine.OPPS])
 
 
+_HITS: dict[str, list[float]] = {}
+CHAT_PER_MIN, CHAT_PER_DAY = 5, 100
+
+
+def _allow(ip: str) -> bool:
+    import time
+    now = time.time()
+    h = [x for x in _HITS.get(ip, []) if now - x < 86400]
+    if len([x for x in h if now - x < 60]) >= CHAT_PER_MIN or len(h) >= CHAT_PER_DAY:
+        _HITS[ip] = h
+        return False
+    h.append(now)
+    _HITS[ip] = h
+    return True
+
+
 @mcp.custom_route("/api/chat", methods=["POST"])
 async def api_chat(request: Request):
     url = os.environ.get("AGENT_URL")
     key = os.environ.get("AGENT_API_KEY")
     if not url or not key:
-        return JSONResponse({"error": "AGENT_URL/AGENT_API_KEY 환경 변수가 없습니다."}, status_code=503)
-    body = await request.json()
-    msg = str(body.get("message", ""))[:4000]
+        return JSONResponse({"error": "에이전트 연결 설정이 없어 데모 모드로만 동작합니다."}, status_code=503)
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+    if not _allow(ip):
+        return JSONResponse({"error": f"요청이 많아요. 1분에 {CHAT_PER_MIN}번까지 물어볼 수 있어요."}, status_code=429)
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise ValueError
+    except Exception:
+        return JSONResponse({"error": "요청 형식이 올바르지 않습니다."}, status_code=400)
+    msg = str(body.get("message", "")).strip()[:2000]
+    if not msg:
+        return JSONResponse({"error": "메시지가 비어 있습니다."}, status_code=400)
     payload: dict[str, Any] = {"input_value": msg, "input_type": "chat", "output_type": "chat"}
-    if body.get("session_id"):
-        payload["session_id"] = str(body["session_id"])[:100]
+    sid = str(body.get("session_id") or "")
+    if sid and len(sid) <= 64 and sid.replace("-", "").isalnum():
+        payload["session_id"] = sid
     try:
         async with httpx.AsyncClient(timeout=180) as c:
             r = await c.post(url, json=payload, headers={"x-api-key": key, "Content-Type": "application/json"})
