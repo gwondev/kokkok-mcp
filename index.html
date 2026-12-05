@@ -559,6 +559,8 @@ kbd{font-family:inherit;font-size:10.5px;font-weight:700;border:1px solid var(--
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .ring .fg{stroke-dashoffset:var(--off)}
 }
+.cal-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line-2);font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow-1)}
+.cal-link:hover{border-color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -833,7 +835,8 @@ function renderLanding() {
     h('div', { class: 'hero' },
       h('span', { class: 'hero-pill' }, h('em', null, state.demo ? '데모' : 'LIVE'), `실제 공고 ${total}건 · 원문 확인 2026-12-04`),
       h('h1', null, '내 조건에 딱 맞는', h('br'), '기회만, ', h('mark', null, '콕.')),
-      h('p', null, '공모전·장학금·체험형 인턴·청년 지원사업 가운데 지금 내가 지원할 수 있는 것만, 공고 원문 근거와 함께 골라 드려요.')),
+      h('p', null, '공모전·장학금·체험형 인턴·청년 지원사업 가운데 지금 내가 지원할 수 있는 것만, 공고 원문 근거와 함께 골라 드려요.'),
+      h('a', { class: 'cal-link', href: '/calendar' }, '📅 내 맞춤 캘린더 보기 →')),
     h('ul', { class: 'values', 'aria-label': '콕콕이 다른 점' },
       [['shield', '규칙 엔진 판정', '자격과 점수를 코드로 계산해 늘 같은 결과'],
        ['quote', '원문 근거', '판정마다 공고 문장을 그대로 인용'],

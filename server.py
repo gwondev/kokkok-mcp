@@ -258,6 +258,27 @@ async def static_file(request: Request):
     return PlainTextResponse("not found", status_code=404)
 
 
+@mcp.custom_route("/calendar", methods=["GET"])
+async def calendar_page(_: Request):
+    path = os.path.join(WEB_DIR, "calendar.html")
+    return FileResponse(path, media_type="text/html; charset=utf-8") if os.path.exists(path) else PlainTextResponse("not found", status_code=404)
+
+
+@mcp.custom_route("/api/calendar", methods=["GET"])
+async def api_calendar(request: Request):
+    q = request.query_params
+    return JSONResponse(features.calendar_items(features.profile_from_query(q), str(q.get("category", ""))[:10], str(q.get("today", ""))[:10]))
+
+
+@mcp.custom_route("/calendar.ics", methods=["GET"])
+async def calendar_ics(request: Request):
+    from starlette.responses import Response
+    q = request.query_params
+    body = features.calendar_ics(features.profile_from_query(q), str(q.get("category", ""))[:10], str(q.get("today", ""))[:10])
+    return Response(body, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'inline; filename="kokkok.ics"', "Cache-Control": "no-cache"})
+
+
 @mcp.custom_route("/api/opportunities", methods=["GET"])
 async def api_opps(_: Request):
     return JSONResponse([engine._brief(o, engine._today("")) | {"id": o["id"]} for o in engine.OPPS])

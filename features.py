@@ -255,3 +255,62 @@ def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
     return {"기준일": t.date().isoformat(), "기간": f"{within_days}일 이내", "건수": len(rows),
             "공고": [{k: r[k] for k in ("id", "분야", "공고명", "마감", "D-day", "판정", "점수", "링크")} for r in rows],
             "알림_문구": (f"⏰ {within_days}일 안에 마감 {len(rows)}건: " + ", ".join(f"{r['공고명']}({r['D-day']})" for r in rows[:5])) if rows else f"{within_days}일 안에 마감되는 지원 가능 공고가 없다."}
+
+
+# ---------------------------------------------------------------- 맞춤 캘린더(웹 화면·구독용)
+def calendar_items(profile=None, category: str = "", today: str = "") -> dict:
+    """지원 가능(충족·확인 필요) 공고의 마감 일정을 날짜별로 돌려준다. 판정은 recommend와 같은 규칙 코드."""
+    t = engine._today(today)
+    rec = engine.recommend(profile, category, today, 50, detail=True)
+    items = []
+    for r in rec["지원가능"]:
+        o = engine.BY_ID[r["id"]]
+        items.append({"id": r["id"], "분야": r["분야"], "공고명": r["공고명"], "주최": r["주최"], "혜택": r["혜택"],
+                      "마감": r["마감"], "날짜": (r["마감"] or "")[:10] if r["마감"] != "상시" else None, "D-day": r["D-day"],
+                      "판정": r["판정"], "점수": r["점수"], "근거_원문": r["근거_원문"][:160],
+                      "확인필요": [c["조건"] + ": " + c["이유"] for c in r["조건별"] if c["판정"] == "확인 필요"],
+                      "제출방법": o.get("how_to_apply"), "링크": r["링크"]})
+    return {"기준일": t.date().isoformat(), "프로필": rec["프로필"], "집계": rec["집계"], "일정": items,
+            "제외_수": rec["집계"]["불충족"]}
+
+
+def calendar_ics(profile=None, category: str = "", today: str = "") -> str:
+    """맞춤 공고 마감 전체를 한 번에 가져가는 .ics(각 일정에 D-7·D-3·D-1 알림)."""
+    data = calendar_items(profile, category, today)
+    t = engine._today(today)
+    out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kokkok//KR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+           "X-WR-CALNAME:콕콕 맞춤 마감", "X-WR-TIMEZONE:Asia/Seoul"]
+    for it in data["일정"]:
+        if not it["날짜"]:
+            continue
+        dl = datetime.fromisoformat(it["마감"])
+        start = dl.strftime("%Y%m%dT%H%M00")
+        end = (dl + timedelta(minutes=30)).strftime("%Y%m%dT%H%M00")
+        desc = f"{it['혜택']} / 판정: {it['판정']} / 신청: {it['제출방법'] or ''} / 원문: {it['링크']}".replace("\n", " ").replace(",", "\\,")
+        out += ["BEGIN:VEVENT", f"UID:{it['id']}-{start}@kokkok", f"DTSTAMP:{t.strftime('%Y%m%dT000000')}",
+                f"DTSTART;TZID=Asia/Seoul:{start}", f"DTEND;TZID=Asia/Seoul:{end}",
+                f"SUMMARY:[콕콕·{it['분야']}] {it['공고명']} 마감".replace(",", "\\,"), f"DESCRIPTION:{desc}", f"URL:{it['링크']}"]
+        for d in (7, 3, 1):
+            if (dl - timedelta(days=d)).date() >= t.date():
+                out += ["BEGIN:VALARM", f"TRIGGER:-P{d}D", "ACTION:DISPLAY", f"DESCRIPTION:D-{d} {it['공고명']}"[:120], "END:VALARM"]
+        out.append("END:VEVENT")
+    out.append("END:VCALENDAR")
+    return "\r\n".join(out) + "\r\n"
+
+
+def profile_from_query(q) -> dict | str:
+    """웹 주소의 쿼리(preset, residence, school_region, status, grade, age, major, gpa, unemployed, interests)를 프로필로."""
+    p: dict = {}
+    if q.get("preset"):
+        p["preset"] = str(q.get("preset"))[:2]
+    for k in ("residence", "school_region", "status", "major"):
+        if q.get(k):
+            p[k] = str(q.get(k))[:20]
+    for k in ("grade", "age", "gpa"):
+        if q.get(k):
+            p[k] = q.get(k)
+    if q.get("unemployed"):
+        p["unemployed"] = str(q.get("unemployed")).lower() in ("1", "true", "y", "yes")
+    if q.get("interests"):
+        p["interests"] = [x for x in str(q.get("interests"))[:100].split(",") if x]
+    return p if p else "A"
