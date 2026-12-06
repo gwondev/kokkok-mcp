@@ -1,6 +1,8 @@
 """정답지(사람이 엔진 코드를 보지 않고 원문만 읽고 매긴 판정)와 엔진 판정을 비교해 정확도 표를 낸다.
-- 개발용 tests/gold/gold.json: 300쌍(프로필 30×공고 61). 판정 보정에 사용 — 첫 측정 82.0%.
-- 검증용 tests/gold/holdout.json: 120쌍(새 프로필 20). 보정에 쓰기 전 첫 측정 92.5%(BLIND_FIRST).
+- 개발용 tests/gold/gold.json: 290쌍(프로필 30×공고 59). 판정 보정에 사용 — 첫 측정 82.1%.
+- 검증용 tests/gold/holdout.json: 116쌍(새 프로필 20). 보정에 쓰기 전 첫 측정 92.2%(BLIND_FIRST).
+- 2026-12-07 범위 조정(서울대·거점국립대·조선대 외 학교 한정 공고 S06·S09 삭제)으로 두 공고가 든 쌍(개발용 10·검증용 4)을 뺐다.
+  첫 측정값은 그때의 엔진(커밋 4e2487c·261ec34)을 남은 쌍에 다시 돌려 얻은 값이다(원래 300·120쌍에서는 82.0%·92.5%로 재현됨).
 사용: python tools/gold_eval.py [holdout] [--json]"""
 import collections
 import json
@@ -12,8 +14,8 @@ sys.path.insert(0, ROOT)
 import engine  # noqa: E402
 
 V = ["충족", "확인 필요", "불충족"]
-DEV_FIRST = 0.820    # 개발용 정답지 첫 측정(보정 전, 커밋 4e2487c)
-BLIND_FIRST = 0.925  # 검증용 정답지 첫 측정(이 정답지를 보고 고치기 전, 반대 판정 0)
+DEV_FIRST = 0.821    # 개발용 정답지 첫 측정(보정 전 엔진 커밋 4e2487c, 남은 290쌍 기준)
+BLIND_FIRST = 0.922  # 검증용 정답지 첫 측정(이 정답지를 보고 고치기 전 엔진 커밋 261ec34, 남은 116쌍 기준, 반대 판정 0)
 
 
 def evaluate(name: str = "gold"):

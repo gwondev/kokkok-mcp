@@ -90,7 +90,7 @@ def test_reminders_overflow():
 
 
 def test_gold_set_no_opposite_verdicts():
-    """사람이 원문만 보고 매긴 정답 300쌍: 충족↔불충족 반대 판정 0건, 일치율 90% 이상."""
+    """사람이 원문만 보고 매긴 정답 290쌍: 충족↔불충족 반대 판정 0건, 일치율 90% 이상."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
     import gold_eval
     for name in ("gold", "holdout"):
