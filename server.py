@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import uuid
+import asyncio
 from typing import Any
 
 import httpx
@@ -492,6 +495,50 @@ def _client_ip(request: Request) -> str:
     return hops[-1][:64] if hops else peer
 
 
+# ---- /api/chat: 에이전트 호출은 오래 걸릴 수 있어(20~120초) 작업으로 돌리고, 한 요청은 최대 25초만 붙잡는다.
+# Cloudflare 등 프록시의 응답 대기 한도(약 100초)를 넘지 않도록, 25초 안에 끝나지 않으면 202 + job으로 돌려주고
+# 화면은 GET /api/chat/result?job=... 로 이어서 기다린다(같은 결과를 그대로 받는다).
+CHAT_WAIT_S = 25
+_JOBS: dict[str, dict] = {}
+
+
+async def _agent_call(url: str, key: str, payload: dict) -> tuple[int, dict]:
+    try:
+        async with httpx.AsyncClient(timeout=180) as c:
+            r = await c.post(url, json=payload, headers={"x-api-key": key, "Content-Type": "application/json"})
+    except httpx.TimeoutException:
+        return 504, {"error": "에이전트 응답 시간이 초과됐습니다. 잠시 뒤 다시 시도해 주세요."}
+    except httpx.HTTPError as e:
+        return 502, {"error": f"에이전트 연결 오류: {type(e).__name__}"}
+    try:
+        data = r.json()
+        text = data["outputs"][0]["outputs"][0]["results"]["message"]["text"]
+    except Exception:
+        return 502, {"error": f"에이전트 응답 오류 {r.status_code}"}
+    return 200, {"text": text, "session_id": data.get("session_id")}
+
+
+def _gc_jobs():
+    now = time.time()
+    for k in [k for k, v in _JOBS.items() if now - v["t"] > 600]:
+        _JOBS.pop(k, None)
+
+
+async def _wait_job(jid: str) -> JSONResponse:
+    job = _JOBS.get(jid)
+    if not job:
+        return JSONResponse({"error": "작업을 찾을 수 없어요. 다시 물어봐 주세요."}, status_code=404)
+    try:
+        code, body = await asyncio.wait_for(asyncio.shield(job["task"]), timeout=CHAT_WAIT_S)
+    except asyncio.TimeoutError:
+        return JSONResponse({"pending": True, "job": jid}, status_code=202)
+    except Exception as e:  # 작업 안 예외는 안내로
+        _JOBS.pop(jid, None)
+        return JSONResponse({"error": f"에이전트 호출 오류: {type(e).__name__}"}, status_code=502)
+    _JOBS.pop(jid, None)
+    return JSONResponse(body, status_code=code)
+
+
 @mcp.custom_route("/api/chat", methods=["POST"])
 async def api_chat(request: Request):
     url = os.environ.get("AGENT_URL")
@@ -514,19 +561,18 @@ async def api_chat(request: Request):
     sid = str(body.get("session_id") or "")
     if sid and len(sid) <= 64 and sid.replace("-", "").isalnum():
         payload["session_id"] = sid
-    try:
-        async with httpx.AsyncClient(timeout=180) as c:
-            r = await c.post(url, json=payload, headers={"x-api-key": key, "Content-Type": "application/json"})
-    except httpx.TimeoutException:
-        return JSONResponse({"error": "에이전트 응답 시간이 초과됐습니다. 잠시 뒤 다시 시도해 주세요."}, status_code=504)
-    except httpx.HTTPError as e:
-        return JSONResponse({"error": f"에이전트 연결 오류: {type(e).__name__}"}, status_code=502)
-    try:
-        data = r.json()
-        text = data["outputs"][0]["outputs"][0]["results"]["message"]["text"]
-    except Exception:
-        return JSONResponse({"error": f"에이전트 응답 오류 {r.status_code}"}, status_code=502)
-    return JSONResponse({"text": text, "session_id": data.get("session_id")})
+    _gc_jobs()
+    if len(_JOBS) > 200:
+        return JSONResponse({"error": "지금 질문이 많아요. 잠시 뒤 다시 시도해 주세요."}, status_code=429)
+    jid = uuid.uuid4().hex
+    _JOBS[jid] = {"task": asyncio.ensure_future(_agent_call(url, key, payload)), "t": time.time()}
+    return await _wait_job(jid)
+
+
+@mcp.custom_route("/api/chat/result", methods=["GET"])
+async def api_chat_result(request: Request):
+    jid = str(request.query_params.get("job", ""))[:64]
+    return await _wait_job(jid)
 
 
 def main():

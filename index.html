@@ -1305,8 +1305,13 @@ function setBusy(b) {
 }
 const TIMEOUT_MS = 180000;
 async function callAgent(text, signal) {
-  const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, session_id: state.sid || null }), signal });
+  let r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, session_id: state.sid || null }), signal });
   let data = null; try { data = await r.json(); } catch {}
+  // 오래 걸리는 답은 서버가 202 + job으로 돌려준다 → 같은 job으로 이어서 기다린다(프록시 응답 한도 회피)
+  while (r.status === 202 && data && data.pending && data.job) {
+    r = await fetch('api/chat/result?job=' + encodeURIComponent(data.job), { signal });
+    data = null; try { data = await r.json(); } catch {}
+  }
   if (!r.ok || !data || data.error || typeof data.text !== 'string') { const e = new Error((data && data.error) || `서버 응답 오류 (${r.status})`); e.status = r.status; throw e; }
   if (data.session_id) { state.sid = data.session_id; store.set('kokkok.sid', state.sid); }
   return data.text;
