@@ -130,7 +130,7 @@ mcp = FastMCP(
 )
 
 PROFILE_DOC = (
-    "profile: parse_profile 결과의 '프로필' 객체를 그대로 넘긴다('A'·'B'는 시연용 프로필, 비우면 정보 없음 → 모든 조건 '확인 필요'). "
+    "profile: parse_profile 결과의 '프로필' 객체와 같은 형식('A'·'B'는 시연용 프로필이고, 비어 있으면 정보 없음으로 보아 모든 조건이 '확인 필요'). "
     "객체 키 — residence(거주 시·도, 예 '광주'), school(학교 정식 명칭, 예 '조선대학교'), "
     "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'), grade(학년 숫자), age(만 나이), major(전공), "
     "gpa(4.5 만점 평점), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
