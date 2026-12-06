@@ -2582,6 +2582,151 @@
  },
  {
   "id": "U12",
+  "category": "장학금",
+  "title": "2026학년도 MY CTL 리워드 프로그램 모집",
+  "organizer": "경북대학교 교수학습센터",
+  "url": "https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/viewBtin.action?btin.bbs_cde=1&btin.doc_no=1338779&btin.appl_no=000000&btin.page=1&btin.search_type=&btin.search_text=&popupDeco=&btin.note_div=row&menu_idx=67",
+  "source": "대학 공식 공지",
+  "source_checked": "2026-12-06",
+  "deadline": "2026-12-31T23:59",
+  "apply_start": "2026-11-23",
+  "announce": "2027-01-18",
+  "benefit_text": "1인당 장학금 10만원, 55명 이내(예산 범위 내 선정)",
+  "benefit_max_krw": 100000,
+  "winners": 55,
+  "lottery": false,
+  "effort": "document",
+  "region": "대구",
+  "tags": [
+   "교육",
+   "생활비"
+  ],
+  "eligibility_text": "1. 신청대상: 학부 재학생 ※ 휴학생 및 수업 연한 초과자 제외 / (운영내용) 2026학년도 교수학습센터 학습지원 프로그램 참여자 중 상위 참여 학생에게 리워드(장학금) 지급 / (참여 인정 기간) 2026. 3.∼12. / (심사방법) 신청한 학생 중 프로그램 참여 점수 총합이 높은 순으로 상위자 55명 선정",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "schools": [
+    "경북대학교"
+   ],
+   "needs_check": "2026년 3~12월 교수학습센터 학습지원 프로그램(학습유형검사·학습전략검사·학습컨설팅·학업 성장 챌린지·Learning Tube·학습스터디·첨성인 학습PT·별빛수기 공모전·CTL 서포터즈 등) 참여 점수가 있어야 하며, 점수 상위 55명만 선정됨",
+   "other": "휴학생 및 수업 연한 초과자 제외. 참여 점수 총합 상위자 선정(동점 시 참여 프로그램 수 많은 순)."
+  },
+  "documents": [
+   {
+    "name": "MY CTL 리워드 프로그램 신청서",
+    "how": "교수학습센터 공지(ctl.knu.ac.kr) 붙임2 서식 작성 후 KNUCUBE에 첨부"
+   }
+  ],
+  "how_to_apply": "신청서 작성 후 KNUCUBE(knucube.knu.ac.kr) → 역량개발 → 비교과프로그램에서 온라인 접수"
+ },
+ {
+  "id": "U13",
+  "category": "장학금",
+  "title": "[국제처] 제37기 국제교류학생대사(KSA) 모집",
+  "organizer": "경북대학교 국제처",
+  "url": "https://knucube.knu.ac.kr/site/reservation/lecture/lectureDetail_index?menuid=003002002&reservegroupid=1&viewtype=L&lecturegroupid=13960",
+  "source": "대학 공식 공지",
+  "source_checked": "2026-12-06",
+  "deadline": "2026-12-30T23:59",
+  "apply_start": "2026-12-28",
+  "announce": "2027-01-20",
+  "benefit_text": "월 10시간 이상 활동 시 장학금 월 15만원(활동 2027.2~6월), 활동증명서, 봉사시간 인정, 국제처 프로그램 지원 시 가산점 2점, 우수 학생 별도 장학금. 6명 선발",
+  "benefit_max_krw": null,
+  "winners": 6,
+  "lottery": false,
+  "effort": "interview",
+  "region": "대구",
+  "tags": [
+   "해외",
+   "어학",
+   "봉사"
+  ],
+  "eligibility_text": "선발인원: 6명(본교 한국인 재학생만 지원 가능). 지원자격: 본교 2학기 이상 수학한 재학생으로 학점 평균 3.0/4.5 이상인 자. * 활동기간인 2027학년도 1학기 동안 재학생 자격을 유지할 수 있어야 함 * 2026학년도 2학기 휴학생은 지원 불가(복학 예정자의 경우에도 지원 시점에는 휴학생 신분에 해당함). 우대조건: 외국어 능통자 및 컴퓨터활용능력, 영상 편집 우수자 / 창의적이고 추진력, 책임감, 리더십을 겸비한 자",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "schools": [
+    "경북대학교"
+   ],
+   "gpa_min": 3.0,
+   "other": "본교 한국인 재학생만 지원 가능. 본교 2학기 이상 수학. 2027학년도 1학기 동안 재학 유지 필요. 2026학년도 2학기 휴학생 지원 불가. 1차 서류(성적 30%, 지원서·자기소개서 70%), 2차 면접(외국어 능력 40% 등)."
+  },
+  "documents": [
+   {
+    "name": "KSA 지원서 및 자기소개서",
+    "how": "KNUCUBE 첨부 서식(붙임2)"
+   },
+   {
+    "name": "개인정보 제공 및 활용 동의서",
+    "how": "KNUCUBE 첨부 서식(붙임3)"
+   },
+   {
+    "name": "국문 성적증명서(4.5 만점)",
+    "how": "2026.12.28 이후 발급본"
+   },
+   {
+    "name": "공인 어학성적증명서 사본",
+    "how": "해당자에 한함"
+   }
+  ],
+  "how_to_apply": "비교과 과정 통합관리시스템(KNU CUBE)에 지원서류 4부를 하나의 PDF로 첨부하여 온라인 지원 (접수 시작 2026-12-28)"
+ },
+ {
+  "id": "U14",
+  "category": "지원사업",
+  "title": "[국제처] 2027학년도 1학기 KNU 버디 프로그램",
+  "organizer": "경북대학교 국제처",
+  "url": "https://knucube.knu.ac.kr/site/reservation/lecture/lectureDetail_index?menuid=003002002&reservegroupid=1&viewtype=L&lecturegroupid=13961",
+  "source": "대학 공식 공지",
+  "source_checked": "2026-12-06",
+  "deadline": "2027-01-14T23:59",
+  "apply_start": "2027-01-11",
+  "announce": "2027-01-20",
+  "benefit_text": "참가자 지원금 3만원, 활동보고서 제출자 봉사시간 최대 20시간 인정·이수증, 이수자 국제처 프로그램 지원 시 가산점 1점. 110명 내외 선발",
+  "benefit_max_krw": 30000,
+  "winners": 110,
+  "lottery": false,
+  "effort": "document",
+  "region": "대구",
+  "tags": [
+   "해외",
+   "봉사",
+   "어학"
+  ],
+  "eligibility_text": "지원자격: 경북대학교 학부 재학생 / 공인 외국어 성적 보유자 (영어) TOEIC, TOEFL, IELTS, TOEIC Speaking, OPIc, (일본어) JLPT, (중국어) HSK 중 택1 * 서류심사일 기준 유효기간 내 성적만 유효 / 책임감이 강하고 적극적이며 봉사 정신이 강한 자 / 버디 오리엔테이션을 준수하여 2027. 2. 1.(월)부터 활동 가능자. (지원자는 활동기간인 2027학년도 1학기 동안 재학생 자격을 유지할 수 있어야 함)",
+  "conditions": {
+   "status_allowed": [
+    "재학"
+   ],
+   "schools": [
+    "경북대학교"
+   ],
+   "other": "공인 외국어 성적(TOEIC, TOEFL, IELTS, TOEIC Speaking, OPIc, JLPT, HSK 중 택1, 서류심사일 기준 유효) 보유자. 2027.2.1부터 활동 가능하고 2027학년도 1학기 재학 유지 필요. 외국인 교환학생과 1:2 매칭 활동."
+  },
+  "documents": [
+   {
+    "name": "버디 지원서",
+    "how": "KNUCUBE 첨부 서식(붙임1)"
+   },
+   {
+    "name": "국문 성적증명서(4.3 만점)",
+    "how": "2027.1.8 10:00 이후 발급본"
+   },
+   {
+    "name": "공인 어학성적증명서 사본",
+    "how": "서류심사일 기준 유효기간 내 성적"
+   },
+   {
+    "name": "개인정보 제공 및 활용 동의서",
+    "how": "KNUCUBE 첨부 서식(붙임2)"
+   }
+  ],
+  "how_to_apply": "KNU CUBE(knucube.knu.ac.kr)에서 지원서류 4부를 하나의 파일로 압축해 온라인 제출 (접수 시작 2027-01-11)"
+ },
+ {
+  "id": "U15",
   "category": "지원사업",
   "title": "2026학년도 2차 진로부트캠프(온라인) 모집 안내",
   "organizer": "부산대학교 학생성공개발원",
