@@ -451,6 +451,14 @@ async def calendar_ics(request: Request):
                     headers={"Content-Disposition": 'inline; filename="kokkok.ics"', "Cache-Control": "no-cache"})
 
 
+@mcp.custom_route("/api/universities", methods=["GET"])
+async def api_universities(_: Request):
+    """웹 화면 학교 검색(자동완성)용: 정식 이름·소재 시도·줄임말."""
+    import schools
+    return JSONResponse([{"name": u["name"], "region": u.get("region"), "aliases": [a for a in (u.get("aliases") or [])][:6]}
+                         for u in schools.UNIVS])
+
+
 @mcp.custom_route("/api/opportunities", methods=["GET"])
 async def api_opps(_: Request):
     return JSONResponse([engine._brief(o, engine._today("")) | {"id": o["id"]} for o in engine.OPPS])
