@@ -130,8 +130,9 @@ mcp = FastMCP(
 )
 
 PROFILE_DOC = (
-    "profile: 'A'·'B'(미리 정의된 시연 프로필) 또는 객체. 객체 키 — preset('A'|'B', 선택), residence(거주 시·도, 예 '광주'), "
-    "school_region(학교 소재 시·도), status('재학'|'휴학'|'졸업예정'|'졸업'), grade(학년 숫자), age(만 나이), major(전공), "
+    "profile: parse_profile 결과의 '프로필' 객체를 그대로 넘긴다('A'·'B'는 시연용 프로필, 비우면 정보 없음 → 모든 조건 '확인 필요'). "
+    "객체 키 — residence(거주 시·도, 예 '광주'), school(학교 정식 명칭, 예 '조선대학교'), "
+    "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'), grade(학년 숫자), age(만 나이), major(전공), "
     "gpa(4.5 만점 평점), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
     "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 값이 없는 항목은 '확인 필요'로 판정된다."
 )
@@ -148,19 +149,19 @@ PROFILE_DOC = (
     "detail=true면 모든 조건과 전체 제외 목록을 준다."
 ))
 @_lenient
-def recommend(profile: Any = "A", category: str = "", today: str = "", top_n: Any = 6,
+def recommend(profile: Any = None, category: str = "", today: str = "", top_n: Any = 6,
               exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False) -> dict:
     return engine.recommend(profile, category, today, top_n, exclude_ids, keyword, detail)
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
           description=(
-    "공고 하나에 대해 사용자가 지원 가능한지 조건별로 판정한다(학적·학년·학위·나이·거주지·학교 소재지·전공·성적·취업 여부·소득). "
+    "공고 하나에 대해 사용자가 지원 가능한지 조건별로 판정한다(학적·학년·학위·나이·소속 학교·거주지·학교 소재지·전공·성적·취업 여부·전일근무·응시자격 세부·소득·수혜 후 의무·기타 조건). "
     "특정 공고의 지원 가능 여부 확인에 사용한다. 결과에 조건별 판정, 근거_원문(공고 자격 원문), 점수식이 포함된다. "
     + PROFILE_DOC + " opportunity_id: 공고 id(예 'S03'). today: 비우면 기본 기준일."
 ))
 @_lenient
-def check_eligibility(opportunity_id: str, profile: Any = "A", today: str = "") -> dict:
+def check_eligibility(opportunity_id: str, profile: Any = None, today: str = "") -> dict:
     o = engine.BY_ID.get(opportunity_id)
     if not o:
         return {"오류": f"없는 공고 id: {opportunity_id}"}
@@ -229,7 +230,7 @@ def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = 
     "공유 문구 작성에 사용한다."
 ))
 @_lenient
-def share_briefing(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> str | dict:
+def share_briefing(opportunity_ids: list[str], profile: Any = None, today: str = "") -> str | dict:
     ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:10]
     return engine.briefing(ids, profile, today)
 
@@ -271,7 +272,7 @@ def parse_profile(text: str) -> dict:
     "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다."
 ))
 @_lenient
-def consult_concern(concern: str, profile: Any = "A", today: str = "", per_need: Any = 3) -> dict:
+def consult_concern(concern: str, profile: Any = None, today: str = "", per_need: Any = 3) -> dict:
     return features.consult(concern, profile, today, per_need)
 
 
@@ -318,7 +319,7 @@ def check_mail_results(mail_text: str = "", owner_code: str = "", days: Any = 14
     "여러 공고 중 고르는 요청에 사용한다. " + PROFILE_DOC + " opportunity_ids: 공고 id 목록."
 ))
 @_lenient
-def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
+def compare_opportunities(opportunity_ids: list[str], profile: Any = None, today: str = "") -> dict:
     return features.compare(opportunity_ids, profile, today)
 
 
@@ -329,7 +330,7 @@ def compare_opportunities(opportunity_ids: list[str], profile: Any = "A", today:
     + PROFILE_DOC
 ))
 @_lenient
-def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "A", today: str = "",
+def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = None, today: str = "",
                       hours_per_week: Any = 10) -> dict:
     return features.plan(opportunity_ids, profile, today, hours_per_week)
 
@@ -340,7 +341,7 @@ def plan_applications(opportunity_ids: list[str] | None = None, profile: Any = "
     "결과에 확인할 조건 목록과 근거 원문, 원문 링크가 포함된다. " + PROFILE_DOC + " sender_name: 서명에 쓸 이름(선택)."
 ))
 @_lenient
-def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = "") -> dict:
+def draft_inquiry(opportunity_id: str, profile: Any = None, sender_name: str = "") -> dict:
     return features.inquiry(opportunity_id, profile, str(sender_name or "")[:20])
 
 
@@ -349,7 +350,7 @@ def draft_inquiry(opportunity_id: str, profile: Any = "A", sender_name: str = ""
     "within_days일(기본 7) 안에 마감되는 지원 가능 공고만 골라 알림 문구와 함께 돌려준다. 매일·매주 마감 알림 요청에 사용한다. " + PROFILE_DOC
 ))
 @_lenient
-def due_soon(profile: Any = "A", within_days: Any = 7, today: str = "") -> dict:
+def due_soon(profile: Any = None, within_days: Any = 7, today: str = "") -> dict:
     return features.due_soon(profile, within_days, today)
 
 
@@ -385,7 +386,7 @@ def youth_policy_search(keyword: str = "", region: str = "", age: Any = None, pa
     "opportunity_ids: 공고 id 목록. " + PROFILE_DOC
 ))
 @_lenient
-def send_kakao_memo(opportunity_ids: list[str], profile: Any = "A", today: str = "") -> dict:
+def send_kakao_memo(opportunity_ids: list[str], profile: Any = None, today: str = "") -> dict:
     return integrations.kakao_memo(opportunity_ids, profile, today)
 
 
@@ -403,7 +404,7 @@ async def health(_: Request):
                          "version": VERSION, "tools": len(mcp._tool_manager.list_tools()),
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),
-                         "kakao": bool(os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN"))})
+                         "kakao": bool(os.environ.get("KAKAO_JSON") or (os.environ.get("KAKAO_REST_API_KEY") and os.environ.get("KAKAO_REFRESH_TOKEN")))})
 
 
 @mcp.custom_route("/", methods=["GET"])

@@ -139,9 +139,9 @@ def resolve_profile(profile: dict | str | None) -> dict:
             got = features.parse_profile(profile[:300]).get("프로필") or {}
             if got:
                 return resolve_profile({**got, "name": "자기소개에서 읽은 프로필"})
-        return dict(PRESETS["A"])
+        return {"name": "정보 없음", "interests": []}  # 읽을 게 없으면 시연 프로필로 바꾸지 않는다
     if not isinstance(profile, dict) or not profile:
-        return dict(PRESETS["A"])
+        return {"name": "정보 없음", "interests": []}  # 빈 프로필 → 모든 조건 '확인 필요'(시연 프로필 A로 몰래 바꾸지 않음)
     base = dict(PRESETS.get(str(profile.get("preset", "")).upper(), {}))
     base.update({k: v for k, v in profile.items() if v is not None})
     for k, kind in (("age", int), ("grade", int), ("gpa", float)):
@@ -476,6 +476,8 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
                  else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")),
         "데이터": DATA_NOTE,
         "학교_안내": school_note(p, hidden_school),
+        "프로필_안내": ("" if any(p.get(k) is not None for k in ("status", "grade", "age", "residence", "school", "major"))
+                    else "프로필 정보가 없어 자격 조건을 판정하지 못하고 모두 '확인 필요'로 두었어요. 학적·학년·나이·사는 곳·학교·전공을 알려 주면 바로 판정해요."),
         "프로필": p, "지원가능": cand,
         "제외": [{"id": r["id"], "공고명": r["공고명"],
                  "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)],
