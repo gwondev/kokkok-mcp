@@ -224,9 +224,21 @@ def school_match(o: dict, p: dict):
 
 
 def _next_term(o: dict) -> bool:
-    """다음 학기·다음 해 지원 공고인가(제목에 2027·1학기·하반기 등). 졸업예정자 판정에 쓴다."""
+    """다음 학기·다음 해 지원 공고인가(제목에 2027·1학기, 또는 자격이 '2027년 기준'). 졸업예정자·학년 판정에 쓴다."""
     t = o.get("title", "")
+    if re.search(r"2027\s*(?:년도|년|학년도)?\s*(?:1학기)?\s*기준", o.get("eligibility_text", "")):
+        return True
     return o.get("category") == "장학금" and ("2027" in t or "1학기" in t)
+
+
+def _next_basis(o: dict) -> bool:
+    """자격(학년·학적)을 다음 학기 기준으로 보는 공고인가. '현재 기준'·'2026년 12월' 같이 지금 기준을 밝히면 아님."""
+    q = o.get("eligibility_text", "")
+    if re.search(r"2027\s*(?:년도|년|학년도)?\s*(?:1학기)?\s*기준", q):
+        return True
+    if re.search(r"현재\s*기준|2026년\s*\d{1,2}월", q):
+        return False
+    return _next_term(o)
 
 
 def check(o: dict, p: dict) -> dict:
@@ -253,23 +265,28 @@ def check(o: dict, p: dict) -> dict:
             add("학적", "확인 필요", "졸업예정 — 다음 학기에도 재학 중이어야 하는지 확인 필요(2월 졸업이면 대상이 아닐 수 있음)")
         elif st in eff:
             add("학적", "충족", f"{st} → 허용({'·'.join(allowed)})")
+        elif st == "휴학" and "재학" in allowed and _next_basis(o):
+            add("학적", "확인 필요", "지금은 휴학 — 다음 학기에 복학해 재학생이 되면 해당될 수 있음")
         else:
             add("학적", "불충족", f"{st}은(는) 허용 학적({'·'.join(allowed)})이 아님")
     g = p.get("grade")
+    g_note = ""
+    if g is not None and st == "재학" and _next_basis(o) and (c.get("grade_max") is not None or c.get("grade_min") is not None):
+        g, g_note = g + 1, f"(다음 학기 기준 {g + 1}학년으로 계산)"  # 12월 재학생은 2027-1학기에 한 학년 올라감
     if c.get("grade_max") is not None:
         if g is None:
             add("학년", "확인 필요", "프로필에 학년 없음")
         elif g <= c["grade_max"]:
-            add("학년", "충족", f"{g}학년 ≤ {c['grade_max']}학년")
+            add("학년", "충족", f"{g}학년 ≤ {c['grade_max']}학년{g_note}")
         else:
-            add("학년", "불충족", f"{g}학년 > {c['grade_max']}학년 이하 조건")
+            add("학년", "불충족", f"{g}학년 > {c['grade_max']}학년 이하 조건{g_note}")
     if c.get("grade_min") is not None:
         if g is None:
             add("학년(하한)", "확인 필요", "프로필에 학년 없음")
         elif g >= c["grade_min"]:
-            add("학년(하한)", "충족", f"{g}학년 ≥ {c['grade_min']}학년")
+            add("학년(하한)", "충족", f"{g}학년 ≥ {c['grade_min']}학년{g_note}")
         else:
-            add("학년(하한)", "불충족", f"{g}학년 < {c['grade_min']}학년 이상 조건")
+            add("학년(하한)", "불충족", f"{g}학년 < {c['grade_min']}학년 이상 조건{g_note}")
     if c.get("degree_required"):
         if st == "졸업":
             add("학위", "충족", "학사 학위 취득")
@@ -281,8 +298,12 @@ def check(o: dict, p: dict) -> dict:
         rng = f"만 {lo if lo is not None else ''}~{hi if hi is not None else ''}세"
         if a is None:
             add("나이", "확인 필요", "프로필에 나이 없음")
+        elif a in (lo, hi) and re.search(r"출생|년생|태어난|\d{4}[.년]\s*\d{1,2}[.월]\s*\d{1,2}", quote_):
+            add("나이", "확인 필요", f"만 {a}세 → {rng} 경계. 출생일로 정하는 공고라 생일에 따라 달라짐")
         elif (lo is None or a >= lo) and (hi is None or a <= hi):
             add("나이", "충족", f"만 {a}세 → {rng}")
+        elif hi is not None and hi < a <= hi + 3 and "제대군인" in (c.get("other") or "") + quote_:
+            add("나이", "확인 필요", f"만 {a}세 → {rng} 밖이지만 제대군인은 복무기간만큼 연령이 늘어날 수 있음")
         else:
             add("나이", "불충족", f"만 {a}세 → {rng} 밖")
     if c.get("schools"):
@@ -337,7 +358,7 @@ def check(o: dict, p: dict) -> dict:
         add("소득", "확인 필요", "소득 기준은 공식 모의계산·서류로만 확정 가능")
 
     other = c.get("other") or ""
-    if any(k in other for k in ("의무종사", "의무 종사", "환수", "의무복무")):
+    if any(k in other for k in ("의무종사", "의무 종사", "환수")):
         seg = next((x.strip() for x in re.split(r"[.·]\s", other) if any(k in x for k in ("의무", "환수"))), other)
         add("수혜 후 의무", "확인 필요", "받은 뒤 지켜야 할 의무가 있음 — " + seg[:100])
     elif any(k in other for k in ("보유자만", "소지자", "면허", "이수자", "추천 필요", "한정", "공인영어", "국적")):

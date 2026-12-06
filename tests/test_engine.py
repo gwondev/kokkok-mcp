@@ -87,3 +87,12 @@ def test_reminders_overflow():
     for v in (["1e400"], [float("inf")], [-1, 999]):
         r = asyncio.run(server.mcp.call_tool("make_calendar_event", {"opportunity_id": "S03", "reminders_days": v}))
         assert "D--" not in str(r)
+
+
+def test_gold_set_no_opposite_verdicts():
+    """사람이 원문만 보고 매긴 정답 300쌍: 충족↔불충족 반대 판정 0건, 일치율 90% 이상."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+    import gold_eval
+    r = gold_eval.evaluate()
+    assert r["반대 판정(정답 충족↔엔진 불충족, 정답 불충족↔엔진 충족)"] == 0
+    assert r["일치율"] >= 0.9
