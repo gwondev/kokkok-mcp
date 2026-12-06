@@ -16,7 +16,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.6"
+VERSION = "1.5"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -400,7 +400,7 @@ for _t in mcp._tool_manager.list_tools():
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request):
-    return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY,
+    return JSONResponse({"status": "ok", "opportunities": len(engine.OPPS), "demo_today": engine.DEMO_TODAY, "base_date": engine._today("").date().isoformat(),
                          "version": VERSION, "tools": len(mcp._tool_manager.list_tools()),
                          "agent_configured": bool(os.environ.get("AGENT_URL") and os.environ.get("AGENT_API_KEY")),
                          "youth_api": bool(os.environ.get("YOUTH_API_KEY")),

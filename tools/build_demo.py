@@ -55,6 +55,7 @@ O5, Q5 = q5_pick()
 opps = {o["id"]: {"c": o["category"], "t": o["title"], "o": o["organizer"], "u": o["url"], "d": o.get("deadline"),
                   "b": o["benefit_text"], "q": o.get("eligibility_text", ""), "r": o.get("region", ""),
                   "src": o.get("source") or "기관 원문", "chk": o.get("source_checked") or "",
+                  "sch": (o.get("conditions") or {}).get("schools") or [],
                   "docs": o.get("documents") or [], "how": o.get("how_to_apply") or ""} for o in engine.OPPS}
 
 

@@ -428,7 +428,7 @@ def _brief(o: dict, today: datetime) -> dict:
     return {"id": o["id"], "분야": o["category"], "공고명": o["title"], "주최": o["organizer"],
             "혜택": o["benefit_text"], "마감": o.get("deadline") or "상시", "D-day": ("상시" if dday is None else f"D-{dday}" if dday > 0 else "D-day" if dday == 0 else "마감"),
             "지역": o.get("region"), "링크": o["url"], "출처": o.get("source") or "기관 원문",
-            "원문확인일": o.get("source_checked")}
+            "원문확인일": o.get("source_checked"), "교내_한정": (o.get("conditions") or {}).get("schools") or []}
 
 
 def _cut(x: str, n: int) -> str:
