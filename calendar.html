@@ -108,7 +108,7 @@ header .back{margin-left:auto;text-decoration:none;font-size:13px;font-weight:60
       <h1>콕콕 맞춤 캘린더</h1>
       <p id="sub">내 조건에 실제로 지원할 수 있는 공고의 마감만 보여 줘요</p>
     </div>
-    <a class="back" href="/">← 채팅으로</a>
+    <a class="back" href="./">← 채팅으로</a>
   </header>
 
   <section class="panel controls" aria-label="조건 설정">
@@ -209,7 +209,7 @@ async function load() {
   renderControls(); syncUrl();
   const q = query();
   $('#icsBtn').href = 'calendar.ics?' + q;
-  const feed = location.host + 'calendar.ics?' + q;
+  const feed = new URL('calendar.ics?' + q, location.href).href.replace(/^https?:\/\//, '');  // 하위 경로(gwon.run/kokkok/)에서도 맞는 주소
   $('#webcalBtn').href = 'webcal://' + feed;
   $('#gcalBtn').href = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent('webcal://' + feed);
   try {
