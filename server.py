@@ -491,6 +491,9 @@ def _client_ip(request: Request) -> str:
         behind_proxy = False
     if not behind_proxy:  # 프록시 없이 직접 붙은 요청은 헤더를 믿지 않는다
         return peer
+    cf = (request.headers.get("cf-connecting-ip") or "").strip()  # Cloudflare 터널 뒤: Cloudflare가 넣는 실제 접속 IP
+    if cf:
+        return cf[:64]
     hops = [x.strip() for x in (request.headers.get("x-forwarded-for") or "").split(",") if x.strip()]
     return hops[-1][:64] if hops else peer
 
