@@ -97,3 +97,7 @@ def test_gold_set_no_opposite_verdicts():
         r = gold_eval.evaluate(name)
         assert r["반대 판정(정답 충족↔엔진 불충족, 정답 불충족↔엔진 충족)"] == 0
         assert r["일치율"] >= 0.9
+    # 2026-12-07 추가 공고 60건용 블라인드 정답지(엔진 코드를 보지 않은 작성자): 반대 판정 0, 80% 이상
+    r = gold_eval.evaluate("holdout2")
+    assert r["반대 판정(정답 충족↔엔진 불충족, 정답 불충족↔엔진 충족)"] == 0
+    assert r["일치율"] >= 0.8

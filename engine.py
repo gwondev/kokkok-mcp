@@ -241,6 +241,16 @@ def _next_basis(o: dict) -> bool:
     return _next_term(o)
 
 
+# 계열 이름으로 적힌 전공 조건(예: '이공계')을 학과명으로 판정할 때 쓰는 단어. (해당 단어, 명백히 다른 계열 단어)
+MAJOR_GROUPS = {
+    "이공계": (["공학", "공과", "컴퓨터", "소프트웨어", "전기", "전자", "기계", "화학", "화공", "물리", "수학", "통계", "생명", "생물",
+               "신소재", "재료", "건축", "토목", "환경", "에너지", "원자력", "항공", "조선", "해양", "지구", "천문", "대기", "자연과학",
+               "농", "식품", "산림", "약학", "의예", "간호", "반도체", "데이터", "인공지능", "AI", "정보통신", "IT"],
+             ["경영", "경제", "회계", "무역", "국문", "국어", "영문", "영어", "사학", "철학", "법", "행정", "정치", "외교", "사회학",
+              "심리", "교육", "미술", "음악", "체육", "디자인", "연극", "영화", "신문방송", "미디어", "문헌정보", "관광", "중문", "일문", "불문", "독문"]),
+}
+
+
 def check(o: dict, p: dict) -> dict:
     c = o.get("conditions") or {}
     quote_ = o.get("eligibility_text", "")
@@ -331,8 +341,13 @@ def check(o: dict, p: dict) -> dict:
                 add(label, "불충족", f"{have} → {'·'.join(lst)} 한정")
     if c.get("majors"):
         m = p.get("major") or ""
+        cat = [k for k in c["majors"] if k in MAJOR_GROUPS]
         if not m:
             add("전공", "확인 필요", "프로필에 전공 없음")
+        elif cat and any(w in m for k in cat for w in MAJOR_GROUPS[k][0]):
+            add("전공", "충족", f"{m} → {'·'.join(c['majors'])}")
+        elif cat and not any(w in m for k in cat for w in MAJOR_GROUPS[k][1]):
+            add("전공", "확인 필요", f"{m}이(가) {'·'.join(cat)}에 드는지는 학교 학과 분류로 확인 필요")
         elif any(k in m for k in c["majors"]):
             add("전공", "충족", f"{m} → {'·'.join(c['majors'])}")
         else:
