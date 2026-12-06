@@ -272,7 +272,8 @@ def check(o: dict, p: dict) -> dict:
     g = p.get("grade")
     g_note = ""
     if g is not None and st == "재학" and _next_basis(o) and (c.get("grade_max") is not None or c.get("grade_min") is not None):
-        g, g_note = g + 1, f"(다음 학기 기준 {g + 1}학년으로 계산)"  # 12월 재학생은 2027-1학기에 한 학년 올라감
+        if g < 4:  # 12월 재학생은 2027-1학기에 한 학년 올라감(4학년은 그대로 — 학년 상한)
+            g, g_note = g + 1, f"(다음 학기 기준 {g + 1}학년으로 계산)"
     if c.get("grade_max") is not None:
         if g is None:
             add("학년", "확인 필요", "프로필에 학년 없음")
@@ -352,6 +353,8 @@ def check(o: dict, p: dict) -> dict:
             add("취업 여부", "확인 필요", "미취업자 한정 — 프로필에 정보 없음")
         else:
             add("취업 여부", "충족" if u else "불충족", "미취업" if u else "취업자는 불가")
+    if c.get("full_time_required") and st == "재학":
+        add("근무 가능 시간", "확인 필요", "평일 전일근무가 필요한 공고 — 재학 중이면 수업과 겹치는지 확인 필요")
     if c.get("needs_check"):
         add("응시자격 세부", "확인 필요", str(c["needs_check"])[:120])
     if c.get("income_required"):
@@ -455,14 +458,14 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
             continue
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
-        row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"],
+        row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"], "관심일치": sc["관심"] == 20,
                "근거_원문": ch["근거_원문"] if detail else _cut(ch["근거_원문"], 140),
                "조건별": ch["조건별"] if detail else [i for i in ch["조건별"] if i["판정"] != "충족"]}
         (ok if ch["판정"] == "충족" else need if ch["판정"] == "확인 필요" else no).append(row)
 
     def key(r):
         d = r["마감"] if r["마감"] != "상시" else "9999"
-        return (d, -r["점수"], r["공고명"])
+        return (0 if r["관심일치"] else 1, d, -r["점수"], r["공고명"])
 
     n = _num(top_n, int) or 6
     n = min(max(1, n), 50)
@@ -479,7 +482,7 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no), "지원가능_전체": len(ok) + len(need),
                 "이번_결과": len(cand), "남은_지원가능": max(0, len(ok) + len(need) - len(cand))},
         "더_보기": "남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다." if len(ok) + len(need) > len(cand) else "",
-        "정렬규칙": "마감 빠른 순 → 점수 높은 순 → 공고명",
+        "정렬규칙": "관심 분야·전공과 맞는 공고 먼저 → 마감 빠른 순 → 점수 높은 순 → 공고명",
     }
 
 

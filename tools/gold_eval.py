@@ -1,5 +1,7 @@
-"""골드셋(사람이 원문만 읽고 매긴 정답 300쌍)과 엔진 판정을 비교해 정확도 표를 낸다.
-사용: python tools/gold_eval.py [--json]  — 정답지는 tests/gold/gold.json(엔진 코드를 보지 않고 작성)"""
+"""정답지(사람이 엔진 코드를 보지 않고 원문만 읽고 매긴 판정)와 엔진 판정을 비교해 정확도 표를 낸다.
+- 개발용 tests/gold/gold.json: 300쌍(프로필 30×공고 61). 판정 보정에 사용 — 첫 측정 82.0%.
+- 검증용 tests/gold/holdout.json: 120쌍(새 프로필 20). 보정에 쓰기 전 첫 측정 92.5%(BLIND_FIRST).
+사용: python tools/gold_eval.py [holdout] [--json]"""
 import collections
 import json
 import os
@@ -10,15 +12,18 @@ sys.path.insert(0, ROOT)
 import engine  # noqa: E402
 
 V = ["충족", "확인 필요", "불충족"]
+DEV_FIRST = 0.820    # 개발용 정답지 첫 측정(보정 전, 커밋 4e2487c)
+BLIND_FIRST = 0.925  # 검증용 정답지 첫 측정(이 정답지를 보고 고치기 전, 반대 판정 0)
 
 
-def evaluate():
-    g = json.load(open(os.path.join(ROOT, "tests", "gold", "gold.json"), encoding="utf-8"))
+def evaluate(name: str = "gold"):
+    g = json.load(open(os.path.join(ROOT, "tests", "gold", f"{name}.json"), encoding="utf-8"))
     prof = {p["pid"]: p for p in g["profiles"]}
     cm = collections.Counter()
     diff = []
     for x in g["pairs"]:
-        e = engine.check(engine.BY_ID[x["oid"]], engine.resolve_profile(dict(prof[x["pid"]])))["판정"]
+        pr = {k: v for k, v in prof[x["pid"]].items() if k not in ("status_detail", "leave_type")}
+        e = engine.check(engine.BY_ID[x["oid"]], engine.resolve_profile(pr))["판정"]
         cm[(x["gold"], e)] += 1
         if e != x["gold"]:
             diff.append({"pid": x["pid"], "oid": x["oid"], "정답": x["gold"], "엔진": e, "정답 근거": x["why"]})
@@ -36,7 +41,7 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    r = evaluate()
+    r = evaluate("holdout" if "holdout" in sys.argv else "gold")
     if "--json" in sys.argv:
         print(json.dumps(r, ensure_ascii=False, indent=1))
     else:
