@@ -7,8 +7,8 @@
 <meta name="description" content="자기소개 한 문장이면 공모전·장학금·체험형 인턴·청년 지원사업의 자격을 규칙 코드로 판정하고, 판정마다 공고 원문을 붙여 보여 주는 에이전트.">
 <meta name="theme-color" content="#FEE500">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/png" href="/static/favicon.png">
-<link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="icon" type="image/png" href="static/favicon.png">
+<link rel="apple-touch-icon" href="static/icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <style>
@@ -503,10 +503,10 @@ svg{display:block;flex:none}
 </svg>
 
 <header class="top">
-  <a class="brand" href="./" id="brand"><img src="/static/icon.png" alt="" width="30" height="30">콕콕</a>
+  <a class="brand" href="./" id="brand"><img src="static/icon.png" alt="" width="30" height="30">콕콕</a>
   <a class="mode" id="mode" href="#"><i></i><span class="mtxt">확인 중</span><span class="mtxt-sub"></span></a>
   <span class="top-sp"></span>
-  <a class="btn btn-ghost btn-s" id="btnCal" href="/calendar"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>맞춤 캘린더</a>
+  <a class="btn btn-ghost btn-s" id="btnCal" href="calendar"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>맞춤 캘린더</a>
   <button class="btn btn-line btn-s btn-exp" id="btnExp" type="button" aria-expanded="false" aria-controls="exp"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg>심사위원 3분 체험<span class="stepcount num" id="expCount"></span></button>
   <button class="btn btn-ghost btn-s" id="btnNew" type="button" aria-label="새 대화"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="lbl">새 대화</span></button>
 </header>
@@ -647,7 +647,7 @@ function oppsFromDemo() {
 async function loadOpps() {
   if (state.demo && X) { state.today = X.today; setOpps(oppsFromDemo()); return; }
   try {
-    const r = await fetch('/api/opportunities'); if (!r.ok) throw 0; const d = await r.json();
+    const r = await fetch('api/opportunities'); if (!r.ok) throw 0; const d = await r.json();
     if (Array.isArray(d) && d.length) {
       setOpps(d.map(o => ({ id: o.id, cat: o['분야'], title: o['공고명'], org: o['주최'], benefit: o['혜택'], deadline: o['마감'] && o['마감'] !== '상시' ? o['마감'] : null,
         dday: o['D-day'], region: o['지역'], url: o['링크'], src: o['출처'], chk: o['원문확인일'] })));
@@ -697,7 +697,7 @@ function renderDataLine() {
     h('span', { class: 'cat-dots' }, cats.map(([c, n]) => h('span', null, c, ' ', h('b', { class: 'num' }, String(n))))),
     range ? h('span', null, '원문 확인 ', h('b', { class: 'num' }, range)) : null,
     h('span', null, '출처 ', h('b', { class: 'num' }, `${srcN}종`)),
-    h('a', { href: '/calendar' }, '맞춤 캘린더 보기'));
+    h('a', { href: 'calendar' }, '맞춤 캘린더 보기'));
 }
 
 /* ═════════ 조건 칩: 누르면 입력창에 '추가'(바로 보내지 않음) */
@@ -1256,7 +1256,7 @@ function scrollToEl(elm, block = 'start') {
   });
 }
 function botShell() {
-  const body = h('div', { class: 'bot-body' }, h('div', { class: 'bot-name' }, h('img', { src: '/static/icon.png', alt: '' }), '콕콕', h('time', null, nowLabel())));
+  const body = h('div', { class: 'bot-body' }, h('div', { class: 'bot-name' }, h('img', { src: 'static/icon.png', alt: '' }), '콕콕', h('time', null, nowLabel())));
   return { msg: h('div', { class: 'msg bot' }, body), body };
 }
 function addUser(text, tag) {
@@ -1305,7 +1305,7 @@ function setBusy(b) {
 }
 const TIMEOUT_MS = 180000;
 async function callAgent(text, signal) {
-  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, session_id: state.sid || null }), signal });
+  const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, session_id: state.sid || null }), signal });
   let data = null; try { data = await r.json(); } catch {}
   if (!r.ok || !data || data.error || typeof data.text !== 'string') { const e = new Error((data && data.error) || `서버 응답 오류 (${r.status})`); e.status = r.status; throw e; }
   if (data.session_id) { state.sid = data.session_id; store.set('kokkok.sid', state.sid); }
@@ -1554,7 +1554,7 @@ $('#brand').addEventListener('click', (e) => { if (state.started) { e.preventDef
 async function modeBadge() {
   const m = $('#mode'), t = m.querySelector('.mtxt'), s = m.querySelector('.mtxt-sub');
   if (state.demo) { m.className = 'mode demo'; t.textContent = '데모 모드'; s.textContent = ` · 기준일 ${X ? X.today : ''}`; m.href = './'; m.title = '운영 모드로 보기'; return; }
-  let ok = null; try { const r = await fetch('/health'); const d = await r.json(); ok = !!d.agent_configured; } catch {}
+  let ok = null; try { const r = await fetch('health'); const d = await r.json(); ok = !!d.agent_configured; } catch {}
   if (ok) { m.className = 'mode'; t.textContent = '에이전트 연결'; s.textContent = ' · 운영 엔드포인트'; m.href = '?demo=1'; m.title = '데모 모드로 보기'; }
   else { m.className = 'mode off'; t.textContent = '에이전트 미연결'; s.textContent = ' · 데모로 보기'; m.href = '?demo=1'; m.title = '데모 모드로 보기'; }
 }

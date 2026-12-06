@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>콕콕 맞춤 캘린더 — 내 조건에 맞는 마감만</title>
-<link rel="icon" type="image/png" href="/static/favicon.png">
-<link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="icon" type="image/png" href="static/favicon.png">
+<link rel="apple-touch-icon" href="static/icon.png">
 <style>
 :root{
   --bg:#F6F5F1; --surface:#FFFFFF; --surface-2:#FAF9F6; --line:#E9E6DE; --line-2:#DAD6CC;
@@ -103,7 +103,7 @@ header .back{margin-left:auto;text-decoration:none;font-size:13px;font-weight:60
 <body>
 <div class="wrap">
   <header>
-    <img src="/static/icon.png" alt="">
+    <img src="static/icon.png" alt="">
     <div>
       <h1>콕콕 맞춤 캘린더</h1>
       <p id="sub">내 조건에 실제로 지원할 수 있는 공고의 마감만 보여 줘요</p>
@@ -184,7 +184,7 @@ function query() {
   if (state.cat) q.set('category', state.cat);
   return q;
 }
-function syncUrl() { history.replaceState(null, '', '/calendar?' + query().toString()); }
+function syncUrl() { history.replaceState(null, '', 'calendar?' + query().toString()); }
 
 function readUrl() {
   const u = new URLSearchParams(location.search);
@@ -208,12 +208,12 @@ function renderControls() {
 async function load() {
   renderControls(); syncUrl();
   const q = query();
-  $('#icsBtn').href = '/calendar.ics?' + q;
-  const feed = location.host + '/calendar.ics?' + q;
+  $('#icsBtn').href = 'calendar.ics?' + q;
+  const feed = location.host + 'calendar.ics?' + q;
   $('#webcalBtn').href = 'webcal://' + feed;
   $('#gcalBtn').href = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent('webcal://' + feed);
   try {
-    const r = await fetch('/api/calendar?' + q); if (!r.ok) throw new Error(r.status);
+    const r = await fetch('api/calendar?' + q); if (!r.ok) throw new Error(r.status);
     state.data = await r.json();
   } catch (e) { $('#list').innerHTML = '<div class="empty">일정을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</div>'; return; }
   const base = new Date(state.data['기준일'] + 'T00:00:00');
