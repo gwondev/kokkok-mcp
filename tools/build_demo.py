@@ -77,6 +77,7 @@ def rec(text, category="", top_n=6):
     p = engine.resolve_profile(prof)
     r = engine.recommend(prof, category=category, today=today, top_n=top_n)
     return {"kind": "rec", "text": text, "cat": category, "profile": info, "school": r["학교_안내"],
+            "pnote": r.get("프로필_안내", ""), "note": r.get("안내", ""), "order": r.get("정렬규칙", ""),
             "agg": r["집계"], "items": [ev(engine.BY_ID[x["id"]], p) for x in r["지원가능"]],
             "excl": [{"id": x["id"], "cond": (x["사유"] or {}).get("조건", ""), "why": (x["사유"] or {}).get("이유", "")}
                      for x in r["제외"]]}
