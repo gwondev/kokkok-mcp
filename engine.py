@@ -9,6 +9,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
+import schools
+
 DATA_PATH = os.environ.get(
     "KOKKOK_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "opportunities.json")
 )
@@ -38,6 +40,8 @@ REGION_ALIAS = {
     "서울": ["서울", "서울특별시"], "경기": ["경기", "경기도"], "강원": ["강원", "강원도", "강원특별자치도"],
     "충남": ["충남", "충청남도"], "충북": ["충북", "충청북도"], "제주": ["제주", "제주특별자치도"],
     "부산": ["부산"], "울산": ["울산"], "경남": ["경남", "경상남도"],
+    "대구": ["대구"], "인천": ["인천"], "대전": ["대전"], "세종": ["세종"],
+    "전북": ["전북", "전라북도", "전북특별자치도"], "경북": ["경북", "경상북도"],
 }
 
 
@@ -150,9 +154,15 @@ def resolve_profile(profile: dict | str | None) -> dict:
     if not isinstance(base.get("interests"), list):
         base["interests"] = [] if base.get("interests") in (None, "") else [str(base["interests"])]
     base["interests"] = [str(x) for x in base["interests"] if x is not None and not isinstance(x, (dict, list))][:20]
-    for k in ("residence", "school_region", "major", "name"):
+    for k in ("residence", "school_region", "major", "name", "school"):
         if k in base and base[k] is not None:
             base[k] = str(base[k])[:60] if not isinstance(base[k], (dict, list, bool)) else None
+    if base.get("school"):
+        base["school"] = schools.canon(base["school"])
+        if not base.get("school_main"):
+            base["school_main"] = schools.main_of(base["school"])
+        if not base.get("school_region") and schools.region_of(base["school"]):
+            base["school_region"] = schools.region_of(base["school"])
     if "status" in base:
         base["status"] = _norm_status(base["status"])
     return base
@@ -161,7 +171,9 @@ def resolve_profile(profile: dict | str | None) -> dict:
 STATUS_SYN = {"재학": "재학", "재학생": "재학", "재학중": "재학", "재학 중": "재학", "대학생": "재학",
               "휴학": "휴학", "휴학생": "휴학", "휴학중": "휴학", "휴학 중": "휴학",
               "졸업": "졸업", "졸업생": "졸업", "졸업자": "졸업", "기졸업": "졸업",
-              "졸업예정": "졸업예정", "졸업 예정": "졸업예정", "졸업예정자": "졸업예정", "졸업 예정자": "졸업예정"}
+              "졸업예정": "졸업예정", "졸업 예정": "졸업예정", "졸업예정자": "졸업예정", "졸업 예정자": "졸업예정",
+              "군휴학": "휴학", "군 휴학": "휴학", "입대휴학": "휴학", "취업휴학": "휴학", "취업 휴학": "휴학", "일반휴학": "휴학",
+              "수료": "수료", "수료생": "수료", "졸업유예": "수료", "졸업 유예": "수료", "졸업유예생": "수료", "학점이수": "수료"}
 
 
 def _norm_status(v):
@@ -172,7 +184,45 @@ def _norm_status(v):
     return STATUS_SYN.get(s) or STATUS_SYN.get(s.replace(" ", ""))
 
 
+MAJOR_FAMILY = [  # 전공 키워드 → 공고 태그(관심 분야). 원문 판정이 아니라 추천 순서용.
+    (("컴퓨터", "소프트웨어", "정보", "전자", "AI", "인공지능", "데이터", "통계"), {"IT", "AI", "데이터"}),
+    (("간호", "보건", "의학", "약학", "치위생", "물리치료", "작업치료", "방사선", "임상병리", "식품영양"), {"보건"}),
+    (("토목", "건축", "건설", "도시", "교통"), {"건설", "공공기관"}),
+    (("환경", "산림", "생명", "농", "해양", "에너지", "화학"), {"환경"}),
+    (("디자인", "미술", "시각", "영상", "미디어", "신문방송"), {"디자인", "영상"}),
+    (("음악", "공연", "체육", "무용", "연극", "예술"), {"문화"}),
+    (("교육",), {"교육"}),
+    (("경영", "경제", "회계", "무역", "금융", "관광", "호텔"), {"마케팅", "금융"}),
+    (("행정", "정치", "사회복지", "법학", "심리"), {"정책", "공공기관"}),
+    (("국어", "국문", "영어", "영문", "일어", "중어", "문예", "사학", "철학", "문헌"), {"글쓰기"}),
+    (("기계", "전기", "산업", "신소재", "재료", "항공", "자동차"), {"공공기관", "IT"}),
+]
+
+
+def major_tags(major) -> set:
+    m = str(major or "")
+    out = set()
+    for keys, tags in MAJOR_FAMILY:
+        if any(k in m for k in keys):
+            out |= tags
+    return out
+
+
 # ---------------------------------------------------------------- 판정
+def school_match(o: dict, p: dict):
+    """학교 한정 공고와 프로필 학교 비교: True(같은 학교)·'본교'(분교생이 본교 공고)·False(다른 학교)·None(학교 모름)."""
+    want = [schools.canon(x) for x in ((o.get("conditions") or {}).get("schools") or [])]
+    sc = p.get("school")
+    if not sc:
+        return None
+    if sc in want:
+        return True
+    main = p.get("school_main") or schools.main_of(sc)
+    if main and main in want:
+        return "본교"
+    return False
+
+
 def _next_term(o: dict) -> bool:
     """다음 학기·다음 해 지원 공고인가(제목에 2027·1학기·하반기 등). 졸업예정자 판정에 쓴다."""
     t = o.get("title", "")
@@ -197,6 +247,8 @@ def check(o: dict, p: dict) -> dict:
             add("학적", "불충족", "졸업예정자는 지원 대상에서 제외")
         elif st is None:
             add("학적", "확인 필요", "프로필에 학적 정보 없음")
+        elif st == "수료" and "수료" not in allowed:
+            add("학적", "확인 필요", "수료·졸업유예 — 이 공고가 재학생으로 인정하는지 확인 필요(학교·공고마다 다름)")
         elif st == "졸업예정" and "졸업예정" not in allowed and "재학" in allowed and _next_term(o):
             add("학적", "확인 필요", "졸업예정 — 다음 학기에도 재학 중이어야 하는지 확인 필요(2월 졸업이면 대상이 아닐 수 있음)")
         elif st in eff:
@@ -233,6 +285,17 @@ def check(o: dict, p: dict) -> dict:
             add("나이", "충족", f"만 {a}세 → {rng}")
         else:
             add("나이", "불충족", f"만 {a}세 → {rng} 밖")
+    if c.get("schools"):
+        sc = p.get("school")
+        sm = school_match(o, p)
+        if sm is None:
+            add("소속 학교", "확인 필요", f"{'·'.join(c['schools'])} 재학생 한정 — 프로필에 학교 정보 없음")
+        elif sm == "본교":
+            add("소속 학교", "확인 필요", f"{'·'.join(c['schools'])} 한정 — {sc}(캠퍼스)도 대상인지 확인 필요")
+        elif sm:
+            add("소속 학교", "충족", f"{sc} → {'·'.join(c['schools'])} 한정")
+        else:
+            add("소속 학교", "불충족", f"{'·'.join(c['schools'])} 재학생 한정 — {sc}은(는) 해당하지 않음")
     for key, label, pkey in (("region_residence", "거주지", "residence"), ("region_school", "학교 소재지", "school_region")):
         lst = c.get(key)
         if lst:
@@ -258,6 +321,8 @@ def check(o: dict, p: dict) -> dict:
             add("성적", "확인 필요", f"평점 {c['gpa_min']}/4.5 이상 조건 — 프로필에 성적 없음")
         elif gpa >= c["gpa_min"]:
             add("성적", "충족", f"{gpa} ≥ {c['gpa_min']}")
+        elif c.get("gpa_warning_min") is not None and gpa >= c["gpa_warning_min"]:
+            add("성적", "확인 필요", f"{gpa} < {c['gpa_min']}이지만 {c.get('gpa_warning_note') or '예외 기준'} — 해당 여부 확인 필요")
         else:
             add("성적", "불충족", f"{gpa} < {c['gpa_min']}")
     if c.get("unemployed_required"):
@@ -266,6 +331,8 @@ def check(o: dict, p: dict) -> dict:
             add("취업 여부", "확인 필요", "미취업자 한정 — 프로필에 정보 없음")
         else:
             add("취업 여부", "충족" if u else "불충족", "미취업" if u else "취업자는 불가")
+    if c.get("needs_check"):
+        add("응시자격 세부", "확인 필요", str(c["needs_check"])[:120])
     if c.get("income_required"):
         add("소득", "확인 필요", "소득 기준은 공식 모의계산·서류로만 확정 가능")
 
@@ -273,7 +340,7 @@ def check(o: dict, p: dict) -> dict:
     if any(k in other for k in ("의무종사", "의무 종사", "환수", "의무복무")):
         seg = next((x.strip() for x in re.split(r"[.·]\s", other) if any(k in x for k in ("의무", "환수"))), other)
         add("수혜 후 의무", "확인 필요", "받은 뒤 지켜야 할 의무가 있음 — " + seg[:100])
-    elif any(k in other for k in ("보유자만", "이수자", "추천 필요", "한정", "공인영어", "국적")):
+    elif any(k in other for k in ("보유자만", "소지자", "면허", "이수자", "추천 필요", "한정", "공인영어", "국적")):
         add("기타 조건", "확인 필요", other[:120])
 
     results = [i["판정"] for i in items]
@@ -318,7 +385,7 @@ def score(o: dict, p: dict, verdict: str) -> dict:
         s = min(25, s + 3)
     e = {"form": 25, "short": 20, "document": 12, "interview": 8}.get(o.get("effort"), 12)
     tags = set(o.get("tags") or [])
-    interests = set(p.get("interests") or [])
+    interests = set(p.get("interests") or []) | major_tags(p.get("major"))
     if tags & interests:
         i = 20
     elif "전공무관" in tags:
@@ -350,8 +417,12 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
     t = _today(today)
     ex = set(exclude_ids or [])
     ok, need, no = [], [], []
+    hidden_school = 0
     for o in OPPS:
         if o["id"] in ex:
+            continue
+        if (o.get("conditions") or {}).get("schools") and school_match(o, p) in (None, False):
+            hidden_school += 1  # 다른 학교·학교 모름 → 교내 공고는 목록에서 뺀다(잡음 방지)
             continue
         if category and category not in o["category"]:
             continue
@@ -378,7 +449,8 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         "기준일": t.date().isoformat(), "모드": today_mode(today),
         "안내": ("" if cand else (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
                  else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")),
-        "데이터": f"실제 공고 {len(OPPS)}건 · 원문 확인 2026-12-04",
+        "데이터": DATA_NOTE,
+        "학교_안내": school_note(p, hidden_school),
         "프로필": p, "지원가능": cand,
         "제외": [{"id": r["id"], "공고명": r["공고명"],
                  "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)],
@@ -387,6 +459,35 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         "더_보기": "남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다." if len(ok) + len(need) > len(cand) else "",
         "정렬규칙": "마감 빠른 순 → 점수 높은 순 → 공고명",
     }
+
+
+SCHOOL_PACKS = sorted({schools.canon(x) for o in OPPS for x in ((o.get("conditions") or {}).get("schools") or [])})
+DATA_NOTE = (f"실제 공고 {len(OPPS)}건 · 원문 확인 "
+             f"{max((o.get('source_checked') or '') for o in OPPS) or '-'} 기준")
+
+
+# 교내 공지를 직접 조사한 학교(지역 거점국립대 10곳 + 조선대 파일럿). 조사일은 SURVEY_DATE.
+SURVEYED = ["서울대학교", "부산대학교", "경북대학교", "경상국립대학교", "충남대학교", "충북대학교", "강원대학교",
+            "전북대학교", "전남대학교", "제주대학교", "조선대학교"]
+SURVEY_DATE = "2026-12-06"
+
+
+def school_note(p: dict, hidden: int = 0) -> str:
+    """교내 공고 지원 범위를 정직하게 알려 준다."""
+    sc = p.get("school")
+    packs = "·".join(x.replace("대학교", "대") for x in SCHOOL_PACKS)
+    if sc and (sc in SCHOOL_PACKS or (p.get("school_main") or schools.main_of(sc)) in SCHOOL_PACKS):
+        return f"{sc} 교내 공고도 함께 판정했어요."
+    main = p.get("school_main") or schools.main_of(sc) if sc else None
+    if sc and (sc in SURVEYED or main in SURVEYED):
+        return (f"{sc} 교내 공지는 {SURVEY_DATE}에 확인했지만 지금 신청할 수 있는 교내 공고가 없었어요. "
+                f"새 공지는 학교 장학팀·학생처에서 확인해 주세요. 전국·지역 공고는 모두 판정했어요.")
+    if sc:
+        return (f"{sc} 교내 장학·프로그램은 콕콕에 아직 없어요(교내 공고는 {packs}만 수록). "
+                f"교내 혜택은 학교 장학팀·학생처 공지를 확인해 주세요. 전국·지역 공고는 모두 판정했어요.")
+    if hidden:
+        return f"학교를 알려 주면 교내 공고({packs})도 판정해요."
+    return ""
 
 
 def checklist(opp_id: str) -> dict:

@@ -1,0 +1,2454 @@
+[
+ {
+  "name": "서울대학교",
+  "region": "서울",
+  "aliases": [
+   "서울대",
+   "SNU",
+   "국립서울대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "연세대학교",
+  "region": "서울",
+  "aliases": [
+   "연세대",
+   "연세대 신촌",
+   "연세대신촌"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "고려대학교",
+  "region": "서울",
+  "aliases": [
+   "고려대",
+   "고대",
+   "고려대 안암",
+   "고려대안암"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서강대학교",
+  "region": "서울",
+  "aliases": [
+   "서강대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "성균관대학교",
+  "region": "서울",
+  "aliases": [
+   "성균관대",
+   "SKKU",
+   "성균관대 인사캠",
+   "성균관대 인문사회과학캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한양대학교",
+  "region": "서울",
+  "aliases": [
+   "한양대",
+   "한양대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "중앙대학교",
+  "region": "서울",
+  "aliases": [
+   "중앙대",
+   "중앙대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경희대학교",
+  "region": "서울",
+  "aliases": [
+   "경희대",
+   "경희대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국외국어대학교",
+  "region": "서울",
+  "aliases": [
+   "한국외국어대",
+   "한국외대",
+   "HUFS",
+   "한국외대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울시립대학교",
+  "region": "서울",
+  "aliases": [
+   "서울시립대",
+   "UOS"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "건국대학교",
+  "region": "서울",
+  "aliases": [
+   "건국대",
+   "건국대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동국대학교",
+  "region": "서울",
+  "aliases": [
+   "동국대",
+   "동국대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "홍익대학교",
+  "region": "서울",
+  "aliases": [
+   "홍익대",
+   "홍익대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국민대학교",
+  "region": "서울",
+  "aliases": [
+   "국민대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "숭실대학교",
+  "region": "서울",
+  "aliases": [
+   "숭실대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "세종대학교",
+  "region": "서울",
+  "aliases": [
+   "세종대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광운대학교",
+  "region": "서울",
+  "aliases": [
+   "광운대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "명지대학교",
+  "region": "서울",
+  "aliases": [
+   "명지대",
+   "명지대 인문캠퍼스",
+   "명지대 인문캠"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "상명대학교",
+  "region": "서울",
+  "aliases": [
+   "상명대",
+   "상명대 서울캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울과학기술대학교",
+  "region": "서울",
+  "aliases": [
+   "서울과학기술대",
+   "서울과기대",
+   "SeoulTech",
+   "서울산업대학교",
+   "서울산업대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울교육대학교",
+  "region": "서울",
+  "aliases": [
+   "서울교육대",
+   "서울교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "이화여자대학교",
+  "region": "서울",
+  "aliases": [
+   "이화여자대",
+   "이화여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "숙명여자대학교",
+  "region": "서울",
+  "aliases": [
+   "숙명여자대",
+   "숙명여대",
+   "숙대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "성신여자대학교",
+  "region": "서울",
+  "aliases": [
+   "성신여자대",
+   "성신여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동덕여자대학교",
+  "region": "서울",
+  "aliases": [
+   "동덕여자대",
+   "동덕여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "덕성여자대학교",
+  "region": "서울",
+  "aliases": [
+   "덕성여자대",
+   "덕성여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울여자대학교",
+  "region": "서울",
+  "aliases": [
+   "서울여자대",
+   "서울여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한성대학교",
+  "region": "서울",
+  "aliases": [
+   "한성대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서경대학교",
+  "region": "서울",
+  "aliases": [
+   "서경대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "삼육대학교",
+  "region": "서울",
+  "aliases": [
+   "삼육대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "성공회대학교",
+  "region": "서울",
+  "aliases": [
+   "성공회대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국체육대학교",
+  "region": "서울",
+  "aliases": [
+   "한국체육대",
+   "한체대",
+   "한국체대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국예술종합학교",
+  "region": "서울",
+  "aliases": [
+   "한예종",
+   "한국예종"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "감리교신학대학교",
+  "region": "서울",
+  "aliases": [
+   "감신대",
+   "감리교신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "장로회신학대학교",
+  "region": "서울",
+  "aliases": [
+   "장로회신학대",
+   "장로회신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "총신대학교",
+  "region": "서울",
+  "aliases": [
+   "총신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울기독대학교",
+  "region": "서울",
+  "aliases": [
+   "서울기독대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울한영대학교",
+  "region": "서울",
+  "aliases": [
+   "서울한영대",
+   "한영신학대학교",
+   "한영신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국성서대학교",
+  "region": "서울",
+  "aliases": [
+   "한국성서대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "추계예술대학교",
+  "region": "서울",
+  "aliases": [
+   "추계예술대",
+   "추계예대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "강서대학교",
+  "region": "서울",
+  "aliases": [
+   "강서대",
+   "KC대학교",
+   "KC대",
+   "케이씨대학교",
+   "케이씨대",
+   "그리스도대학교",
+   "그리스도대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "육군사관학교",
+  "region": "서울",
+  "aliases": [],
+  "campus_of": null
+ },
+ {
+  "name": "부산대학교",
+  "region": "부산",
+  "aliases": [
+   "부산대",
+   "부산대 부산캠퍼스",
+   "부산대 장전캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립부경대학교",
+  "region": "부산",
+  "aliases": [
+   "부경대학교",
+   "부경대",
+   "국립부경대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립한국해양대학교",
+  "region": "부산",
+  "aliases": [
+   "한국해양대학교",
+   "한국해양대",
+   "국립한국해양대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "부산교육대학교",
+  "region": "부산",
+  "aliases": [
+   "부산교육대",
+   "부산교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동아대학교",
+  "region": "부산",
+  "aliases": [
+   "동아대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동의대학교",
+  "region": "부산",
+  "aliases": [
+   "동의대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경성대학교",
+  "region": "부산",
+  "aliases": [
+   "경성대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "신라대학교",
+  "region": "부산",
+  "aliases": [
+   "신라대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동서대학교",
+  "region": "부산",
+  "aliases": [
+   "동서대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동명대학교",
+  "region": "부산",
+  "aliases": [
+   "동명대",
+   "동명정보대학교",
+   "동명정보대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "부산외국어대학교",
+  "region": "부산",
+  "aliases": [
+   "부산외국어대",
+   "부산외대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "고신대학교",
+  "region": "부산",
+  "aliases": [
+   "고신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "부산가톨릭대학교",
+  "region": "부산",
+  "aliases": [
+   "부산가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경북대학교",
+  "region": "대구",
+  "aliases": [
+   "경북대",
+   "경북대 대구캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "계명대학교",
+  "region": "대구",
+  "aliases": [
+   "계명대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구교육대학교",
+  "region": "대구",
+  "aliases": [
+   "대구교육대",
+   "대구교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구경북과학기술원",
+  "region": "대구",
+  "aliases": [
+   "DGIST",
+   "디지스트",
+   "대구경북과기원"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "인천대학교",
+  "region": "인천",
+  "aliases": [
+   "인천대",
+   "인천시립대학교",
+   "인천시립대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "인하대학교",
+  "region": "인천",
+  "aliases": [
+   "인하대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "인천가톨릭대학교",
+  "region": "인천",
+  "aliases": [
+   "인천가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경인교육대학교",
+  "region": "인천",
+  "aliases": [
+   "경인교육대",
+   "경인교대",
+   "경인교대 인천캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "전남대학교",
+  "region": "광주",
+  "aliases": [
+   "전남대",
+   "전남대 광주캠퍼스",
+   "전남대 용봉캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "조선대학교",
+  "region": "광주",
+  "aliases": [
+   "조선대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주과학기술원",
+  "region": "광주",
+  "aliases": [
+   "GIST",
+   "지스트",
+   "광주과기원"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주교육대학교",
+  "region": "광주",
+  "aliases": [
+   "광주교육대",
+   "광주교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주대학교",
+  "region": "광주",
+  "aliases": [
+   "광주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주여자대학교",
+  "region": "광주",
+  "aliases": [
+   "광주여자대",
+   "광주여대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "호남대학교",
+  "region": "광주",
+  "aliases": [
+   "호남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "남부대학교",
+  "region": "광주",
+  "aliases": [
+   "남부대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "송원대학교",
+  "region": "광주",
+  "aliases": [
+   "송원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광신대학교",
+  "region": "광주",
+  "aliases": [
+   "광신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "호남신학대학교",
+  "region": "광주",
+  "aliases": [
+   "호남신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "조선이공대학교",
+  "region": "광주",
+  "aliases": [
+   "조선이공대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주보건대학교",
+  "region": "광주",
+  "aliases": [
+   "광주보건대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동강대학교",
+  "region": "광주",
+  "aliases": [
+   "동강대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서영대학교",
+  "region": "광주",
+  "aliases": [
+   "서영대",
+   "서영대 광주캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "기독간호대학교",
+  "region": "광주",
+  "aliases": [
+   "기독간호대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "조선간호대학교",
+  "region": "광주",
+  "aliases": [
+   "조선간호대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "충남대학교",
+  "region": "대전",
+  "aliases": [
+   "충남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립한밭대학교",
+  "region": "대전",
+  "aliases": [
+   "한밭대학교",
+   "한밭대",
+   "국립한밭대",
+   "대전산업대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국과학기술원",
+  "region": "대전",
+  "aliases": [
+   "KAIST",
+   "카이스트",
+   "한국과기원"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대전대학교",
+  "region": "대전",
+  "aliases": [
+   "대전대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한남대학교",
+  "region": "대전",
+  "aliases": [
+   "한남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "목원대학교",
+  "region": "대전",
+  "aliases": [
+   "목원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "배재대학교",
+  "region": "대전",
+  "aliases": [
+   "배재대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "우송대학교",
+  "region": "대전",
+  "aliases": [
+   "우송대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "을지대학교",
+  "region": "대전",
+  "aliases": [
+   "을지대",
+   "을지대 대전캠퍼스",
+   "을지의과대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국침례신학대학교",
+  "region": "대전",
+  "aliases": [
+   "한국침례신학대",
+   "침례신학대",
+   "침신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대전신학대학교",
+  "region": "대전",
+  "aliases": [
+   "대전신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국군간호사관학교",
+  "region": "대전",
+  "aliases": [
+   "간호사관학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "울산대학교",
+  "region": "울산",
+  "aliases": [
+   "울산대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "울산과학기술원",
+  "region": "울산",
+  "aliases": [
+   "UNIST",
+   "유니스트",
+   "울산과기원"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대전가톨릭대학교",
+  "region": "세종",
+  "aliases": [
+   "대전가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "아주대학교",
+  "region": "경기",
+  "aliases": [
+   "아주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "가천대학교",
+  "region": "경기",
+  "aliases": [
+   "가천대",
+   "가천대 글로벌캠퍼스",
+   "경원대학교",
+   "경원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "가톨릭대학교",
+  "region": "경기",
+  "aliases": [
+   "가톨릭대 성심교정",
+   "가톨릭대 부천"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "강남대학교",
+  "region": "경기",
+  "aliases": [
+   "강남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경기대학교",
+  "region": "경기",
+  "aliases": [
+   "경기대",
+   "경기대 수원캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "단국대학교",
+  "region": "경기",
+  "aliases": [
+   "단국대",
+   "단국대 죽전",
+   "단국대 죽전캠퍼스",
+   "단국대죽전"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대진대학교",
+  "region": "경기",
+  "aliases": [
+   "대진대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "루터대학교",
+  "region": "경기",
+  "aliases": [
+   "루터대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울신학대학교",
+  "region": "경기",
+  "aliases": [
+   "서울신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서울장신대학교",
+  "region": "경기",
+  "aliases": [
+   "서울장신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "성결대학교",
+  "region": "경기",
+  "aliases": [
+   "성결대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "수원대학교",
+  "region": "경기",
+  "aliases": [
+   "수원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "수원가톨릭대학교",
+  "region": "경기",
+  "aliases": [
+   "수원가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "신한대학교",
+  "region": "경기",
+  "aliases": [
+   "신한대",
+   "한북대학교",
+   "신흥대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "아신대학교",
+  "region": "경기",
+  "aliases": [
+   "아신대",
+   "아세아연합신학대학교",
+   "아세아연합신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "안양대학교",
+  "region": "경기",
+  "aliases": [
+   "안양대",
+   "안양대 안양캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "용인대학교",
+  "region": "경기",
+  "aliases": [
+   "용인대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "중앙승가대학교",
+  "region": "경기",
+  "aliases": [
+   "중앙승가대",
+   "승가대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "차의과학대학교",
+  "region": "경기",
+  "aliases": [
+   "차의과학대",
+   "차의과대",
+   "차의대",
+   "포천중문의과대학교",
+   "포천중문의대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "칼빈대학교",
+  "region": "경기",
+  "aliases": [
+   "칼빈대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "평택대학교",
+  "region": "경기",
+  "aliases": [
+   "평택대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한경국립대학교",
+  "region": "경기",
+  "aliases": [
+   "한경국립대",
+   "한경대학교",
+   "한경대",
+   "국립한경대학교",
+   "한국복지대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국공학대학교",
+  "region": "경기",
+  "aliases": [
+   "한국공학대",
+   "한국산업기술대학교",
+   "한국산업기술대",
+   "산기대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국항공대학교",
+  "region": "경기",
+  "aliases": [
+   "한국항공대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한세대학교",
+  "region": "경기",
+  "aliases": [
+   "한세대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한신대학교",
+  "region": "경기",
+  "aliases": [
+   "한신대",
+   "한신대 경기캠퍼스",
+   "한신대 오산"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "협성대학교",
+  "region": "경기",
+  "aliases": [
+   "협성대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "화성의과학대학교",
+  "region": "경기",
+  "aliases": [
+   "화성의과학대",
+   "신경대학교",
+   "신경대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "강원대학교",
+  "region": "강원",
+  "aliases": [
+   "강원대",
+   "강원대 춘천",
+   "강원대 춘천캠퍼스",
+   "국립강원대학교",
+   "통합 강원대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한림대학교",
+  "region": "강원",
+  "aliases": [
+   "한림대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "춘천교육대학교",
+  "region": "강원",
+  "aliases": [
+   "춘천교육대",
+   "춘천교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "상지대학교",
+  "region": "강원",
+  "aliases": [
+   "상지대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "가톨릭관동대학교",
+  "region": "강원",
+  "aliases": [
+   "가톨릭관동대",
+   "관동대학교",
+   "관동대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한라대학교",
+  "region": "강원",
+  "aliases": [
+   "한라대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경동대학교",
+  "region": "강원",
+  "aliases": [
+   "경동대",
+   "경동대 글로벌캠퍼스",
+   "경동대 고성"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "충북대학교",
+  "region": "충북",
+  "aliases": [
+   "충북대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립한국교통대학교",
+  "region": "충북",
+  "aliases": [
+   "한국교통대학교",
+   "한국교통대",
+   "국립한국교통대",
+   "교통대",
+   "충주대학교",
+   "국립교통대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "청주교육대학교",
+  "region": "충북",
+  "aliases": [
+   "청주교육대",
+   "청주교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국교원대학교",
+  "region": "충북",
+  "aliases": [
+   "한국교원대",
+   "교원대",
+   "KNUE"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "청주대학교",
+  "region": "충북",
+  "aliases": [
+   "청주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "서원대학교",
+  "region": "충북",
+  "aliases": [
+   "서원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "세명대학교",
+  "region": "충북",
+  "aliases": [
+   "세명대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "극동대학교",
+  "region": "충북",
+  "aliases": [
+   "극동대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "중원대학교",
+  "region": "충북",
+  "aliases": [
+   "중원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "유원대학교",
+  "region": "충북",
+  "aliases": [
+   "유원대",
+   "영동대학교",
+   "유원대 영동캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "가톨릭꽃동네대학교",
+  "region": "충북",
+  "aliases": [
+   "가톨릭꽃동네대",
+   "꽃동네대학교",
+   "꽃동네대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "공군사관학교",
+  "region": "충북",
+  "aliases": [],
+  "campus_of": null
+ },
+ {
+  "name": "국립공주대학교",
+  "region": "충남",
+  "aliases": [
+   "공주대학교",
+   "공주대",
+   "국립공주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "공주교육대학교",
+  "region": "충남",
+  "aliases": [
+   "공주교육대",
+   "공주교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국기술교육대학교",
+  "region": "충남",
+  "aliases": [
+   "한국기술교육대",
+   "한기대",
+   "코리아텍",
+   "KOREATECH"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "순천향대학교",
+  "region": "충남",
+  "aliases": [
+   "순천향대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "호서대학교",
+  "region": "충남",
+  "aliases": [
+   "호서대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "선문대학교",
+  "region": "충남",
+  "aliases": [
+   "선문대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "남서울대학교",
+  "region": "충남",
+  "aliases": [
+   "남서울대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "백석대학교",
+  "region": "충남",
+  "aliases": [
+   "백석대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "나사렛대학교",
+  "region": "충남",
+  "aliases": [
+   "나사렛대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한서대학교",
+  "region": "충남",
+  "aliases": [
+   "한서대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "청운대학교",
+  "region": "충남",
+  "aliases": [
+   "청운대",
+   "청운대 홍성캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "중부대학교",
+  "region": "충남",
+  "aliases": [
+   "중부대",
+   "중부대 충청캠퍼스",
+   "중부대 금산"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "건양대학교",
+  "region": "충남",
+  "aliases": [
+   "건양대",
+   "건양대 글로컬캠퍼스",
+   "건양대 논산"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "금강대학교",
+  "region": "충남",
+  "aliases": [
+   "금강대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국전통문화대학교",
+  "region": "충남",
+  "aliases": [
+   "한국전통문화대",
+   "전통문화대",
+   "한국전통대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경찰대학",
+  "region": "충남",
+  "aliases": [
+   "경찰대학교",
+   "경찰대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "전북대학교",
+  "region": "전북",
+  "aliases": [
+   "전북대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립군산대학교",
+  "region": "전북",
+  "aliases": [
+   "군산대학교",
+   "군산대",
+   "국립군산대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "전주교육대학교",
+  "region": "전북",
+  "aliases": [
+   "전주교육대",
+   "전주교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "원광대학교",
+  "region": "전북",
+  "aliases": [
+   "원광대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "전주대학교",
+  "region": "전북",
+  "aliases": [
+   "전주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "우석대학교",
+  "region": "전북",
+  "aliases": [
+   "우석대",
+   "우석대 전주캠퍼스",
+   "우석대 완주"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "호원대학교",
+  "region": "전북",
+  "aliases": [
+   "호원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "예원예술대학교",
+  "region": "전북",
+  "aliases": [
+   "예원예술대",
+   "예원예대",
+   "예원예대 전북캠퍼스",
+   "예원예술대 임실"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한일장신대학교",
+  "region": "전북",
+  "aliases": [
+   "한일장신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "예수대학교",
+  "region": "전북",
+  "aliases": [
+   "예수대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립목포대학교",
+  "region": "전남",
+  "aliases": [
+   "목포대학교",
+   "목포대",
+   "국립목포대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립순천대학교",
+  "region": "전남",
+  "aliases": [
+   "순천대학교",
+   "순천대",
+   "국립순천대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립목포해양대학교",
+  "region": "전남",
+  "aliases": [
+   "목포해양대학교",
+   "목포해양대",
+   "국립목포해양대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동신대학교",
+  "region": "전남",
+  "aliases": [
+   "동신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "초당대학교",
+  "region": "전남",
+  "aliases": [
+   "초당대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "세한대학교",
+  "region": "전남",
+  "aliases": [
+   "세한대",
+   "대불대학교",
+   "대불대",
+   "세한대 영암캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "목포가톨릭대학교",
+  "region": "전남",
+  "aliases": [
+   "목포가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "광주가톨릭대학교",
+  "region": "전남",
+  "aliases": [
+   "광주가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "영산선학대학교",
+  "region": "전남",
+  "aliases": [
+   "영산선학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한국에너지공과대학교",
+  "region": "전남",
+  "aliases": [
+   "한국에너지공대",
+   "한국에너지공과대",
+   "KENTECH",
+   "켄텍",
+   "한전공대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "순천제일대학교",
+  "region": "전남",
+  "aliases": [
+   "순천제일대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "전남과학대학교",
+  "region": "전남",
+  "aliases": [
+   "전남과학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동아보건대학교",
+  "region": "전남",
+  "aliases": [
+   "동아보건대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "목포과학대학교",
+  "region": "전남",
+  "aliases": [
+   "목포과학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "청암대학교",
+  "region": "전남",
+  "aliases": [
+   "청암대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한영대학교",
+  "region": "전남",
+  "aliases": [
+   "한영대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "나주대학교",
+  "region": "전남",
+  "aliases": [
+   "나주대",
+   "고구려대학교",
+   "고구려대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "포항공과대학교",
+  "region": "경북",
+  "aliases": [
+   "POSTECH",
+   "포스텍",
+   "포항공대",
+   "포항공과대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "한동대학교",
+  "region": "경북",
+  "aliases": [
+   "한동대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립경국대학교",
+  "region": "경북",
+  "aliases": [
+   "경국대학교",
+   "경국대",
+   "국립경국대",
+   "안동대학교",
+   "안동대",
+   "국립안동대학교",
+   "국립안동대",
+   "경북도립대학교",
+   "경북도립대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립금오공과대학교",
+  "region": "경북",
+  "aliases": [
+   "금오공과대학교",
+   "금오공과대",
+   "금오공대",
+   "국립금오공과대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "영남대학교",
+  "region": "경북",
+  "aliases": [
+   "영남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구대학교",
+  "region": "경북",
+  "aliases": [
+   "대구대",
+   "대구대 경산캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구가톨릭대학교",
+  "region": "경북",
+  "aliases": [
+   "대구가톨릭대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구한의대학교",
+  "region": "경북",
+  "aliases": [
+   "대구한의대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경일대학교",
+  "region": "경북",
+  "aliases": [
+   "경일대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대신대학교",
+  "region": "경북",
+  "aliases": [
+   "대신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "영남신학대학교",
+  "region": "경북",
+  "aliases": [
+   "영남신학대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경운대학교",
+  "region": "경북",
+  "aliases": [
+   "경운대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "김천대학교",
+  "region": "경북",
+  "aliases": [
+   "김천대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "동양대학교",
+  "region": "경북",
+  "aliases": [
+   "동양대",
+   "동양대 영주캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "위덕대학교",
+  "region": "경북",
+  "aliases": [
+   "위덕대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "신경주대학교",
+  "region": "경북",
+  "aliases": [
+   "신경주대",
+   "경주대학교",
+   "경주대",
+   "서라벌대학교",
+   "서라벌대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "대구예술대학교",
+  "region": "경북",
+  "aliases": [
+   "대구예술대",
+   "대구예대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "육군3사관학교",
+  "region": "경북",
+  "aliases": [
+   "3사관학교",
+   "육군삼사관학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경상국립대학교",
+  "region": "경남",
+  "aliases": [
+   "경상국립대",
+   "경상대학교",
+   "경남과학기술대학교",
+   "경남과기대",
+   "경남과학기술대",
+   "진주산업대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "국립창원대학교",
+  "region": "경남",
+  "aliases": [
+   "창원대학교",
+   "창원대",
+   "국립창원대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "경남대학교",
+  "region": "경남",
+  "aliases": [
+   "경남대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "인제대학교",
+  "region": "경남",
+  "aliases": [
+   "인제대",
+   "인제대 김해캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "가야대학교",
+  "region": "경남",
+  "aliases": [
+   "가야대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "영산대학교",
+  "region": "경남",
+  "aliases": [
+   "영산대",
+   "영산대 양산캠퍼스"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "창신대학교",
+  "region": "경남",
+  "aliases": [
+   "창신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "진주교육대학교",
+  "region": "경남",
+  "aliases": [
+   "진주교육대",
+   "진주교대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "부산장신대학교",
+  "region": "경남",
+  "aliases": [
+   "부산장신대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "해군사관학교",
+  "region": "경남",
+  "aliases": [],
+  "campus_of": null
+ },
+ {
+  "name": "제주대학교",
+  "region": "제주",
+  "aliases": [
+   "제주대"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "제주국제대학교",
+  "region": "제주",
+  "aliases": [
+   "제주국제대",
+   "탐라대학교"
+  ],
+  "campus_of": null
+ },
+ {
+  "name": "연세대학교 미래캠퍼스",
+  "region": "강원",
+  "aliases": [
+   "연세대 미래캠퍼스",
+   "연세대 미래캠",
+   "연세대 미래",
+   "연세대 원주",
+   "연세대 원주캠퍼스",
+   "연세대원주",
+   "원주 연세대",
+   "연세대학교 원주캠퍼스"
+  ],
+  "campus_of": "연세대학교"
+ },
+ {
+  "name": "고려대학교 세종캠퍼스",
+  "region": "세종",
+  "aliases": [
+   "고려대 세종",
+   "고대 세종",
+   "고려대세종",
+   "세종캠퍼스 고려대",
+   "고려대 세종캠퍼스",
+   "고대 세종캠퍼스"
+  ],
+  "campus_of": "고려대학교"
+ },
+ {
+  "name": "단국대학교 천안캠퍼스",
+  "region": "충남",
+  "aliases": [
+   "단국대 천안",
+   "단국대 천안캠퍼스",
+   "단국대천안",
+   "단국대 천안캠"
+  ],
+  "campus_of": "단국대학교"
+ },
+ {
+  "name": "한양대학교 ERICA캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "한양대 ERICA",
+   "한양대 에리카",
+   "한양대에리카",
+   "한양대 안산",
+   "한양대 ERICA캠퍼스",
+   "한양대 에리카캠퍼스",
+   "한양대학교 에리카",
+   "에리카캠퍼스"
+  ],
+  "campus_of": "한양대학교"
+ },
+ {
+  "name": "건국대학교 GLOCAL캠퍼스",
+  "region": "충북",
+  "aliases": [
+   "건국대 글로컬",
+   "건국대 GLOCAL",
+   "건국대 글로컬캠퍼스",
+   "건국대 충주",
+   "건국대글로컬",
+   "건국대학교 글로컬캠퍼스"
+  ],
+  "campus_of": "건국대학교"
+ },
+ {
+  "name": "동국대학교 WISE캠퍼스",
+  "region": "경북",
+  "aliases": [
+   "동국대 WISE",
+   "동국대 와이즈",
+   "동국대 경주",
+   "동국대경주",
+   "동국대 경주캠퍼스",
+   "동국대학교 경주캠퍼스",
+   "동국대 WISE캠퍼스"
+  ],
+  "campus_of": "동국대학교"
+ },
+ {
+  "name": "중앙대학교 다빈치캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "중앙대 다빈치",
+   "중앙대 다빈치캠퍼스",
+   "중앙대 안성",
+   "중앙대 안성캠퍼스",
+   "중앙대안성"
+  ],
+  "campus_of": "중앙대학교"
+ },
+ {
+  "name": "홍익대학교 세종캠퍼스",
+  "region": "세종",
+  "aliases": [
+   "홍익대 세종",
+   "홍익대 세종캠퍼스",
+   "홍익대세종",
+   "홍대 세종"
+  ],
+  "campus_of": "홍익대학교"
+ },
+ {
+  "name": "상명대학교 천안캠퍼스",
+  "region": "충남",
+  "aliases": [
+   "상명대 천안",
+   "상명대 천안캠퍼스",
+   "상명대천안"
+  ],
+  "campus_of": "상명대학교"
+ },
+ {
+  "name": "한국외국어대학교 글로벌캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "한국외대 글로벌",
+   "한국외대 글로벌캠퍼스",
+   "외대 글로벌캠퍼스",
+   "외대 글로벌",
+   "한국외대 용인",
+   "한국외대 용인캠퍼스",
+   "외대 용인캠퍼스"
+  ],
+  "campus_of": "한국외국어대학교"
+ },
+ {
+  "name": "경희대학교 국제캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "경희대 국제캠퍼스",
+   "경희대 국제캠",
+   "경희대 국제",
+   "경희대 용인",
+   "경희대 수원캠퍼스",
+   "경희대 수원"
+  ],
+  "campus_of": "경희대학교"
+ },
+ {
+  "name": "성균관대학교 자연과학캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "성균관대 자연과학캠퍼스",
+   "성균관대 자과캠",
+   "성균관대 수원",
+   "성균관대 수원캠퍼스",
+   "성대 자과캠",
+   "성균관대 율전캠퍼스"
+  ],
+  "campus_of": "성균관대학교"
+ },
+ {
+  "name": "명지대학교 자연캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "명지대 자연캠퍼스",
+   "명지대 자연캠",
+   "명지대 용인",
+   "명지대 용인캠퍼스"
+  ],
+  "campus_of": "명지대학교"
+ },
+ {
+  "name": "전남대학교 여수캠퍼스",
+  "region": "전남",
+  "aliases": [
+   "전남대 여수",
+   "전남대 여수캠퍼스",
+   "전남대여수",
+   "여수대학교",
+   "국립여수대학교"
+  ],
+  "campus_of": "전남대학교"
+ },
+ {
+  "name": "전남대학교 화순캠퍼스",
+  "region": "전남",
+  "aliases": [
+   "전남대 화순",
+   "전남대 화순캠퍼스"
+  ],
+  "campus_of": "전남대학교"
+ },
+ {
+  "name": "강원대학교 삼척캠퍼스",
+  "region": "강원",
+  "aliases": [
+   "강원대 삼척",
+   "강원대 삼척캠퍼스",
+   "강원대삼척",
+   "삼척대학교",
+   "삼척대"
+  ],
+  "campus_of": "강원대학교"
+ },
+ {
+  "name": "강원대학교 강릉캠퍼스",
+  "region": "강원",
+  "aliases": [
+   "강원대 강릉",
+   "강원대 강릉캠퍼스",
+   "강릉원주대학교",
+   "강릉원주대",
+   "국립강릉원주대학교",
+   "국립강릉원주대",
+   "강릉원주대 강릉",
+   "강릉대학교"
+  ],
+  "campus_of": "강원대학교"
+ },
+ {
+  "name": "강원대학교 원주캠퍼스",
+  "region": "강원",
+  "aliases": [
+   "강원대 원주",
+   "강원대 원주캠퍼스",
+   "강릉원주대 원주",
+   "강릉원주대 원주캠퍼스"
+  ],
+  "campus_of": "강원대학교"
+ },
+ {
+  "name": "부산대학교 밀양캠퍼스",
+  "region": "경남",
+  "aliases": [
+   "부산대 밀양",
+   "부산대 밀양캠퍼스",
+   "부산대밀양",
+   "밀양대학교",
+   "밀양대"
+  ],
+  "campus_of": "부산대학교"
+ },
+ {
+  "name": "부산대학교 양산캠퍼스",
+  "region": "경남",
+  "aliases": [
+   "부산대 양산",
+   "부산대 양산캠퍼스",
+   "부산대양산"
+  ],
+  "campus_of": "부산대학교"
+ },
+ {
+  "name": "경북대학교 상주캠퍼스",
+  "region": "경북",
+  "aliases": [
+   "경북대 상주",
+   "경북대 상주캠퍼스",
+   "경북대상주",
+   "상주대학교",
+   "상주대"
+  ],
+  "campus_of": "경북대학교"
+ },
+ {
+  "name": "경상국립대학교 통영캠퍼스",
+  "region": "경남",
+  "aliases": [
+   "경상국립대 통영",
+   "경상국립대 통영캠퍼스",
+   "경상대 통영",
+   "경상대 통영캠퍼스",
+   "통영수산대학"
+  ],
+  "campus_of": "경상국립대학교"
+ },
+ {
+  "name": "국립창원대학교 거창캠퍼스",
+  "region": "경남",
+  "aliases": [
+   "창원대 거창",
+   "창원대 거창캠퍼스",
+   "경남도립거창대학",
+   "거창대학"
+  ],
+  "campus_of": "국립창원대학교"
+ },
+ {
+  "name": "국립창원대학교 남해캠퍼스",
+  "region": "경남",
+  "aliases": [
+   "창원대 남해",
+   "창원대 남해캠퍼스",
+   "경남도립남해대학",
+   "남해대학"
+  ],
+  "campus_of": "국립창원대학교"
+ },
+ {
+  "name": "국립목포대학교 담양캠퍼스",
+  "region": "전남",
+  "aliases": [
+   "목포대 담양",
+   "목포대 담양캠퍼스",
+   "전남도립대학교",
+   "전남도립대"
+  ],
+  "campus_of": "국립목포대학교"
+ },
+ {
+  "name": "국립한국교통대학교 의왕캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "교통대 의왕",
+   "한국교통대 의왕",
+   "한국교통대 의왕캠퍼스",
+   "교통대 의왕캠퍼스",
+   "한국철도대학"
+  ],
+  "campus_of": "국립한국교통대학교"
+ },
+ {
+  "name": "가톨릭대학교 성의교정",
+  "region": "서울",
+  "aliases": [
+   "가톨릭대 성의교정",
+   "가톨릭대 성의",
+   "가톨릭의대",
+   "가톨릭대 의대"
+  ],
+  "campus_of": "가톨릭대학교"
+ },
+ {
+  "name": "가톨릭대학교 성신교정",
+  "region": "서울",
+  "aliases": [
+   "가톨릭대 성신교정",
+   "가톨릭대 성신",
+   "가톨릭대 신학대학"
+  ],
+  "campus_of": "가톨릭대학교"
+ },
+ {
+  "name": "경기대학교 서울캠퍼스",
+  "region": "서울",
+  "aliases": [
+   "경기대 서울캠퍼스",
+   "경기대 서울",
+   "경기대서울"
+  ],
+  "campus_of": "경기대학교"
+ },
+ {
+  "name": "한신대학교 서울캠퍼스",
+  "region": "서울",
+  "aliases": [
+   "한신대 서울캠퍼스",
+   "한신대 서울"
+  ],
+  "campus_of": "한신대학교"
+ },
+ {
+  "name": "을지대학교 성남캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "을지대 성남",
+   "을지대 성남캠퍼스",
+   "을지대성남"
+  ],
+  "campus_of": "을지대학교"
+ },
+ {
+  "name": "을지대학교 의정부캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "을지대 의정부",
+   "을지대 의정부캠퍼스",
+   "을지대의정부"
+  ],
+  "campus_of": "을지대학교"
+ },
+ {
+  "name": "경동대학교 메트로폴캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "경동대 메트로폴",
+   "경동대 메트로폴캠퍼스",
+   "경동대 양주",
+   "경동대 양주캠퍼스"
+  ],
+  "campus_of": "경동대학교"
+ },
+ {
+  "name": "경동대학교 메디컬캠퍼스",
+  "region": "강원",
+  "aliases": [
+   "경동대 메디컬캠퍼스",
+   "경동대 원주",
+   "경동대 원주캠퍼스"
+  ],
+  "campus_of": "경동대학교"
+ },
+ {
+  "name": "동양대학교 동두천캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "동양대 동두천",
+   "동양대 동두천캠퍼스",
+   "동양대 북서울캠퍼스"
+  ],
+  "campus_of": "동양대학교"
+ },
+ {
+  "name": "세한대학교 당진캠퍼스",
+  "region": "충남",
+  "aliases": [
+   "세한대 당진",
+   "세한대 당진캠퍼스"
+  ],
+  "campus_of": "세한대학교"
+ },
+ {
+  "name": "유원대학교 아산캠퍼스",
+  "region": "충남",
+  "aliases": [
+   "유원대 아산",
+   "유원대 아산캠퍼스"
+  ],
+  "campus_of": "유원대학교"
+ },
+ {
+  "name": "우석대학교 진천캠퍼스",
+  "region": "충북",
+  "aliases": [
+   "우석대 진천",
+   "우석대 진천캠퍼스"
+  ],
+  "campus_of": "우석대학교"
+ },
+ {
+  "name": "예원예술대학교 경기캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "예원예술대 경기캠퍼스",
+   "예원예술대 양주",
+   "예원예대 양주",
+   "예원예술대 경기드림캠퍼스"
+  ],
+  "campus_of": "예원예술대학교"
+ },
+ {
+  "name": "중부대학교 고양캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "중부대 고양",
+   "중부대 고양캠퍼스",
+   "중부대고양"
+  ],
+  "campus_of": "중부대학교"
+ },
+ {
+  "name": "청운대학교 인천캠퍼스",
+  "region": "인천",
+  "aliases": [
+   "청운대 인천",
+   "청운대 인천캠퍼스"
+  ],
+  "campus_of": "청운대학교"
+ },
+ {
+  "name": "건양대학교 메디컬캠퍼스",
+  "region": "대전",
+  "aliases": [
+   "건양대 메디컬캠퍼스",
+   "건양대 대전",
+   "건양대 대전캠퍼스"
+  ],
+  "campus_of": "건양대학교"
+ },
+ {
+  "name": "경인교육대학교 경기캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "경인교대 경기캠퍼스",
+   "경인교대 안양",
+   "경인교대 안양캠퍼스"
+  ],
+  "campus_of": "경인교육대학교"
+ },
+ {
+  "name": "가천대학교 메디컬캠퍼스",
+  "region": "인천",
+  "aliases": [
+   "가천대 메디컬캠퍼스",
+   "가천대 인천",
+   "가천대 메디컬",
+   "가천의과학대학교",
+   "가천의대"
+  ],
+  "campus_of": "가천대학교"
+ },
+ {
+  "name": "영산대학교 해운대캠퍼스",
+  "region": "부산",
+  "aliases": [
+   "영산대 해운대",
+   "영산대 해운대캠퍼스",
+   "영산대 부산"
+  ],
+  "campus_of": "영산대학교"
+ },
+ {
+  "name": "안양대학교 강화캠퍼스",
+  "region": "인천",
+  "aliases": [
+   "안양대 강화",
+   "안양대 강화캠퍼스"
+  ],
+  "campus_of": "안양대학교"
+ },
+ {
+  "name": "대구대학교 대명동캠퍼스",
+  "region": "대구",
+  "aliases": [
+   "대구대 대명동",
+   "대구대 대명동캠퍼스",
+   "대구대 대명캠퍼스"
+  ],
+  "campus_of": "대구대학교"
+ },
+ {
+  "name": "서영대학교 파주캠퍼스",
+  "region": "경기",
+  "aliases": [
+   "서영대 파주",
+   "서영대 파주캠퍼스"
+  ],
+  "campus_of": "서영대학교"
+ }
+]

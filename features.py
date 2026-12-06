@@ -40,7 +40,25 @@ INTEREST_WORDS = {
 MAJOR_WORDS = ["컴퓨터공학", "소프트웨어", "전자공학", "전기공학", "정보통신", "기계공학", "산업공학", "화학공학",
                "경영학", "경제학", "회계", "행정학", "법학", "정치외교", "사회복지", "심리학", "국어국문", "영어영문",
                "디자인", "미디어", "신문방송", "간호학", "의학", "약학", "건축", "토목", "수학", "물리", "화학", "생명과학",
-               "통계학", "교육학", "체육", "음악", "미술", "관광", "호텔", "식품영양", "농업", "환경공학"]
+               "통계학", "교육학", "체육", "음악", "미술", "관광", "호텔", "식품영양", "농업", "환경공학",
+               "신소재공학", "산림자원", "치위생", "물리치료", "작업치료", "방사선", "임상병리", "일어일문", "중어중문", "사학", "철학",
+               "유아교육", "국어교육", "영어교육", "수학교육", "체육교육", "공연예술", "무용", "연극", "문헌정보", "무역", "금융",
+               "항공", "자동차", "에너지", "해양", "생물", "지리", "도시공학", "교통", "인공지능", "데이터사이언스"]
+
+import schools  # 전국 대학 이름 인식(universities.json)
+
+# 시·군 이름 → 시도('춘천 살아요' → 강원). 이름이 겹치는 곳(경기 광주 등)은 넣지 않는다.
+CITY_REGION = {r: c for c, rs in {
+    "경기": "수원 성남 고양 용인 부천 안산 안양 남양주 화성 평택 의정부 시흥 파주 김포 광명 군포 하남 오산 이천 양주 구리 안성 포천 의왕 여주 동두천 과천",
+    "강원": "춘천 원주 강릉 동해 속초 삼척 태백",
+    "충북": "청주 충주 제천",
+    "충남": "천안 아산 공주 보령 서산 논산 당진 계룡",
+    "전북": "전주 군산 익산 정읍 남원 김제",
+    "전남": "목포 여수 순천 나주 광양 무안 해남 보성 담양 화순 영암",
+    "경북": "포항 경주 김천 안동 구미 영주 영천 상주 문경 경산 칠곡",
+    "경남": "창원 진주 통영 사천 김해 밀양 거제 양산",
+    "제주": "서귀포",
+}.items() for r in rs.split()}
 
 
 MAJOR_ABBR = {"컴공": "컴퓨터공학", "컴퓨터과": "컴퓨터공학", "소프트웨어과": "소프트웨어", "전자과": "전자공학", "전기과": "전기공학",
@@ -65,11 +83,19 @@ def parse_profile(text: str) -> dict:
     prof: dict = {}
     found: list[str] = []
 
-    res = _region_from(flat, "살|거주|사는|산다|주소|집") or (
-        re.search(rf"거주(?:지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat) or [None, None])[1]
-    sch = _region_from(flat, "소재|에 있는 대학|대학|대학교|학교|캠퍼스") or (
-        re.search(rf"학교\s*(?:소재지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat) or [None, None])[1]
-    regions_any = [r for r in REGIONS if r in flat]
+    hit = schools.find(flat)
+    flat_wo_school = flat
+    if hit:  # 학교 이름 속 지역명('충남대', '대구대', '광주대')을 거주지·소재지로 오인하지 않게 지운다
+        flat_wo_school = flat_wo_school.replace(hit["matched"], " ")
+    # 목록에 없는 학교 이름 속 지역명도 지운다('동서울대', '서울여대' → '서울' 거주로 오인 방지)
+    flat_wo_school = re.sub(rf"[가-힣]*(?:{'|'.join(REGIONS)})[가-힣]*?(?:대학교|대학|대)(?![가-힣])", " ", flat_wo_school)
+    flat_wo_school = re.sub(rf"({'|'.join(CITY_REGION)})(?:시|군)?(?=\s|에|에서|살|거주|사는|$|,|\.)",
+                            lambda m: CITY_REGION[m.group(1)], flat_wo_school)
+    res = _region_from(flat_wo_school, "살|거주|사는|산다|주소|집") or (
+        re.search(rf"거주(?:지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat_wo_school) or [None, None])[1]
+    sch = _region_from(flat_wo_school, "소재|에 있는 대학|대학|대학교|학교|캠퍼스") or (
+        re.search(rf"학교\s*(?:소재지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat_wo_school) or [None, None])[1]
+    regions_any = [r for r in REGIONS if r in flat_wo_school]
     if not res and len(regions_any) == 1:
         res = regions_any[0]
     assumed = False  # 학교 소재지는 추측하지 않는다(말하지 않으면 '확인 필요')
@@ -80,13 +106,15 @@ def parse_profile(text: str) -> dict:
         prof["school_region"] = sch
         found.append(f"학교 소재지 {sch}" + ("(거주지와 같다고 가정 — 다르면 알려 주기)" if assumed else ""))
 
-    if re.search(r"졸업\s*예정|졸예|막학기|마지막\s*학기", flat):
+    if re.search(r"수료|졸업\s*유예", flat):
+        prof["status"] = "수료"
+    elif re.search(r"졸업\s*예정|졸예|막학기|마지막\s*학기", flat):
         prof["status"] = "졸업예정"
     elif re.search(r"휴학", flat):
         prof["status"] = "휴학"
     elif re.search(r"졸업(?:했|함|생|자)|졸업한|학사\s*취득", flat):
         prof["status"] = "졸업"
-    elif re.search(r"재학|학년|대학생|학부생|다니", flat):
+    elif re.search(r"재학|학년|대학생|학부생|다니|다녀|다님", flat):
         prof["status"] = "재학"
     if "status" in prof:
         found.append(f"학적 {prof['status']}")
@@ -97,10 +125,30 @@ def parse_profile(text: str) -> dict:
         found.append(f"{m.group(1)}학년")
         if prof.get("status") is None:
             prof["status"] = "재학"
-    m = re.search(r"(?:만\s*)?(\d{2})\s*(?:살|세)", flat)
+    m = (re.search(r"(?:만\s*)?(\d{2})\s*(?:살|세)", flat) or re.search(r"나이\s*(?:는|은|:)?\s*(?:만\s*)?(\d{2})", flat)
+         or re.search(r"만\s*(\d{2})(?!\d)", flat))
     if m and 14 <= int(m.group(1)) <= 45:
         prof["age"] = int(m.group(1))
         found.append(f"만 {m.group(1)}세" if "만" in m.group(0) else f"{m.group(1)}세(만 나이로 가정)")
+    else:
+        m = re.search(r"(?<!\d)(\d{2}|19\d{2}|20\d{2})\s*년생", flat)
+        if m:
+            y = int(m.group(1)); y = y + (2000 if y < 30 else 1900) if y < 100 else y
+            age = engine._kst_now().year - y - 1  # 생일 전으로 보수 계산(만 나이)
+            if 14 <= age <= 45:
+                prof["age"] = age
+                found.append(f"{m.group(1)}년생 → 만 {age}세 안팎(생일에 따라 +1)")
+    if hit:
+        prof["school"] = hit["name"]
+        if hit.get("campus_of"):
+            prof["school_main"] = hit["campus_of"]
+        if hit["known"]:
+            found.append(f"학교 {hit['name']}")
+            if hit.get("region") and prof.get("school_region") != hit["region"]:
+                prof["school_region"] = hit["region"]
+                found.append(f"학교 소재지 {hit['region']}(학교명으로 확인)")
+        else:
+            found.append(f"학교 {hit['name']}(소재지는 학교 목록에 없어 추측하지 않음)")
     m = re.search(r"(?:학점|평점|GPA|성적)\s*[:은는]?\s*([0-4]\.\d{1,2})", flat, re.I) or re.search(r"([0-4]\.\d{1,2})\s*/\s*4\.5", flat)
     if m:
         prof["gpa"] = float(m.group(1))
@@ -113,6 +161,11 @@ def parse_profile(text: str) -> dict:
             prof["major"] = mj
             found.append(f"전공 {mj}")
             break
+    if "major" not in prof:  # 사전에 없는 학과: '○○학과', '○○과', '○○ 전공', '○○학부'
+        m = re.search(r"([가-힣]{2,10}?)(?:학과|학부|과(?=[\s,.]|$|\d)|\s*전공)", flat)
+        if m and m.group(1) not in ("대학", "학교", "졸업", "휴학", "재학"):
+            prof["major"] = m.group(1)
+            found.append(f"전공 {m.group(1)}(학과명 그대로)")
     if re.search(r"미취업|취준|취업\s*준비|구직|백수|무직", flat):
         prof["unemployed"] = True
         found.append("미취업")
