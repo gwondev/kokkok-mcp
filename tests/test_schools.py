@@ -63,3 +63,18 @@ def test_school_note_is_honest():
 def test_short_alias_canon():
     assert schools.canon("부산대") == "부산대학교"
     assert schools.canon("서울대") == "서울대학교"
+
+
+def test_quoted_title_is_not_my_profile():
+    p = prof("서울 사는 고려대 경영학과 3학년 22살인데 '조선대학교 CSU AI 활용 경진대회' 나도 지원돼?")
+    assert p["school"] == "고려대학교"
+
+
+def test_graduated_and_quit_phrases():
+    p = prof("고려대 졸업하고 회사 다니다 그만둬서 31살이에요")
+    assert p["status"] == "졸업" and p["unemployed"] is True
+
+
+def test_schedule_title_has_no_trailing_ending():
+    r = features.parse_schedule("다음 주 화요일 오후 2시에 한국전력공사 면접 있어요", today="2026-12-08")
+    assert r["일정"]["제목"] == "한국전력공사 면접"
