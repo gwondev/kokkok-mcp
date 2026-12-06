@@ -826,6 +826,7 @@ function parse(raw) {
     let m;
     if (!tr) { if (!cur) { buf.push(''); closeGroups(excl ? 'excl' : null); } continue; }
     if ((m = /^(\d+)$/.exec(tr))) { flush(); endItem(); closeGroups(); list = null; blocks.push(stash[+m[1]]); continue; }
+    if (/^👤/u.test(tr)) { flush(); endItem(); closeGroups(); list = null; const body = stripMd(tr.replace(/^👤️?\s*/u, '')).replace(/^알아들은\s*정보\s*[:：]?\s*/, ''); blocks.push({ t: 'heard', p: { found: body.split(/\s+[·•|]\s+/).filter(Boolean), missing: [] } }); continue; }
     if (/^🔎/u.test(tr)) { flush(); endItem(); closeGroups(); list = null; blocks.push({ t: 'meta', parts: stripMd(tr.replace(/^🔎️?\s*/u, '')).split(/\s+[·•|]\s+/).filter(Boolean) }); continue; }
     if (/^(?:#{1,6}\s*)?(?:\*\*)?📌/u.test(tr)) {
       flush(); endItem(); closeGroups();
@@ -1163,7 +1164,9 @@ function render(blocks) {
 /* 운영 응답: 🔎 다음 한 줄(학교_안내·프로필_안내·안내)을 안내 띠로 */
 function liveBlocks(text) {
   const blocks = parse(text);
-  const i = blocks.findIndex(b => b.t === 'meta'), nx = i >= 0 ? blocks[i + 1] : null;
+  let i = blocks.findIndex(b => b.t === 'meta');
+  if (i >= 0 && blocks[i + 1] && blocks[i + 1].t === 'heard') i += 1;
+  const nx = i >= 0 ? blocks[i + 1] : null;
   if (nx && nx.t === 'text' && nx.text.split('\n').filter(Boolean).length <= 2 && blocks.slice(i + 2).some(b => b.t === 'list' || b.t === 'verdict')) {
     const s = nx.text.replace(/\*\*/g, '').replace(/^(학교_?안내|프로필_?안내|안내)\s*[:：]\s*/, '').trim();
     const emptyList = blocks.some(b => b.t === 'list' && !b.items.length);
