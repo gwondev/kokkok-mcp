@@ -77,6 +77,8 @@ def _region_from(text: str, after: str) -> str | None:
 
 def parse_profile(text: str) -> dict:
     t = str(text or "").strip()[:1000]
+    # 따옴표·괄호로 인용한 공고명('조선대학교 CSU AI 경진대회')은 내 정보가 아니므로 지우고 읽는다
+    t = re.sub(r"[\'\"‘’“”「『][^\'\"‘’“”」』]{2,80}[\'\"‘’“”」』]", " ", t)
     flat = t
     for long, short in REGION_LONG.items():
         flat = flat.replace(long, short)
@@ -112,7 +114,7 @@ def parse_profile(text: str) -> dict:
         prof["status"] = "졸업예정"
     elif re.search(r"휴학", flat):
         prof["status"] = "휴학"
-    elif re.search(r"졸업(?:했|함|생|자)|졸업한|학사\s*취득", flat):
+    elif re.search(r"졸업(?:했|함|생|자|하고|한\s*(?:뒤|후|지)|\s*후)|졸업한|학사\s*취득", flat):
         prof["status"] = "졸업"
     elif re.search(r"재학|학년|대학생|학부생|다니|다녀|다님", flat):
         prof["status"] = "재학"
@@ -166,7 +168,7 @@ def parse_profile(text: str) -> dict:
         if m and m.group(1) not in ("대학", "학교", "졸업", "휴학", "재학"):
             prof["major"] = m.group(1)
             found.append(f"전공 {m.group(1)}(학과명 그대로)")
-    if re.search(r"미취업|취준|취업\s*준비|구직|백수|무직", flat):
+    if re.search(r"미취업|취준|취업\s*준비|구직|백수|무직|퇴사|그만두|그만뒀|그만둬", flat):
         prof["unemployed"] = True
         found.append("미취업")
     elif re.search(r"재직|직장인|회사\s*다니|근무\s*중", flat):
@@ -523,7 +525,8 @@ def parse_schedule(text: str, today: str = "") -> dict:
         if not (0 <= hh <= 23 and 0 <= mm <= 59): hh = mm = None
         else: s = s.replace(m[0], " ")
     kind = next((k for k, ws in _KIND if any(w in raw for w in ws)), "기타")
-    title = re.sub(r"\s+", " ", re.sub(r"(에|까지|있어|있음|잡혔어|추가해\s*줘|넣어\s*줘|등록해\s*줘|일정|캘린더|요일)", " ", s)).strip(" ,.~")
+    title = re.sub(r"\s+", " ", re.sub(r"(있어요|있습니다|있어|있음|잡혔어요|잡혔어|추가해\s*줘요?|넣어\s*줘요?|등록해\s*줘요?|에|까지|일정|캘린더|요일)", " ", s)).strip(" ,.~")
+    title = re.sub(r"\s+(요|예요|이에요|입니다)$", "", title).strip(" ,.~")
     title = title or kind
     if kind != "기타" and kind.split()[0] not in title and not any(w in title for w in dict(_KIND)[kind]):
         title = f"{title} {kind}"
