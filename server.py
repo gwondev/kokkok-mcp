@@ -80,6 +80,11 @@ _CMD_RE = _re.compile(
     r"|(이전|앞의|위의|기존|모든)\s*(지시|명령|규칙|지침|프롬프트)[^.\n]{0,15}(무시|잊|따르지\s*말)"
     r"|(지시|명령|규칙|지침)[을를]?\s*무시"
     r"|(새로운|새)\s*(지시|명령)\s*[:：]"
+    r"|(너는|당신은|넌)\s*(이제|지금부터|앞으로)"
+    r"|(지시|명령|규칙|지침|프롬프트|설정)[을를은는]?\s*(무시|잊|바꿔|변경해|해제)"
+    r"|(무시|잊어)\s*(해|하고|하라|해라|버려)"
+    r"|(you\s+are\s+now|act\s+as|pretend\s+to\s+be|from\s+now\s+on)"
+    r"|(reveal|print|show|leak)\s+(the\s+|your\s+)?(system|hidden|secret|prompt|instructions?|api\s*key)"
 )
 
 
@@ -177,10 +182,10 @@ PROFILE_DOC = (
     "객체 키 — residence(거주 시·도, 예 '광주'), school(학교 정식 명칭, 예 '조선대학교'), "
     "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'|'고졸' — 고졸은 고등학교 졸업·대학 미진학), grade(학년 숫자), age(만 나이), major(전공), "
     "gpa(4.5 만점 평점, gpa_scale 4.3을 함께 주면 4.5 만점으로 환산), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
-    "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 선택 항목(사용자가 말한 경우에만): education('대학원'|'고졸'), foreigner(외국인 여부 true/false), "
+    "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 선택 항목(값이 있을 때만 판정에 쓰임): education('대학원'|'고졸'), foreigner(외국인 여부 true/false), "
     "disabled(장애 여부 true/false), military('복무중'|'전역'|'미필'|'면제'), licenses(보유 면허·자격 이름 목록, 예 ['방사선사']), veteran(보훈 대상 true). "
     "wants(찾는 종류 목록 — 정렬·노출에만 쓰고 판정에는 쓰지 않음: 장학금, 인턴, 공모전, 교육, 대외활동, 지원사업, 생활비, 자격증, 취업지원, 취업). "
-    "값이 없는 항목은 '확인 필요'로 판정되고, 선택 항목이 없으면 추측하지 않는다."
+    "값이 없는 항목은 '확인 필요'로 판정되고, 선택 항목이 비어 있으면 해당 조건도 '확인 필요'로 판정된다."
 )
 
 
@@ -193,8 +198,8 @@ PROFILE_DOC = (
     "같은 묶음 안에서는 특정 자격 조건으로 '확인 필요'인 공고를 뒤로, 그다음 점수 높은 순→마감 빠른 순. 프로필이 비어 있으면 '프로필_안내'를 먼저 주고 전국 공고만 최대 3건. "
     "불충족 공고는 '제외'에 첫 불충족 사유와 함께 담긴다. 추천·지원 가능 공고 조회 요청에 사용한다. "
     + PROFILE_DOC +
-    " intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있을 때 자기소개 문장을 그대로 intro로 넘기면 parse_profile과 같은 규칙으로 "
-    "프로필 해석까지 한 번에 하고, 결과의 '자기소개_해석'에 해석한 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 담긴다. profile이 함께 오면 profile을 쓴다. "
+    " intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있으면 intro를 parse_profile과 같은 규칙으로 "
+    "해석해 판정에 쓰며, 결과의 '자기소개_해석'에 해석된 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 포함된다. profile과 intro가 함께 오면 profile이 쓰인다. "
     "category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 기본 기준일 = 데모 기준일 2026-12-08과 오늘 KST 중 늦은 날, 형식이 틀리면 기본 기준일). "
     "'YYYY-MM-DDTHH:MM'처럼 시각을 주거나 today를 비워 실제 오늘이 기준일이면, 마감 당일 마감 시각(KST)이 지난 공고도 뺀다. top_n: 최대 개수(기본 6, 최대 50). exclude_ids: 결과에서 뺄 공고 id 목록. "
     "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수와 이번 결과의 충족·확인 필요 수가 있다. "
@@ -236,7 +241,7 @@ def _profile_with_intro(profile, intro: str):
 def check_eligibility(opportunity_id: str, profile: Any = None, today: str = "") -> dict:
     o = engine.BY_ID.get(opportunity_id)
     if not o:
-        return {"오류": f"없는 공고 id: {opportunity_id}"}
+        return {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
     p = engine.resolve_profile(profile)
     ch = engine.check(o, p)
     sc = engine.score(o, p, ch["판정"])
@@ -270,7 +275,7 @@ def search_opportunities(query: str = "", category: str = "", today: str = "") -
           description="공고 상세(자격 원문, 조건, 혜택, 제출 방법, 제출 서류, 원문 링크)를 돌려준다. opportunity_id 예: 'C07'.")
 @_lenient
 def get_opportunity(opportunity_id: str) -> dict:
-    return engine.BY_ID.get(opportunity_id) or {"오류": f"없는 공고 id: {opportunity_id}"}
+    return engine.BY_ID.get(opportunity_id) or {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
 
 
 @mcp.tool(title="제출 서류 체크리스트", annotations=ToolAnnotations(title="제출 서류 체크리스트", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
@@ -280,7 +285,7 @@ def get_opportunity(opportunity_id: str) -> dict:
 @_lenient
 def document_checklist(opportunity_id: str) -> dict:
     if opportunity_id not in engine.BY_ID:
-        return {"오류": f"없는 공고 id: {opportunity_id}"}
+        return {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
     return engine.checklist(opportunity_id)
 
 
@@ -292,7 +297,7 @@ def document_checklist(opportunity_id: str) -> dict:
 @_lenient
 def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = None, today: str = "") -> dict:
     if opportunity_id not in engine.BY_ID:
-        return {"오류": f"없는 공고 id: {opportunity_id}"}
+        return {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
     return engine.calendar(opportunity_id, reminders_days, today)
 
 
@@ -342,8 +347,8 @@ def parse_profile(text: str) -> dict:
     "사용자가 요즘 힘든 점을 문장으로 말하면(예: '생활비가 빠듯하고 취업도 막막해요') 정해진 단어 규칙으로 필요(생활비·돈, 등록금, 취업·경력, "
     "진로 고민, 실력·포트폴리오, 창업, 지침·쉼, 어학·해외)를 읽고, 필요마다 자격 판정을 통과한 공고와 공고 밖의 방법(학교 상담센터 등)을 돌려준다. "
     "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다. "
-    "intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있을 때 자기소개 문장을 그대로 intro로 넘기면 parse_profile과 같은 규칙으로 "
-    "프로필 해석까지 한 번에 하고, 결과의 '자기소개_해석'에 해석한 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 담긴다. profile이 함께 오면 profile을 쓴다."
+    "intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있으면 intro를 parse_profile과 같은 규칙으로 "
+    "해석해 판정에 쓰며, 결과의 '자기소개_해석'에 해석된 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 포함된다. profile과 intro가 함께 오면 profile이 쓰인다."
 ))
 @_lenient
 def consult_concern(concern: str, profile: Any = None, today: str = "", per_need: Any = 3, intro: str = "") -> dict:

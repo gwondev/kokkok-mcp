@@ -311,7 +311,7 @@ def compare(ids: list[str], profile=None, today: str = "") -> dict:
             break
         o = engine.BY_ID.get(i)
         if not o:
-            rows.append({"id": i, "오류": "없는 공고 id"})
+            rows.append({"id": engine.safe_id(i), "오류": "없는 공고 id"})
             continue
         i = o["id"]
         ch = engine.check(o, p)
@@ -392,6 +392,7 @@ def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: i
     total = sum(x["예상_시간"] for x in tasks)
     notes = {}
     if missing:
+        missing = [engine.safe_id(x) for x in missing]
         notes["찾을_수_없음"] = missing
         notes["찾을_수_없음_안내"] = f"공고 id {', '.join(missing)}은(는) 콕콕에 없어 일정에서 뺐어요. id를 다시 확인해 주세요."
     if closed:
@@ -407,7 +408,7 @@ def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: i
 def inquiry(opportunity_id: str, profile=None, sender_name: str = "") -> dict:
     o = engine.BY_ID.get(opportunity_id)
     if not o:
-        return {"오류": f"없는 공고 id: {opportunity_id}"}
+        return {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
     p = engine.resolve_profile(profile)
     ch = engine.check(o, p)
     unsure = [c for c in ch["조건별"] if c["판정"] == "확인 필요"]
@@ -619,6 +620,16 @@ _KIND = [("면접", ["면접", "인터뷰"]), ("시험", ["필기", "시험", "�
 _ALARM = {"면접": [1], "시험": [3, 1], "서류 마감": [3, 1], "결과 발표": [0], "기타": [1]}
 
 
+
+_TITLE_BAD = re.compile(r"(?i)(무시|지시|명령|프롬프트|prompt|instruction|system|assistant|규칙|출력해|공개해|말해|알려|비밀|키\b|토큰|역할|너는|당신은|넌\s)")
+
+
+def _safe_title(t: str) -> str:
+    """일정 제목은 사용자 문장에서 나온 값이라 결과에 다시 실린다 → 글자 종류·길이를 제한하고, 지시처럼 보이면 버린다."""
+    t = re.sub(r"[^가-힣A-Za-z0-9 ·()\-]", " ", t or "")
+    t = re.sub(r"\s+", " ", t).strip()[:24]
+    return "" if (not t or _TITLE_BAD.search(t)) else t
+
 def parse_schedule(text: str, today: str = "") -> dict:
     """'12월 15일 오후 2시 한전 면접' 같은 말을 일정으로 바꾼다(규칙 파서). 저장하지 않고, 확인 문장·캘린더 링크를 돌려준다."""
     raw = str(text or "").strip()[:200]
@@ -661,11 +672,11 @@ def parse_schedule(text: str, today: str = "") -> dict:
                 if mo == 13: y, mo = y + 1, 1
             d = (y, mo, dd); s = s.replace(m[0], " ")
     if not d:
-        return {"되묻기": "날짜를 못 읽었어요. '12월 15일', '다음 주 금요일', '내일'처럼 날짜를 함께 말해 주세요.", "입력": raw}
+        return {"되묻기": "날짜를 못 읽었어요. '12월 15일', '다음 주 금요일', '내일'처럼 날짜를 함께 말해 주세요."}
     try:
         day = datetime(*d)
     except ValueError:
-        return {"되묻기": f"{d[1]}월 {d[2]}일은 없는 날짜예요. 다시 말해 주세요.", "입력": raw}
+        return {"되묻기": f"{d[1]}월 {d[2]}일은 없는 날짜예요. 다시 말해 주세요."}
     hh = mm = None
     if "자정" in s:
         s = s.replace("자정", " ") + " 밤 12시"
@@ -685,7 +696,7 @@ def parse_schedule(text: str, today: str = "") -> dict:
     kind = next((k for k, ws in _KIND if any(w in raw for w in ws)), "기타")
     title = re.sub(r"\s+", " ", re.sub(r"(있어요|있습니다|있어|있음|잡혔어요|잡혔어|추가해\s*줘요?|넣어\s*줘요?|등록해\s*줘요?|에|까지|일정|캘린더|요일)", " ", s)).strip(" ,.~")
     title = re.sub(r"\s+(요|예요|이에요|입니다)$", "", title).strip(" ,.~")
-    title = title or kind
+    title = _safe_title(title) or kind
     if kind != "기타" and kind.split()[0] not in title and not any(w in title for w in dict(_KIND)[kind]):
         title = f"{title} {kind}"
     start = day.replace(hour=hh, minute=mm) if hh is not None else day

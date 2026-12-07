@@ -20,6 +20,12 @@ with open(DATA_PATH, encoding="utf-8") as f:
     OPPS: list[dict] = json.load(f)
 
 
+def safe_id(x) -> str:
+    """결과에 다시 싣는 id는 공고 id 형식(영문 1~2자+숫자)일 때만 그대로, 아니면 입력값을 싣지 않는다."""
+    s = str(x or "").strip()
+    return s if re.fullmatch(r"[A-Za-z]{1,2}\d{1,3}", s) else "(형식이 맞지 않는 값)"
+
+
 def norm_id(i) -> str:
     """공고 id 표기 통일: 앞뒤 공백 제거·대문자('s01' → 'S01')."""
     return "" if i is None or isinstance(i, (dict, list, bool)) else str(i).strip().upper()
@@ -848,7 +854,7 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
     label = "·".join(w for w in wants if w not in SOFT_WANTS) or "·".join(p.get("interests") or []) or ""
     guide = ""
     if not cand:
-        guide = (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
+        guide = (f"'{category if category in ('공모전', '장학금', '인턴', '지원사업') else '선택한'}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
                  else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")
     elif n is not None and not empty and fit_n < n:
         guide = ((f"조건에 맞는 {label + ' ' if label else ''}공고가 지금은 {fit_n}건뿐이에요." if fit_n

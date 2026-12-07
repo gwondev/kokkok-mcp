@@ -64,7 +64,7 @@ def youth_policies(keyword: str = "", region: str = "", age: int | None = None, 
                     "신청기간": it.get("aplyYmd") or "상시/확인 필요", "사업기간": " ~ ".join(x for x in (_ymd(it.get("bizPrdBgngYmd")), _ymd(it.get("bizPrdEndYmd"))) if x),
                     "추가자격": (it.get("addAplyQlfcCndCn") or "")[:200], "신청링크": it.get("aplyUrlAddr") or it.get("refUrlAddr1"),
                     "원문": f"https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/{it.get('plcyNo')}" if it.get("plcyNo") else None})
-    return {"상태": "연결", "출처": "온통청년(한국고용정보원) 청년정책 API — 실시간", "검색어": keyword, "건수": len(out), "정책": out,
+    return {"상태": "연결", "출처": "온통청년(한국고용정보원) 청년정책 API — 실시간", "건수": len(out), "정책": out,
             "참고": "온통청년 정책은 소득·지역 세부 요건이 많아 판정은 '확인 필요'로 보고 원문을 확인한다."}
 
 
@@ -171,7 +171,7 @@ DATE_PATS = [r"(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})", r"(\d{1
 def verify_source(opportunity_id: str) -> dict:
     o = engine.BY_ID.get(opportunity_id)
     if not o:
-        return {"오류": f"없는 공고 id: {opportunity_id}"}
+        return {"오류": f"없는 공고 id: {engine.safe_id(opportunity_id)}"}
     dl = engine._deadline(o)
     words = [w for w in re.split(r"[\s·()\[\]「」『』<>,]+", o["title"]) if len(w) >= 2 and not w.isdigit()][:6]
     try:
