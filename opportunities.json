@@ -5408,40 +5408,6 @@
   "how_to_apply": "서류를 갖춰 학부대학 담당자 메일(hs.jeon@snu.ac.kr)로 제출, 메일 제목 [언어교육원 외국어 교육비] (학번) (성명)"
  },
  {
-  "id": "Y01",
-  "category": "지원사업",
-  "title": "K-패스(모두의카드) 청년 대중교통비 환급",
-  "organizer": "국토교통부(온통청년 등록)",
-  "url": "https://korea-pass.kr/info/intro.do",
-  "source_checked": "2026-12-07",
-  "deadline": null,
-  "announce": null,
-  "benefit_text": "월 15회 이상 대중교통 이용 시 청년(19~34세) 이용금액 30% 환급(연중)",
-  "benefit_max_krw": null,
-  "winners": null,
-  "lottery": false,
-  "effort": "short",
-  "region": "전국",
-  "tags": [
-   "생활비",
-   "전공무관"
-  ],
-  "eligibility_text": "청년 : [청년기본법]에 의거하여 만 19 ~ 34세 / 월15회 이상 K-패스 교통카드 사용 시 청년(19~34세) 대중교통비 30% 환급",
-  "conditions": {
-   "age_min": 19,
-   "age_max": 34,
-   "other": "연중 운영(마감 없음). 2026년 '모두의카드'로 개편, K-패스 카드 발급·회원가입 후 이용하면 다음 달 카드사로 환급"
-  },
-  "documents": [
-   {
-    "name": "모두의카드(K-패스) 교통카드",
-    "how": "카드사에서 발급 후 누리집·앱 회원가입"
-   }
-  ],
-  "how_to_apply": "모두의카드(K-패스) 카드 발급 → 누리집/앱 회원가입 → 대중교통 이용 → 익월 카드사로 환급",
-  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
- },
- {
   "id": "Y02",
   "category": "지원사업",
   "title": "K-뉴딜 아카데미 (청년 미취업자 기업 연계 훈련)",
@@ -5638,44 +5604,6 @@
    }
   ],
   "how_to_apply": "서귀포시 응시료 지원사업 홈페이지 등록 → 서류 이메일 제출",
-  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
- },
- {
-  "id": "Y07",
-  "category": "지원사업",
-  "title": "인천 i-패스 — 청년 대중교통비 환급",
-  "organizer": "인천광역시",
-  "url": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=371",
-  "source_checked": "2026-12-07",
-  "deadline": null,
-  "announce": null,
-  "benefit_text": "대중교통비 30% 정률 환급(청년 39세까지 확대, 모두의카드 연계 자동 환급)",
-  "benefit_max_krw": null,
-  "winners": null,
-  "lottery": false,
-  "effort": "short",
-  "region": "인천",
-  "tags": [
-   "생활비",
-   "전공무관"
-  ],
-  "eligibility_text": "(인천 i - 패스) 청년 나이 39세까지 확대 지원 / 30% 정률환급액, 모두의 카드 기준금액 초과분 중 큰 금액 자동 환급",
-  "conditions": {
-   "age_min": 19,
-   "age_max": 39,
-   "region_residence": [
-    "인천"
-   ],
-   "other": "연중 운영(마감 없음). 모두의카드(K-패스)로 월 15회 이상 이용 시 자동 환급. K-패스(전국)와 같은 카드로 받음",
-   "needs_check": "인천 거주 여부(원문은 연령·이용 횟수만 표기)"
-  },
-  "documents": [
-   {
-    "name": "모두의카드(K-패스) 교통카드",
-    "how": "카드 발급·회원가입"
-   }
-  ],
-  "how_to_apply": "모두의카드(K-패스) 카드 발급·회원가입 후 이용하면 자동 환급",
   "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
  }
 ]
