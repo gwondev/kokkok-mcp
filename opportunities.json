@@ -2467,7 +2467,7 @@
     "강원대학교"
    ],
    "other": "춘천캠퍼스 학부생 한정. 장학금 지급일(2027.2.19까지) 기준 재학생 신분 유지 필요(휴학생, 학사학위유예자, 졸업생 등 지급 불가). 에세이 공백 제외 3,000~3,500자, 생성형 AI 작성·표절 시 제외",
-   "needs_check": "2027년 2월 졸업예정자가 시상금 지급일 기준 재학생 신분을 유지하는지 여부"
+   "needs_check": "춘천캠퍼스 학부생 여부, 2027년 2월 졸업예정자가 시상금 지급일 기준 재학생 신분을 유지하는지 여부"
   },
   "documents": [
    {
@@ -4605,7 +4605,7 @@
   "id": "U19",
   "category": "지원사업",
   "title": "(고용노동부x구글 AI 프로페셔널) AI 역량 키우기",
-  "organizer": "조선대학교 일자리지원팀(대학일자리플러스센터), 구글코리아·고용노동부 지원",
+  "organizer": "고용노동부·구글코리아(조선대학교 일자리지원팀 안내)",
   "url": "https://thechoa.chosun.ac.kr/ncrProgramAppl/cmm/fms/getProgramDetail.do?uuid=3e3051af3cf28af797f9ec3e17f14b72",
   "source": "대학 공식 공지",
   "source_checked": "2026-12-07",
@@ -4635,7 +4635,7 @@
     "조선대학교"
    ],
    "needs_check": "조선대 메일(@chosun.ac.kr) 사용 가능 여부(만료된 졸업생은 담당자 문의)",
-   "other": "본문상 신청 기간은 상시 모집(THE조아 게시 신청기간 2026-12-31까지). THE조아로 신청하지 않고 코세라 링크에서 학교 이메일로 가입. 구글 AI Pro 이용권은 2025 Gemini for Students 1년 구독 혜택과 중복 불가"
+   "other": "조선대 전용 신청 경로(코세라 링크에 @chosun.ac.kr 메일로 가입) 기준으로 조선대 구성원만 신청 가능. 같은 프로그램이 다른 경로로도 운영되는 전국 사업. 본문상 신청 기간은 상시 모집(THE조아 게시 신청기간 2026-12-31까지). THE조아로 신청하지 않고 코세라 링크에서 학교 이메일로 가입. 구글 AI Pro 이용권은 2025 Gemini for Students 1년 구독 혜택과 중복 불가"
   },
   "documents": [],
   "how_to_apply": "https://www.coursera.org/programs/chosun-university-google-ai-professional-certificate-rhh80 접속 후 조선대 메일(@chosun.ac.kr)로 코세라 계정 가입(THE조아로 신청 X). 문의 062-230-7579"
@@ -5044,7 +5044,7 @@
   "id": "U29",
   "category": "장학금",
   "title": "2027 CFA Student Scholarship 신청 안내",
-  "organizer": "부산대학교 경영학과(CFA Institute Student Scholarship)",
+  "organizer": "CFA Institute(부산대학교 경영학과 선발)",
   "url": "https://biz.pusan.ac.kr/bbs/biz/1092/1475002/artclView.do",
   "source": "대학 공식 공지",
   "source_checked": "2026-12-07",

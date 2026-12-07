@@ -1,0 +1,26 @@
+[
+ {
+  "url": "https://home.knu.ac.kr/HOME/knujob/sub.htm?mode=view&mv_data=aWR4PTYyNDAmc3RhcnRQYWdlPTAmbGlzdE5vPTE0OSZ0YWJsZT1leF9iYnNfZGF0YV9rbnVqb2ImbmF2X2NvZGU9a251MTYyMzgyNjE3OSZjb2RlPTQwN0tGOUVET1U4dSZzZWFyY2hfaXRlbT0mc2VhcmNoX29yZGVyPSZvcmRlcl9saXN0PSZsaXN0X3NjYWxlPSZ2aWV3X2xldmVsPSZ2aWV3X2NhdGU9JnZpZXdfY2F0ZTI9",
+  "verdict": "ok",
+  "why": "진로취업과 공지(2026-11-04)·첨부 공고문 PDF 확인. 자격·혜택 원문과 일치하나 deadline이 가장 늦은 학기제(’27.2.19)로 되어 있어 가장 이른 과정인 계절제 마감 12.22.(화)로 수정, 과정별 마감은 other에 명시(2월 졸예자 수시제 마감 12.14는 이미 지남, 수강료·등록금 납부 추가)",
+  "fix": {
+   "deadline": "2026-12-22T23:59",
+   "deadline_quote": "계절제(8주): 12.22.(화)까지",
+   "conditions": {
+    "other": "표시 마감은 가장 이른 과정(계절제) 기준. 수시모집 과정별 마감: 계절제(8주) 12.22.(화), 수시제(4주) ’27.1.21.(목)[2월 졸예자 12.14.(월) — 이미 지남], 학기제(24주) ’27.2.19.(금)[8월 졸예자 ’27.1.15.(금)]. 2월 졸예자는 수시제만 가능(계절제 불가)하므로 현재 지원 불가, ’27.8월 졸예자는 학기제 지원 가능. 중복지원 불가(수시제와 계절제), 다른 학기 과정은 가능. 실습기관이 서류·면접으로 선발. 수시·계절제는 수강료, 학기제는 등록금 납부. 경영·경제통상·행정·전자·전기·토목·금속재료·음악학과는 학과별 지침 확인. 수료생 불가."
+   }
+  }
+ },
+ {
+  "url": "https://www.kosaf.go.kr/ko/notice.do?mode=view&ctgrId1=0000000010&seqNo=21530",
+  "verdict": "ok",
+  "why": "kosaf 공지(2026-11-25 게시 중)·붙임1 공고문 PDF 확인: 신청 ’26.11.27 09:00~12.22.(화) 18:00, 자격(국적·대학(원) 입학예정/재적·만39세 이하·’27.2월 졸업(예정)자 제외), 195명, 무상 제공, 주거형 창업공간 수혜자 결격 모두 일치. 기존 콕콕 데이터와 중복 없음",
+  "fix": {}
+ },
+ {
+  "url": "https://www.suyeong.go.kr/janghak/board/view.suyeong?boardId=BBS_0000140&menuCd=DOM_000002802001000000&startPage=1&dataSid=380744",
+  "verdict": "ok",
+  "why": "수영구장학재단 게시판(2026-11-23)·공고문(문서뷰어 원문 텍스트) 확인: 접수 2026.12.16~2027.1.15, 발표 2.12, 대학생 10명×200만원, 수영구 3년 이상 계속 주소·실거주(1세대 1자녀), 대학생 휴학·졸업예정·편입 1년 미경과 등 제외 일치. 거주 조건은 region_residence [\"부산\"] + needs_check(수영구 3년 이상 계속 거주)로 정확히 표현됨",
+  "fix": {}
+ }
+]

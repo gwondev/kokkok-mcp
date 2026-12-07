@@ -1,0 +1,107 @@
+[
+ {
+  "url": "https://www.rapa.or.kr/ft/ny/bd04/view.do?boardSeq=7670",
+  "verdict": "ok",
+  "why": "RAPA 공지·첨부 공고문(hwpx) 대조: 접수 12.24 12:00, 국민 누구나(3인 이내 팀), 대상 실사 700만원(팀 대표 지급) 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.mudfestival.or.kr/foundation/board/read?boardManagementNo=1&boardNo=1264&searchCategory=1&page=1&searchType=&searchWord=&level=2&menuNo=6",
+  "verdict": "ok",
+  "why": "재단 게시판·공고 PDF 대조: 12.18 18:00 마감(심사 마지막 날 마감), 국민 누구나 3인 이내 팀, 대상 250만원 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.xn--o39a5rglg9hq5qvyiili2xdbobhzaca.com/summary",
+  "verdict": "ok",
+  "why": "국가유산청 주최 공식 공모전 누리집(주최 로고·개인정보처리방침 운영기관 국가유산청): 12.28 18시, 국민 누구나, 최우수 200만원 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.dental.or.kr/bbs/board.php?bo_table=board1&wr_id=231",
+  "verdict": "ok",
+  "why": "협회 공지 원문: 참가자격 제한없음, 접수마감 2027.1.20, 대상 300만원·총 15팀 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://itp.or.kr/intro.asp?tmid=13&seq=11307",
+  "verdict": "ok",
+  "why": "ITP 게시글(크롬)·첨부 공고문 hwp 대조: 마감 2027.1.15 16:00, 공모대상 제한 없음, 6명 시상·상금 미기재 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.nonghyup.com/introduce/research/researchPaperCompetition.do",
+  "verdict": "ok",
+  "why": "농협 미래전략연구소 페이지: 대학·대학원 재학·휴학생, 접수 2027.2.22~2.26, 대학생 대상 250만원 일치(학부생 응모 가능)",
+  "fix": {}
+ },
+ {
+  "url": "https://www.dbifc.co.kr/fec/fecInfo/handbook",
+  "verdict": "ok",
+  "why": "DB IFC 공모요강: 대학생 재학·휴학·수료·졸업유예, 신청·응모 ~2027.2.28, 상금액 미기재 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.positive.co.kr/about/lifestory",
+  "verdict": "ok",
+  "why": "좋은생각 안내·제22회 상세(id=439): 누구나, 원고 마감 2027.2.15, 대상 300만원·161명 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.kswe.org/board/?_0000_method=view&ncode=a001&num=306",
+  "verdict": "ok",
+  "why": "한국물환경학회(주관) 공지·포스터 대조: 대학생/대학원생 제1저자, 제출 ~2027.1.15, 대상 500만원 일치(학부생 응모 가능)",
+  "fix": {}
+ },
+ {
+  "url": "https://sangjufestival.com/",
+  "verdict": "ok",
+  "why": "상주시 지정 공모전 전용 누리집 + 상주시청 게시 확인: 만 19세 이상 누구나, 2027.1.15 18:00, 대상 3,000만원(1명/팀) 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.sapiens.or.kr/zero/about.php",
+  "verdict": "ok",
+  "why": "주관 사피엔스4.0 공모전 누리집(크롬, KB·HUG 로고): 만19~34세(1992~2007년생), 12.31 23:59, 대상 300만원 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.kpr.co.kr/praward/about.php",
+  "verdict": "ok",
+  "why": "KPR 공식 공모전 사이트(크롬): 대학·대학원 재학·휴학생, 2027.1.5 17:59:59, 대상 1팀 500만원 일치(학부생 응모 가능)",
+  "fix": {}
+ },
+ {
+  "url": "https://www.mpm.go.kr/mpm/comm/noti/newsNoitice/?boardId=bbs_0000000000000020&mode=view&cntId=1931&category=&pageIdx=",
+  "verdict": "ok",
+  "why": "인사혁신처 공지(크롬): 국민 누구나, 11.30~12.31, 최우수 2점 10만원 상당 선물 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.renet-contest.com/summary",
+  "verdict": "ok",
+  "why": "한국수산자원공단 주최 공식 접수 누리집(주최 로고): 영상 부문 12.31 16시(연장), 전 국민·재직자 제외, 영상 대상 300만원 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.ksga.org/web/Board/7914/detailView.do",
+  "verdict": "ok",
+  "why": "협회 공지·기획(안) PDF·포스터 대조: 접수일 기준 재학 학·석·박사, 12.24 14:59:59 마감 일치. 단 '우수상 4팀: 상금(50만원)'이 팀당인지 총액인지 불명확",
+  "fix": {
+   "benefit_text": "우수상 4팀: 상금(50만원) 및 상장(유관기관 명의 4점: 전력거래소, 대한전기학회 등) — 원문상 팀당/총액 불명확",
+   "benefit_max_krw": null
+  }
+ },
+ {
+  "url": "http://www.kswe.org/board/?_0000_method=view&ncode=a001&num=306",
+  "verdict": "ok",
+  "why": "한국물환경학회(주관) 공지·포스터 대조: 대학생/대학원생 제1저자, 제출 ~2027.1.15, 대상 500만원 일치(writing_policy와 중복 공고)",
+  "fix": {}
+ },
+ {
+  "url": "https://www.dental.or.kr/bbs/board.php?bo_table=board1&wr_id=231",
+  "verdict": "ok",
+  "why": "협회 공지 원문: 참가자격 제한없음, 접수마감 2027.1.20, 대상 300만원·총 15팀 일치(design_video와 중복 공고)",
+  "fix": {}
+ }
+]

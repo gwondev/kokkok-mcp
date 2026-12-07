@@ -1,0 +1,78 @@
+[
+ {
+  "url": "https://plus.cnu.ac.kr/_prog/_board/?mode=V&no=2516452&code=sub07_0704&site_dvs_cd=kr&menu_dvs_cd=0704",
+  "verdict": "ok",
+  "why": "충남대 공지 원문(11-25 게시) 추천기간 11.23~12.18·대상·혜택 일치. 심사 마지막 날 마감",
+  "fix": {}
+ },
+ {
+  "url": "https://grow.jnu.ac.kr/ko/program/intro/view/707",
+  "verdict": "ok",
+  "why": "공식 접수시스템 성장마루 신청기간 3.16~12.25(금) 23:45, 같은 재게시글(11.3)에 붙은 교육혁신본부 공식 포스터도 12.25(금) — 본문의 '12월 15일(금)'은 요일이 안 맞는 오기로 불일치 해소. 대상·시상 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://grow.jnu.ac.kr/ko/program/intro/view/845",
+  "verdict": "reject",
+  "why": "사업단 공식 포스터상 과정별 대상이 특정 학과 3~4학년+선수과목 수료자(융합바이오시스템기계공학과·식품공학과·기계공학부, 웹과정은 Python 웹 수료자), 모집기간 교과 11.30·비교과 12.4로 이미 종료, 선착순 20명 — 성장마루 '전체 학과·12.31'과 모순",
+  "fix": {}
+ },
+ {
+  "url": "https://www.jnu.ac.kr/WebApp/web/HOM/COM/Board/board.aspx?boardID=5&bbsMode=view&page=1&key=70853",
+  "verdict": "ok",
+  "why": "전남대 대표 공지(11.01) 공모기간 공고일~12.24·대상(최근 취업 성공 재학생·졸업생)·시상(문화상품권) 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://biz.pusan.ac.kr/bbs/biz/1092/1475002/artclView.do",
+  "verdict": "ok",
+  "why": "부산대 경영학과 공지 원문: 경영학과 학부생 한정, 휴학·졸업생 불가, ~2027.1.8 10:00 일치(majors 경영학으로 정확)",
+  "fix": {}
+ },
+ {
+  "url": "https://cse.pusan.ac.kr/bbs/cse/2055/1490590/artclView.do",
+  "verdict": "reject",
+  "why": "첨단산업 인재양성 부트캠프 사업 지정 교과목 트랙 이수자 전용 장학금(사업 참여생 전용)",
+  "fix": {}
+ },
+ {
+  "url": "https://cse.pusan.ac.kr/bbs/cse/2055/1473813/artclView.do",
+  "verdict": "reject",
+  "why": "부트캠프 이수자·이수예정자 중 4학년 한정 마일스톤 장학금(사업 참여생 전용)",
+  "fix": {}
+ },
+ {
+  "url": "https://ee.pusan.ac.kr/bbs/ee/1542/1490407/artclView.do",
+  "verdict": "ok",
+  "why": "연장 공지+첨부 안내문(hwp): 접수 10.26~12.18, 부산대 재학생(학부·대학원), 부문별 시상 총 325만원·최고 60만원·12명 일치. 심사 마지막 날 마감",
+  "fix": {}
+ },
+ {
+  "url": "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN095&mode=view&mgr_seq=3&board_seq=1512303",
+  "verdict": "reject",
+  "why": "응모자격이 전국 36개 국립대학 대학(원)생 — 한 학교 한정이 아닌데 schools=부산대로 넣음(콕콕 schools 표현 불가)",
+  "fix": {}
+ },
+ {
+  "url": "https://thechoa.chosun.ac.kr/ncrProgramAppl/cmm/fms/getProgramDetail.do?uuid=54109ac68894e08ffa57fe93524b773d",
+  "verdict": "ok",
+  "why": "THE조아 상세(curl 열림)·포스터 이미지: 11.2~2027.1.4, 융복합교육과정 이수 학부 재학생, O10/M20/N25/I30만원, 정원 40·예산 소진 시 조기마감 일치(트랙 조건은 needs_check에 정확히 기재)",
+  "fix": {}
+ },
+ {
+  "url": "https://thechoa.chosun.ac.kr/ncrProgramAppl/cmm/fms/getProgramDetail.do?uuid=84471496e3c8ae02b69fdb5a4b393421",
+  "verdict": "ok",
+  "why": "THE조아 상세(curl): 신청기간 2026-03-25~2026-12-31, 참여대상 휴학·졸업·3~6학년, 참여자격 6개·지원사항·제출서류 일치",
+  "fix": {
+   "conditions": {
+    "other": "참여자격은 2026년도 지역인재 7급 시험 기준이며 2027년도 기준에 따라 변경될 수 있음. 선발예정직렬 관련 학과 계열(인문·사회·교육·예체능은 행정직군, 공학·자연·의약은 과학기술직군) 또는 관련 자격증 필요. 졸업예정자는 추천시기(27년 1~2월 예정)에 졸업 학점 3/4 이상 취득·재적 중이어야 함. 정원 30명(대기 10명)"
+   }
+  }
+ },
+ {
+  "url": "https://thechoa.chosun.ac.kr/ncrProgramAppl/cmm/fms/getProgramDetail.do?uuid=3e3051af3cf28af797f9ec3e17f14b72",
+  "verdict": "ok",
+  "why": "THE조아 상세(curl): 게시 신청기간 2026-09-01~12-31(본문은 상시 모집), 재학생·취준생·졸업생 대상, 혜택·코세라 신청방법 일치",
+  "fix": {}
+ }
+]

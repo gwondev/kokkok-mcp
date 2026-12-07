@@ -1,0 +1,116 @@
+[
+ {
+  "url": "https://cba.snu.ac.kr/newsroom/notice?md=v&bbsidx=26726",
+  "verdict": "ok",
+  "why": "경영대학 공지 본문(접수 12.8~12.22 17:00, 지원대상 3항)과 본문 포스터(최우수 1편 200만원·우수 2편 70만원, 적격자 없으면 미선발)가 항목과 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180278",
+  "verdict": "ok",
+  "why": "서울대 행사 게시글과 첨부 포스터 원본에서 참가대상(서울대 구성원/개인 또는 4인 이하 팀), 공모기간 12.1~12.31, 결과발표 1.18, 시상(100만/50만×2/30만×3) 확인",
+  "fix": {}
+ },
+ {
+  "url": "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180497",
+  "verdict": "ok",
+  "why": "게시글 원문의 신청기간 12.1 10:00~12.24 17:00, 참가자격(국내·외 대학생·대학원생 3인 1팀, 휴학생 포함), 시상(상장만, 상금 미기재)이 항목과 일치. 서울대 한정 아님",
+  "fix": {}
+ },
+ {
+  "url": "https://snuc.snu.ac.kr/%ea%b3%b5%ec%a7%80%ec%82%ac%ed%95%ad/?mod=document&uid=972",
+  "verdict": "ok",
+  "why": "학부대학 공지 원문: 서울대 이공계 학부생 40명(3,4학년 우선), 신청 마감 12.21, 합격 통보 12.28, 상금 금액 미기재 — 항목과 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180197",
+  "verdict": "ok",
+  "why": "첨부 포스터 원본: 신청 2026.11.21~12.21, 대상 서울대 학부생 및 대학원생, 교재비·참가비 무료·80% 출석 시 수료증 — 항목과 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://snuc.snu.ac.kr/%ea%b3%b5%ec%a7%80%ec%82%ac%ed%95%ad/?mod=document&uid=953",
+  "verdict": "ok",
+  "why": "학부대학 공지 원문: 학부대학·자유전공학부 소속만, 수강료 80%(연 2회), 신청기간 ~2027.3.11, 제출서류·이메일 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://www4.chosun.ac.kr/bbs/acguide/793/236490/artclView.do",
+  "verdict": "ok",
+  "why": "심사 마지막 날 마감(2026.12.18 금, 시각 미기재). 학사팀 원문의 신청대상(특성화학과 소속, 학년무관)·장학금 5만원(선발자 한정)·이메일 제출 일치, 조선대 한정 허용 학교",
+  "fix": {}
+ },
+ {
+  "url": "https://www.dobong.go.kr/bbs.asp?bmode=D&pcode=12747826&code=10008769",
+  "verdict": "ok",
+  "why": "도봉구 공지 원문 공모기간 ~2027.1.18 18:00·응모자격·시상 일치. 다만 응모자격이 '도봉구민 및 도봉구 생활권자(학생·직장인 등)'라 서울 거주가 필수 아님 → region_residence 삭제(needs_check로 판정)",
+  "fix": {
+   "conditions": {
+    "region_residence": null
+   }
+  }
+ },
+ {
+  "url": "https://craftmuseum.seoul.go.kr/introduce/news_view/NTT_0000000459",
+  "verdict": "ok",
+  "why": "게시글·첨부 공모문(HWP, PDF 아님)에서 접수 2027.1.1~1.10 17:00, 서울 거주 19~39세 예술활동증명 청년예술인(대학생 제외), 쇼윈도 200만×3·한옥별당 900만×1 확인. 상금이 아니라 카드·세금계산서로 집행·정산하는 전시 지원금이므로 category 지원사업으로 수정",
+  "fix": {
+   "category": "지원사업",
+   "benefit_text": "전시 지원금 총 1,500만원(부가세 포함, 집행·정산 필요): 쇼윈도 부문 1팀당 200만원 3팀, 한옥별당 부문 1팀당 900만원 1팀 + 전시 공간·홍보·전시 전경 촬영 지원",
+   "verify_note": "서울공예박물관 공지 원문(게시 2026-11-17)과 첨부 공모문 HWP를 curl로 받아 자격·지원금·접수기간(17:00 마감) 확인"
+  }
+ },
+ {
+  "url": "https://baro.gyeongnam.go.kr/baro/serviceView.es?service_no=587&mid=a10202000000",
+  "verdict": "ok",
+  "why": "경남바로서비스 원문: 접수 2026.12.7 13:00~12.31 23:59, 지원대상 '경상남도에서 취재활동이 가능한 누구나'(경남 거주는 우대일 뿐) → 미정의 키 regions 삭제, 거주 조건 없음",
+  "fix": {
+   "conditions": {
+    "regions": null
+   }
+  }
+ },
+ {
+  "url": "https://baro.gyeongnam.go.kr/baro/serviceView.es?service_no=447&mid=a10202000000",
+  "verdict": "ok",
+  "why": "원문: 2026.1.26 09:00~12.31 18:00(예산 소진 시 조기마감, 신청·약정 순서대로 지원 — other에 명시됨), 주민등록상 경남 주소 19~39세(1986~2007년생) 신용유의자, 초입금 10%(100만원 한도) 일치. 미정의 키 regions 삭제(region_residence 경남 유지)",
+  "fix": {
+   "conditions": {
+    "regions": null
+   }
+  }
+ },
+ {
+  "url": "https://www.ksga.org/web/Board/7914/detailView.do",
+  "verdict": "ok",
+  "why": "협회 공지·첨부 계획(안) PDF·포스터: 접수 12.24 14:59:59, 재학중 학·석·박사, 개인 또는 3인 팀 일치. 시상이 '우수상 4팀: 상금(50만원)'으로만 적혀 팀당인지 총액인지 불명확 → benefit_max_krw null",
+  "fix": {
+   "benefit_max_krw": null,
+   "benefit_text": "우수상 4팀: 상금(50만원) 및 상장(원문 표기 그대로, 팀당/총액 불명확; 유관기관 명의 상장 협의 추진), 입선작은 코리아스마트그리드엑스포(2027.2.2~2.4) 포스터 전시"
+  }
+ },
+ {
+  "url": "https://www.sjcu.ac.kr/aispark/main/index.asp",
+  "verdict": "ok",
+  "why": "주최(세종사이버대) 공식 페이지: 마감 2026.12.20(일) 23:59:59, 국내 거주 누구나·개인 또는 3인 이내 팀, 트랙별 대상 200만원·총 1,500만원, 결과발표 1.23 일치",
+  "fix": {}
+ },
+ {
+  "url": "https://bdai.co.kr/lectures/contest/18/",
+  "verdict": "ok",
+  "why": "공동주최 BDAI 공식 대회 페이지 일정 탭 '01.10 참가 신청 및 팀 빌딩 마감'(D-34), 참가자격·상금(50/30/20만원) 일치. '플랫폼 무료 사용·현직자 멘토링'은 원문에서 확인되지 않아 benefit_text에서 삭제(참가확인서 발급은 동의사항에 있음)",
+  "fix": {
+   "benefit_text": "대상 50만원, 최우수상 30만원, 우수상 20만원(1~3등 Superb AI 인재풀 등록 및 최우선 검토), 참가확인서 발급",
+   "deadline_quote": "01.10 참가 신청 및 팀 빌딩 마감"
+  }
+ },
+ {
+  "url": "https://tech.curieus.net/cube2027",
+  "verdict": "ok",
+  "why": "주최 공식 페이지(본문 JS)에 '참가 신청은 12월 31일(목)까지 받습니다'로 날짜만 있고 시각 없음(페이지 로직도 12-31 하루 전체 접수). 18:00은 콘테스트코리아 첨부 모집요강 출처로 공식 사이트 근거 없음 — 지시대로 시각은 그대로 두고 공식 날짜 12.31 일치만 확인. 대상·상금·일정 일치",
+  "fix": {
+   "deadline_quote": "참가 신청은 12월 31일(목)까지 받습니다."
+  }
+ }
+]
