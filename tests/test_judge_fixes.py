@@ -181,3 +181,21 @@ def test_aggregator_sources_are_labeled_honestly():
     for o in E.OPPS:
         if any(a in o["url"] for a in agg):
             assert o["source"].startswith("공모전 모음 사이트"), o["id"]
+
+
+# 추가: intro 한 번에
+def test_intro_equals_parse_then_profile():
+    import server
+    text = DEMO
+    a = asyncio.run(server.recommend(intro=text))
+    b = asyncio.run(server.recommend(profile=F.parse_profile(text)["프로필"]))
+    info = a.pop("자기소개_해석")
+    assert a == b
+    assert info["프로필"] == F.parse_profile(text)["프로필"] and "프로필_안내" in info
+    # profile이 함께 오면 profile 우선
+    c = asyncio.run(server.recommend(profile="B", intro=text))
+    assert c["프로필"]["residence"] == "서울"
+    x = asyncio.run(server.consult_concern(concern="생활비가 빠듯해요", intro=text))
+    y = asyncio.run(server.consult_concern(concern="생활비가 빠듯해요", profile=F.parse_profile(text)["프로필"]))
+    x.pop("자기소개_해석")
+    assert x == y

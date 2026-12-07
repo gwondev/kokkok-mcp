@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.5"
+VERSION = "1.6"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -34,7 +34,7 @@ import typing
 from typing import Annotated
 from pydantic import WithJsonSchema
 
-_LONG = {"mail_text": 6000, "text": 500, "concern": 500}
+_LONG = {"mail_text": 6000, "text": 500, "concern": 500, "intro": 500}
 
 
 def _to_str(v, name):
@@ -135,26 +135,48 @@ mcp = FastMCP(
 PROFILE_DOC = (
     "profile: parse_profile 결과의 '프로필' 객체와 같은 형식('A'·'B'는 시연용 프로필이고, 비어 있으면 정보 없음으로 보아 모든 조건이 '확인 필요'). "
     "객체 키 — residence(거주 시·도, 예 '광주'), school(학교 정식 명칭, 예 '조선대학교'), "
-    "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'), grade(학년 숫자), age(만 나이), major(전공), "
-    "gpa(4.5 만점 평점), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
-    "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 값이 없는 항목은 '확인 필요'로 판정된다."
+    "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'|'고졸' — 고졸은 고등학교 졸업·대학 미진학), grade(학년 숫자), age(만 나이), major(전공), "
+    "gpa(4.5 만점 평점, gpa_scale 4.3을 함께 주면 4.5 만점으로 환산), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
+    "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 선택 항목(사용자가 말한 경우에만): education('대학원'|'고졸'), foreigner(외국인 여부 true/false), "
+    "disabled(장애 여부 true/false), military('복무중'|'전역'|'미필'|'면제'). 값이 없는 항목은 '확인 필요'로 판정되고, 선택 항목이 없으면 추측하지 않는다."
 )
 
 
 @mcp.tool(title="맞춤 공고 추천", annotations=ToolAnnotations(title="맞춤 공고 추천", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
           description=(
     "사용자 프로필에 맞는 공고를 추천한다. 모든 공고의 자격 조건을 규칙 코드로 판정(충족/확인 필요/불충족)하고 "
-    "콕 점수(100점 고정 산식)를 계산해 관심 분야·전공과 맞는 공고 먼저, 그다음 마감 빠른 순→점수 순으로 돌려준다. 불충족 공고는 '제외'에 첫 불충족 사유와 함께 담긴다. "
-    "추천·지원 가능 공고 조회 요청에 사용한다. "
+    "콕 점수(100점 고정 산식)를 계산해 관심 분야·전공과 맞는 공고 먼저('공공기관'처럼 넓은 태그만 맞은 공고는 그다음), 같은 묶음 안에서는 "
+    "특정 전형·자격 전용 조건(장애인 전형·면허·자격증·공인영어·추천·특정 학년 등)으로 '확인 필요'인 공고를 뒤로, 그다음 마감 빠른 순→점수 순으로 돌려준다. "
+    "불충족 공고는 '제외'에 첫 불충족 사유와 함께 담긴다. 추천·지원 가능 공고 조회 요청에 사용한다. "
     + PROFILE_DOC +
-    " category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 기본 기준일 = 데모 기준일 2026-12-08과 오늘 KST 중 늦은 날, 형식이 틀리면 기본 기준일). top_n: 최대 개수(기본 6). exclude_ids: 결과에서 뺄 공고 id 목록. "
-    "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수가 있다. "
+    " intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있을 때 자기소개 문장을 그대로 intro로 넘기면 parse_profile과 같은 규칙으로 "
+    "프로필 해석까지 한 번에 하고, 결과의 '자기소개_해석'에 해석한 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 담긴다. profile이 함께 오면 profile을 쓴다. "
+    "category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 기본 기준일 = 데모 기준일 2026-12-08과 오늘 KST 중 늦은 날, 형식이 틀리면 기본 기준일). "
+    "'YYYY-MM-DDTHH:MM'처럼 시각을 주거나 today를 비워 실제 오늘이 기준일이면, 마감 당일 마감 시각(KST)이 지난 공고도 뺀다. top_n: 최대 개수(기본 6, 최대 50). exclude_ids: 결과에서 뺄 공고 id 목록. "
+    "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수와 이번 결과의 충족·확인 필요 수가 있다. "
     "detail=true면 모든 조건과 전체 제외 목록을 준다."
 ))
 @_lenient
 def recommend(profile: Any = None, category: str = "", today: str = "", top_n: Any = 6,
-              exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False) -> dict:
-    return engine.recommend(profile, category, today, top_n, exclude_ids, keyword, detail)
+              exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False, intro: str = "") -> dict:
+    prof, info = _profile_with_intro(profile, intro)
+    r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail)
+    return {**r, **({"자기소개_해석": info} if info else {})}
+
+
+def _empty_profile(p) -> bool:
+    return p is None or p == {} or p == [] or (isinstance(p, str) and not p.strip())
+
+
+def _profile_with_intro(profile, intro: str):
+    """profile이 비어 있고 intro(자기소개 원문)가 있으면 parse_profile과 같은 규칙으로 프로필을 만든다. profile이 있으면 profile이 우선."""
+    intro = str(intro or "").strip()[:500]
+    if not intro:
+        return profile, None
+    if not _empty_profile(profile):
+        return profile, {"안내": "profile이 함께 와서 profile을 썼어요(intro는 해석하지 않음)."}
+    pp = features.parse_profile(intro)
+    return pp["프로필"], {"프로필": pp["프로필"], "인식": pp["인식"], "빠진_항목": pp["빠진_항목"], "프로필_안내": pp["안내"]}
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
@@ -234,7 +256,7 @@ def make_calendar_event(opportunity_id: str, reminders_days: list[int] | None = 
 ))
 @_lenient
 def share_briefing(opportunity_ids: list[str], profile: Any = None, today: str = "") -> str | dict:
-    ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:10]
+    ids = list(dict.fromkeys(engine.norm_id(i) for i in (opportunity_ids or []) if i in engine.BY_ID))[:10]
     return engine.briefing(ids, profile, today)
 
 
@@ -245,8 +267,8 @@ def rules_and_presets() -> dict:
     return {
         "프로필": engine.PRESETS,
         "판정": "조건별로 충족/확인 필요/불충족. 하나라도 불충족이면 제외, 정보가 없으면 확인 필요(추측 금지). 졸업예정자는 '재학' 허용 공고에 포함(제외 명시 공고 빼고). 소득 요건은 항상 확인 필요.",
-        "점수": "혜택(최대 금액 구간 8~30) + 선발(인원 구간 5~25, 추첨 +3) + 준비(폼25·짧은 글20·문서12·면접8) + 관심(태그 일치20·전공무관10·그 밖5) − 확인필요 10",
-        "정렬": "관심 분야·전공과 맞는 공고 먼저 → 마감 빠른 순 → 점수 높은 순 → 공고명",
+        "점수": "혜택(최대 금액 구간 8~30) + 선발(인원 구간 5~25, 추첨 +3) + 준비(폼25·짧은 글20·문서12·면접8) + 관심(태그 일치20·'공공기관'처럼 넓은 태그만 일치12·전공무관10·그 밖5) − 확인필요 10",
+        "정렬": engine.SORT_RULE,
         "기준일": "today를 비우면 데모 기준일(" + engine.DEMO_TODAY + ")과 오늘(KST) 중 늦은 날. 같은 날 같은 입력이면 같은 결과이고, 이미 마감된 공고는 나오지 않는다.",
         "현재_기본_기준일": engine.base_date().date().isoformat(),
         "공고 수": len(engine.OPPS),
@@ -272,11 +294,15 @@ def parse_profile(text: str) -> dict:
           description=(
     "사용자가 요즘 힘든 점을 문장으로 말하면(예: '생활비가 빠듯하고 취업도 막막해요') 정해진 단어 규칙으로 필요(생활비·돈, 등록금, 취업·경력, "
     "진로 고민, 실력·포트폴리오, 창업, 지침·쉼, 어학·해외)를 읽고, 필요마다 자격 판정을 통과한 공고와 공고 밖의 방법(학교 상담센터 등)을 돌려준다. "
-    "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다."
+    "읽은 단어와 고른 이유가 결과에 포함된다. 읽은 필요가 없으면 되묻기 문장을 돌려준다. 위기 표현이 있으면 공고 대신 상담 연락처만 돌려준다. "
+    "intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있을 때 자기소개 문장을 그대로 intro로 넘기면 parse_profile과 같은 규칙으로 "
+    "프로필 해석까지 한 번에 하고, 결과의 '자기소개_해석'에 해석한 '프로필'·'인식'·'빠진_항목'·'프로필_안내'가 담긴다. profile이 함께 오면 profile을 쓴다."
 ))
 @_lenient
-def consult_concern(concern: str, profile: Any = None, today: str = "", per_need: Any = 3) -> dict:
-    return features.consult(concern, profile, today, per_need)
+def consult_concern(concern: str, profile: Any = None, today: str = "", per_need: Any = 3, intro: str = "") -> dict:
+    prof, info = _profile_with_intro(profile, intro)
+    r = features.consult(concern, prof, today, per_need)
+    return {**r, **({"자기소개_해석": info} if info else {})}
 
 
 @mcp.tool(title="내 일정 말로 넣기", annotations=ToolAnnotations(title="내 일정 말로 넣기", **RO),
