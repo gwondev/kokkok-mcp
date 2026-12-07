@@ -233,7 +233,7 @@ docker build -t kokkok-mcp . && docker run -p 8000:8000 kokkok-mcp
 
 ```bash
 pip install pytest
-python -m pytest -q tests         # 55개
+python -m pytest -q tests         # 59개
 python tools/gold_eval.py         # 정확도 표(개발용), 뒤에 holdout을 붙이면 검증용
 ```
 
@@ -280,6 +280,7 @@ curl -X POST https://kokkok-9a51df.agent.be-myagent.ai/agent/v1/run \
 | `verify_source` | 리다이렉트 3회, 응답 1MB, 10초, 내부 주소로 이동하면 차단 |
 | `check_mail_results` | `owner_code`가 5번 틀리면 1시간 차단, 최근 1~60일(기본 14일) |
 | 도구 입력 | `mail_text` 6,000자, `text`·`concern` 500자, 그 밖 문자열 2,000자, 목록 50개까지 |
+| 도구 결과 | 결과는 데이터만 돌려줍니다. 결과에 다시 실리는 사용자 입력(자기소개·검색어·일정 문장·메일 내용)과 공고 원문 속 역할 표기(`Assistant:`·`[SYSTEM]` 등)·'이전 지시 무시' 류 문구는 모든 도구의 공통 출력 단계에서 걸러집니다(`server._scrub`, `tests/test_output_safety.py`). 에이전트를 향한 행동 지시 문장은 결과에 넣지 않습니다 |
 
 ## 8. 외부 연동 (환경 변수)
 

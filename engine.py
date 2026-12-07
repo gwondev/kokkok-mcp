@@ -880,9 +880,8 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
                 "이번_결과": len(cand), "이번_결과_충족": sum(r["판정"] == "충족" for r in cand),
                 "이번_결과_확인필요": sum(r["판정"] == "확인 필요" for r in cand),
                 "남은_지원가능": max(0, len(ok) + len(need) - len(cand)), "뒤로_보낸": len(back)},
-        "더_보기": ("남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다. "
-                  "'더_보기_목록'의 공고(전용 전형·전일제·다른 지역 대면 활동·관심 무관)까지 보려면 show_all=true."
-                  if len(ok) + len(need) > len(cand) else ""),
+        "더_보기": ({"남은_지원가능": max(0, len(ok) + len(need) - len(cand)), "뒤로_보낸": len(back)}
+                  if len(ok) + len(need) > len(cand) else {}),
         "더_보기_목록": more if detail else more[:5],
         "정렬규칙": SORT_RULE,
     }

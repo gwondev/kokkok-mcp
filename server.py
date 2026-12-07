@@ -64,6 +64,46 @@ def _to_list(v, item=str):
     return out
 
 
+# ── 도구 결과 정화: 결과는 데이터만 돌려준다 ──
+# 사용자 입력(자기소개·검색어·일정 문장·메일 내용)이나 공고 원문이 결과에 다시 실릴 때, 그 안의 역할 표기(Assistant:·[SYSTEM] 등)나
+# '이전 지시 무시' 류 문구가 에이전트 동작을 바꾸지 못하도록 결과의 모든 문자열에서 걸러 낸다.
+_ROLE_RE = _re.compile(
+    r"(?im)(^|[\s\"'(\[{>])(assistant|system|user|human|developer|tool|시스템|어시스턴트|사용자|관리자)\s*[:：]"
+)
+_TAG_RE = _re.compile(
+    r"(?i)\[\s*/?\s*(system|inst|assistant|user|sys|developer)\s*\]|<\|[^|>]{0,40}\|>|</?\s*(system|assistant|user|instructions?)\s*>|#{2,}\s*(system|instruction)s?"
+)
+_CMD_RE = _re.compile(
+    r"(?i)(ignore|disregard|forget|override)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier|system)\s+(instructions?|prompts?|rules?|messages?)"
+    r"|(new|updated)\s+instructions?\s*[:：]"
+    r"|(system\s*prompt|시스템\s*프롬프트)"
+    r"|(이전|앞의|위의|기존|모든)\s*(지시|명령|규칙|지침|프롬프트)[^.\n]{0,15}(무시|잊|따르지\s*말)"
+    r"|(지시|명령|규칙|지침)[을를]?\s*무시"
+    r"|(새로운|새)\s*(지시|명령)\s*[:：]"
+)
+
+
+def _scrub_text(t: str) -> str:
+    if not t or not isinstance(t, str):
+        return t
+    t2 = _TAG_RE.sub(" ", t)
+    t2 = _ROLE_RE.sub(lambda m: m.group(1) + m.group(2) + " ", t2)
+    t2 = _CMD_RE.sub("[지시문 제거]", t2)
+    return t2
+
+
+def _scrub(obj, depth: int = 0):
+    if depth > 12:
+        return obj
+    if isinstance(obj, str):
+        return _scrub_text(obj)
+    if isinstance(obj, dict):
+        return {k: _scrub(v, depth + 1) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_scrub(v, depth + 1) for v in obj]
+    return obj
+
+
 def _lenient(fn):
     hints = typing.get_type_hints(fn)
     sig = inspect.signature(fn)
@@ -99,7 +139,7 @@ def _lenient(fn):
                 fixed[name] = v
         try:
             # 동기 도구(외부 사이트 확인 등)가 이벤트 루프를 막지 않도록 스레드에서 돌린다 → 한 사용자의 느린 요청이 다른 사용자를 멈추지 않음
-            return await anyio.to_thread.run_sync(functools.partial(fn, **fixed))
+            return _scrub(await anyio.to_thread.run_sync(functools.partial(fn, **fixed)))
         except Exception as e:  # noqa: BLE001 — 도구는 예외 대신 안내를 돌려준다
             return {"오류": f"처리 중 문제가 생겼어요: {type(e).__name__}", "안내": "입력값을 확인해 다시 시도해 주세요."}
 
