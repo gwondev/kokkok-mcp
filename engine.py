@@ -18,7 +18,27 @@ DEMO_TODAY = "2026-12-08"  # 데모 모드 기준일(재현성용). 실시간 �
 
 with open(DATA_PATH, encoding="utf-8") as f:
     OPPS: list[dict] = json.load(f)
-BY_ID = {o["id"]: o for o in OPPS}
+
+
+def norm_id(i) -> str:
+    """공고 id 표기 통일: 앞뒤 공백 제거·대문자('s01' → 'S01')."""
+    return "" if i is None or isinstance(i, (dict, list, bool)) else str(i).strip().upper()
+
+
+class _IdMap(dict):
+    """id 대소문자를 가리지 않는 공고 사전(BY_ID['s01'] == BY_ID['S01'])."""
+
+    def __getitem__(self, k):
+        return super().__getitem__(norm_id(k))
+
+    def get(self, k, default=None):
+        return super().get(norm_id(k), default)
+
+    def __contains__(self, k):
+        return super().__contains__(norm_id(k))
+
+
+BY_ID = _IdMap({o["id"]: o for o in OPPS})
 
 PRESETS = {
     "A": {
@@ -164,8 +184,40 @@ def resolve_profile(profile: dict | str | None) -> dict:
         if not base.get("school_region") and schools.region_of(base["school"]):
             base["school_region"] = schools.region_of(base["school"])
     if "status" in base:
+        raw = str(base["status"] or "")
+        if re.search(r"대학원|석사|박사", raw) and not base.get("education"):
+            base["education"] = "대학원"
         base["status"] = _norm_status(base["status"])
+    for k in ("foreigner", "disabled"):  # 선택 항목: 사용자가 말한 경우에만 쓴다(없으면 추측하지 않음)
+        if k in base:
+            base[k] = _bool_or_none(base[k])
+    if "military" in base:
+        base["military"] = MILITARY_SYN.get(str(base["military"]).replace(" ", "")) if isinstance(base["military"], str) else None
+    if "education" in base:
+        base["education"] = {"대학원": "대학원", "대학원생": "대학원", "석사": "대학원", "박사": "대학원",
+                             "고졸": "고졸", "고등학교졸업": "고졸"}.get(str(base["education"] or "").replace(" ", ""))
+    if base.get("status") == "고졸" and not base.get("education"):
+        base["education"] = "고졸"
+    if base.get("gpa") is not None and _num(base.get("gpa_scale"), float) == 4.3 and 0 <= base["gpa"] <= 4.3:
+        base["gpa"] = round(base["gpa"] * 4.5 / 4.3, 2)  # 4.3 만점 평점 → 4.5 만점
+        base["gpa_scale"] = 4.5
     return base
+
+
+def _bool_or_none(v):
+    if isinstance(v, bool):
+        return v
+    s = str(v).strip().lower() if v is not None and not isinstance(v, (dict, list)) else ""
+    if s in ("true", "1", "예", "네", "yes", "y", "있음", "해당"):
+        return True
+    if s in ("false", "0", "아니오", "아니요", "no", "n", "없음", "해당없음"):
+        return False
+    return None
+
+
+MILITARY_SYN = {"복무중": "복무중", "군복무중": "복무중", "현역": "복무중", "입대": "복무중",
+                "전역": "전역", "제대": "전역", "군필": "전역", "예비군": "전역",
+                "미필": "미필", "면제": "면제", "해당없음": "해당없음"}
 
 
 STATUS_SYN = {"재학": "재학", "재학생": "재학", "재학중": "재학", "재학 중": "재학", "대학생": "재학",
@@ -173,7 +225,9 @@ STATUS_SYN = {"재학": "재학", "재학생": "재학", "재학중": "재학", 
               "졸업": "졸업", "졸업생": "졸업", "졸업자": "졸업", "기졸업": "졸업",
               "졸업예정": "졸업예정", "졸업 예정": "졸업예정", "졸업예정자": "졸업예정", "졸업 예정자": "졸업예정",
               "군휴학": "휴학", "군 휴학": "휴학", "입대휴학": "휴학", "취업휴학": "휴학", "취업 휴학": "휴학", "일반휴학": "휴학",
-              "수료": "수료", "수료생": "수료", "졸업유예": "수료", "졸업 유예": "수료", "졸업유예생": "수료", "학점이수": "수료"}
+              "수료": "수료", "수료생": "수료", "졸업유예": "수료", "졸업 유예": "수료", "졸업유예생": "수료", "학점이수": "수료",
+              "대학원생": "재학", "석사과정": "재학", "박사과정": "재학",
+              "고졸": "고졸", "고등학교졸업": "고졸", "고등학교 졸업": "고졸", "고교졸업": "고졸", "고교 졸업": "고졸"}
 
 
 def _norm_status(v):
@@ -241,6 +295,12 @@ def _next_basis(o: dict) -> bool:
     return _next_term(o)
 
 
+# 대학원생 제외 문구('대학원생 제외', '제외대상: 수료생, 졸업생, 대학원생')
+GRAD_EXCLUDED = re.compile(r"대학원생[^.\n]{0,15}(?:제외|불가)|(?:제외|불가)\s*(?:대상)?\s*[:：]?[^.\n]{0,25}대학원생")
+# 국적: 대한민국 국적 한정(외국인 불충족) / '대한민국 국민 누구나'처럼 국민 대상으로만 적힌 문구(외국인 확인 필요)
+NAT_STRICT = re.compile(r"대한민국\s*국적|국적\s*(?:소지|보유)|국적자|한국인\s*(?:재학생|학생)|내국인|대한민국\s*국민으로서")
+NAT_SOFT = re.compile(r"대한민국\s*(?:국민|청년)|국민\s*누구나|전\s*국민|국민\s*누구|대한민국\s*전\s*국민")
+
 # 계열 이름으로 적힌 전공 조건(예: '이공계')을 학과명으로 판정할 때 쓰는 단어. (해당 단어, 명백히 다른 계열 단어)
 MAJOR_GROUPS = {
     "이공계": (["공학", "공과", "컴퓨터", "소프트웨어", "전기", "전자", "기계", "화학", "화공", "물리", "수학", "통계", "생명", "생물",
@@ -269,6 +329,11 @@ def check(o: dict, p: dict) -> dict:
             add("학적", "불충족", "졸업예정자는 지원 대상에서 제외")
         elif st is None:
             add("학적", "확인 필요", "프로필에 학적 정보 없음")
+        elif st == "고졸":
+            if "졸업" in allowed:
+                add("학적", "확인 필요", "고등학교 졸업(대학 미진학) — 이 공고의 '졸업'이 대학 졸업을 뜻하는지 확인 필요")
+            else:
+                add("학적", "불충족", f"고등학교 졸업(대학 미진학)은 허용 학적({'·'.join(allowed)}, 대학 기준)이 아님")
         elif st == "수료" and "수료" not in allowed:
             add("학적", "확인 필요", "수료·졸업유예 — 이 공고가 재학생으로 인정하는지 확인 필요(학교·공고마다 다름)")
         elif st == "졸업예정" and "졸업예정" not in allowed and "재학" in allowed and _next_term(o):
@@ -302,7 +367,17 @@ def check(o: dict, p: dict) -> dict:
         if st == "졸업":
             add("학위", "충족", "학사 학위 취득")
         else:
-            add("학위", "불충족", "학사 학위 취득자 한정 — 졸업예정·재학은 불가")
+            add("학위", "불충족", "학사 학위 취득자 한정 — " + ("고졸은 불가" if st == "고졸" else "졸업예정·재학은 불가"))
+    if p.get("education") == "대학원":
+        txt = " ".join([quote_, c.get("other") or "", o.get("title", "")])
+        if GRAD_EXCLUDED.search(txt):
+            add("과정(대학원)", "불충족", "대학원생은 지원 대상에서 제외")
+        elif re.search(r"대학원|석사|박사|대학\s*\(원\)", txt):
+            pass  # 대학원생도 대상임을 원문이 밝힘
+        elif re.search(r"학부\s*(?:생|재학생|과정|[1-6]\s*(?:~|학년))", txt):
+            add("과정(대학원)", "불충족", "학부생 한정 — 대학원생은 해당하지 않음")
+        elif allowed and "무관" not in allowed:
+            add("과정(대학원)", "확인 필요", "대학원생도 대상인지 원문에 명시 없음 — 확인 필요")
     a = p.get("age")
     if c.get("age_min") is not None or c.get("age_max") is not None:
         lo, hi = c.get("age_min"), c.get("age_max")
@@ -313,8 +388,10 @@ def check(o: dict, p: dict) -> dict:
             add("나이", "확인 필요", f"만 {a}세 → {rng} 경계. 출생일로 정하는 공고라 생일에 따라 달라짐")
         elif (lo is None or a >= lo) and (hi is None or a <= hi):
             add("나이", "충족", f"만 {a}세 → {rng}")
-        elif hi is not None and hi < a <= hi + 3 and "제대군인" in (c.get("other") or "") + quote_:
-            add("나이", "확인 필요", f"만 {a}세 → {rng} 밖이지만 제대군인은 복무기간만큼 연령이 늘어날 수 있음")
+        elif (hi is not None and hi < a <= hi + 3 and "제대군인" in (c.get("other") or "") + quote_
+              and p.get("military") not in ("미필", "면제", "해당없음")):
+            add("나이", "확인 필요", f"만 {a}세 → {rng} 밖이지만 제대군인은 복무기간만큼 연령이 늘어날 수 있음"
+                + ("(전역 — 복무기간 확인)" if p.get("military") == "전역" else ""))
         else:
             add("나이", "불충족", f"만 {a}세 → {rng} 밖")
     if c.get("schools"):
@@ -335,6 +412,8 @@ def check(o: dict, p: dict) -> dict:
             have = _norm_region(p.get(pkey))
             if have is None:
                 add(label, "확인 필요", f"프로필에 {label} 없음")
+            elif have in want and key == "region_residence" and c.get("region_local"):
+                add(label, "확인 필요", f"{c['region_local']} 한정 — 프로필은 시·도({have})까지만 있어 {c['region_local']} 주민인지 확인 필요")
             elif have in want:
                 add(label, "충족", f"{have} → {'·'.join(lst)}")
             else:
@@ -370,6 +449,24 @@ def check(o: dict, p: dict) -> dict:
             add("취업 여부", "충족" if u else "불충족", "미취업" if u else "취업자는 불가")
     if c.get("full_time_required") and st == "재학":
         add("근무 가능 시간", "확인 필요", "평일 전일근무가 필요한 공고 — 재학 중이면 수업과 겹치는지 확인 필요")
+    elif p.get("military") == "복무중" and (c.get("full_time_required") or o.get("category") == "인턴"):
+        add("근무 가능 시간", "확인 필요", "군 복무 중 — 근무 기간에 참여할 수 있는지 확인 필요")
+    if c.get("disability_required"):
+        d = p.get("disabled")
+        if d is None:
+            add("장애인 전형", "확인 필요", "장애인 전형 전용 — 장애인복지법상 장애인(등록) 해당 여부 확인 필요")
+        elif d:
+            add("장애인 전형", "충족", "장애 있음 → 장애인 전형 대상(등록 장애인 증빙 필요)")
+        else:
+            add("장애인 전형", "불충족", "장애인 전형 전용 — 해당하지 않음")
+    if p.get("foreigner") is True:
+        txt = quote_ + " " + (c.get("other") or "")
+        if re.search(r"외국인\s*(?:포함|유학생|도|등록)|국내\s*거주\s*외국인", txt):
+            pass  # 외국인도 대상임을 원문이 밝힘
+        elif NAT_STRICT.search(txt):
+            add("국적", "불충족", "대한민국 국적 한정 — 외국인은 지원 불가")
+        elif NAT_SOFT.search(txt):
+            add("국적", "확인 필요", "'대한민국 국민' 대상으로 적힌 공고 — 외국인도 참여할 수 있는지 확인 필요")
     if c.get("needs_check"):
         add("응시자격 세부", "확인 필요", str(c["needs_check"])[:120])
     if c.get("income_required"):
@@ -379,7 +476,8 @@ def check(o: dict, p: dict) -> dict:
     if any(k in other for k in ("의무종사", "의무 종사", "환수")):
         seg = next((x.strip() for x in re.split(r"[.·]\s", other) if any(k in x for k in ("의무", "환수"))), other)
         add("수혜 후 의무", "확인 필요", "받은 뒤 지켜야 할 의무가 있음 — " + seg[:100])
-    elif any(k in other for k in ("보유자만", "소지자", "면허", "이수자", "추천 필요", "한정", "공인영어", "국적")):
+    elif any(k in other for k in ("보유자만", "소지자", "면허", "이수자", "추천 필요", "한정", "공인영어")
+             + (() if p.get("foreigner") is not None else ("국적",))):  # 국적을 밝힌 프로필은 위 '국적' 판정으로 끝냄
         add("기타 조건", "확인 필요", other[:120])
 
     results = [i["판정"] for i in items]
@@ -393,6 +491,27 @@ def check(o: dict, p: dict) -> dict:
 
 
 # ---------------------------------------------------------------- 점수
+BROAD_TAGS = {"공공기관"}  # 공고 상당수에 붙는 넓은 태그 — 이것만 맞으면 '관심 일치'로 보지 않는다
+
+# 특정 전형·자격 전용(장애인 제한경쟁, 보훈, 면허·자격증 소지, 공인영어, 지망생, 추천, 특정 학년 등)으로 걸린 '확인 필요'
+SPECIAL_RE = re.compile(r"장애인|보훈|국가유공자|면허|자격증|소지자|보유자|공인\s*영어|공인\s*외국어|이수자|지망생|추천\s*필요|추천서|추천을\s*받"
+                        r"|[1-6]\s*(?:~\s*[1-6]\s*)?학년|\d차\s*(?:이상\s*)?합격|예술활동증명")
+
+
+def special_track(items: list[dict]) -> bool:
+    """판정 '확인 필요'가 특정 전형·자격 전용 조건(기타 조건·응시자격 세부·장애인 전형)에서 나왔는가. 우선선발·우대 문구는 빼고 본다."""
+    for i in items:
+        if i["판정"] != "확인 필요":
+            continue
+        if i["조건"] == "장애인 전형":
+            return True
+        if i["조건"] in ("기타 조건", "응시자격 세부"):
+            for seg in re.split(r"[.,;]\s*|\s/\s", i["이유"]):
+                if SPECIAL_RE.search(seg) and not re.search(r"우선|우대|가점|특별선발", seg):
+                    return True
+    return False
+
+
 def score(o: dict, p: dict, verdict: str) -> dict:
     amt = o.get("benefit_max_krw")
     if amt is None:
@@ -425,8 +544,10 @@ def score(o: dict, p: dict, verdict: str) -> dict:
     e = {"form": 25, "short": 20, "document": 12, "interview": 8}.get(o.get("effort"), 12)
     tags = set(o.get("tags") or [])
     interests = set(p.get("interests") or []) | major_tags(p.get("major"))
-    if tags & interests:
+    if (tags & interests) - BROAD_TAGS:
         i = 20
+    elif tags & interests:
+        i = 12  # '공공기관'처럼 넓은 태그 하나만 맞으면 관심 가중을 줄인다
     elif "전공무관" in tags:
         i = 10
     else:
@@ -455,7 +576,8 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
               detail: bool = False) -> dict:
     p = resolve_profile(profile)
     t = _today(today)
-    ex = set(exclude_ids or [])
+    cut = deadline_cutoff(today)
+    ex = {norm_id(x) for x in (exclude_ids or []) if not isinstance(x, (dict, list))} if isinstance(exclude_ids, (list, tuple, set)) else set()
     ok, need, no = [], [], []
     hidden_school = 0
     for o in OPPS:
@@ -469,24 +591,35 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         if keyword and keyword not in (o["title"] + o["organizer"] + " ".join(o.get("tags") or [])):
             continue
         dl = _deadline(o)
-        if dl and dl.date() < t.date():
-            continue
+        if dl and (dl.date() < t.date() or (cut is not None and dl < cut)):
+            continue  # 마감일이 지났거나, 마감 당일 마감 시각(KST)이 지난 공고
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
         row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"], "관심일치": sc["관심"] == 20,
+               "특정자격_한정": ch["판정"] == "확인 필요" and special_track(ch["조건별"]), "_넓은일치": sc["관심"] == 12,
                "근거_원문": ch["근거_원문"] if detail else _cut(ch["근거_원문"], 140),
                "조건별": ch["조건별"] if detail else [i for i in ch["조건별"] if i["판정"] != "충족"]}
         (ok if ch["판정"] == "충족" else need if ch["판정"] == "확인 필요" else no).append(row)
 
     def key(r):
         d = r["마감"] if r["마감"] != "상시" else "9999"
-        return (0 if r["관심일치"] else 1, d, -r["점수"], r["공고명"])
+        grp = 0 if r["관심일치"] else 1 if r["_넓은일치"] else 2
+        return (grp, 1 if r["특정자격_한정"] else 0, d, -r["점수"], r["공고명"])
 
-    n = _num(top_n, int) or 6
-    n = min(max(1, n), 50)
-    cand = sorted(ok + need, key=key)[:n]
+    allrows = sorted(ok + need, key=key)
+    if top_n is None:  # 내부 호출(캘린더·상담·임박 알림)은 상한 없이 전부
+        cand = allrows
+    else:
+        n = _num(top_n, int) or 6
+        n = min(max(1, n), 50)
+        cand = allrows[:n]
+    excl = [{"id": r["id"], "공고명": r["공고명"],
+             "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)]
+    for r in ok + need + no:
+        r.pop("_넓은일치", None)
     return {
         "기준일": t.date().isoformat(), "모드": today_mode(today),
+        **({"기준시각": cut.strftime("%Y-%m-%d %H:%M") + " KST(마감 당일 이 시각 이후 마감 공고 제외)"} if cut is not None else {}),
         "안내": ("" if cand else (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
                  else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")),
         "데이터": DATA_NOTE,
@@ -494,13 +627,36 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         "프로필_안내": ("" if any(p.get(k) is not None for k in ("status", "grade", "age", "residence", "school", "major"))
                     else "프로필 정보가 없어 자격 조건을 판정하지 못하고 모두 '확인 필요'로 두었어요. 학적·학년·나이·사는 곳·학교·전공을 알려 주면 바로 판정해요."),
         "프로필": p, "지원가능": cand,
-        "제외": [{"id": r["id"], "공고명": r["공고명"],
-                 "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)],
+        "제외": excl,
         "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no), "지원가능_전체": len(ok) + len(need),
-                "이번_결과": len(cand), "남은_지원가능": max(0, len(ok) + len(need) - len(cand))},
+                "이번_결과": len(cand), "이번_결과_충족": sum(r["판정"] == "충족" for r in cand),
+                "이번_결과_확인필요": sum(r["판정"] == "확인 필요" for r in cand),
+                "남은_지원가능": max(0, len(ok) + len(need) - len(cand))},
         "더_보기": "남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다." if len(ok) + len(need) > len(cand) else "",
-        "정렬규칙": "관심 분야·전공과 맞는 공고 먼저 → 마감 빠른 순 → 점수 높은 순 → 공고명",
+        "정렬규칙": SORT_RULE,
     }
+
+
+SORT_RULE = ("관심 분야·전공과 맞는 공고 먼저('공공기관'처럼 넓은 태그만 맞은 공고는 그다음) → 같은 묶음 안에서 "
+             "특정 전형·자격 전용 조건(장애인 전형·면허·자격증·공인영어·추천·특정 학년 등)으로 '확인 필요'인 공고는 뒤로 → "
+             "마감 빠른 순 → 점수 높은 순 → 공고명")
+
+
+def deadline_cutoff(today) -> datetime | None:
+    """마감 시각 비교에 쓸 실제 시각(KST). today에 시각이 있으면('2026-12-11T19:00') 그 시각,
+    today를 비웠고 기준일이 실제 오늘(KST)이면 지금 시각. 날짜만 있으면 None(날짜 단위 비교만)."""
+    s = today.strip() if isinstance(today, str) else ""
+    if len(s) > 10:
+        try:
+            dt = datetime.fromisoformat(s.replace(" ", "T")[:16])
+        except ValueError:
+            return None
+        return dt if _today(s[:10]).date() == dt.date() else None
+    if not s and not os.environ.get("KOKKOK_BASE_DATE", "").strip():
+        now = _kst_now()
+        if base_date().date() == now.date():
+            return now
+    return None
 
 
 SCHOOL_PACKS = sorted({schools.canon(x) for o in OPPS for x in ((o.get("conditions") or {}).get("schools") or [])})
@@ -566,11 +722,18 @@ def briefing(ids: list[str], profile=None, today: str = "") -> str:
     t = _today(today)
     p = resolve_profile(profile)
     lines = [f"📌 이번 주 콕 {len(ids)}건 · {t.date().isoformat()} 기준"]
+    vs = []
     for n, i in enumerate(ids, 1):
         o = BY_ID[i]
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
         b = _brief(o, t)
-        lines.append(f"{n}. {sc['점수']}점 {o['title']} · {b['D-day']} · {o['url']}")
-    lines.append("— 콕콕이 자격 원문까지 확인했어요")
+        vs.append(ch["판정"])
+        mark = "" if ch["판정"] == "충족" else f" · {ch['판정']}"
+        lines.append(f"{n}. {sc['점수']}점 {o['title']} · {b['D-day']}{mark} · {o['url']}")
+    need = vs.count("확인 필요")
+    if need:
+        lines.append(f"— 콕콕이 저장된 자격 원문과 대조했어요. '확인 필요' {need}건은 원문에서 조건을 직접 확인해 주세요")
+    else:
+        lines.append("— 콕콕이 저장된 자격 원문과 대조했어요")
     return "\n".join(lines)

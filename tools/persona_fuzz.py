@@ -14,7 +14,7 @@ def run(n: int = 1200, seed: int = 7) -> int:
     rnd = random.Random(seed)
     regs = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남",
             "경북", "경남", "제주", None, "", "화성"]
-    sts = ["재학", "휴학", "졸업예정", "졸업", "수료", None, "몰라"]
+    sts = ["재학", "휴학", "졸업예정", "졸업", "수료", "고졸", "대학원생", None, "몰라"]
     sch = list(schools.BY_NAME) + [None, "", "없는대학교"]
     err = 0
     for _ in range(n):
@@ -23,6 +23,10 @@ def run(n: int = 1200, seed: int = 7) -> int:
              "major": rnd.choice(["컴퓨터공학", "화학부", "경영학", "간호학과", "", None]),
              "gpa": rnd.choice([None, 0, 2.5, 3.5, 4.5, 9]), "unemployed": rnd.choice([True, False, None]),
              "interests": rnd.sample(["AI", "금융", "디자인", "글쓰기", "환경", "창업"], rnd.randint(0, 3))}
+        if rnd.random() < 0.5:  # 선택 항목(외국인·장애·병역·과정·4.3 만점)도 섞는다
+            p.update({"foreigner": rnd.choice([True, False, None, "네"]), "disabled": rnd.choice([True, False, None, "x"]),
+                      "military": rnd.choice(["복무중", "전역", "미필", "면제", None, 3]),
+                      "education": rnd.choice(["대학원", "고졸", None, ""]), "gpa_scale": rnd.choice([4.3, 4.5, None, "abc"])})
         try:
             rp = engine.resolve_profile(p)
             engine.recommend(rp)

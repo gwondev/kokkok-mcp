@@ -108,25 +108,63 @@ def parse_profile(text: str) -> dict:
         prof["school_region"] = sch
         found.append(f"학교 소재지 {sch}" + ("(거주지와 같다고 가정 — 다르면 알려 주기)" if assumed else ""))
 
-    if re.search(r"수료|졸업\s*유예", flat):
+    # 학적: 회사·직장 '다니'는 재학이 아니다. 고등학교 졸업·대학 미진학은 대학 졸업과 구분한다('고졸').
+    st_text = re.sub(r"(?:회사|직장|회사를|직장을|직장에|회사에|공장|가게|알바|학원|병원)\s*(?:에|를|을)?\s*(?:다니|다녀|다님|다닙)", " ", flat)
+    st_text = re.sub(r"직장인|재직\s*중?|근무\s*중", " ", st_text)
+    hs_grad = re.search(r"고졸|고등학교\s*(?:를\s*)?졸업|고교\s*졸업|대학(?:교|에|을|엔)?\s*(?:안|못)\s*(?:갔|감|가|다니|다녔|들어)|대학\s*(?:진학|입학)\s*(?:안|못|하지\s*않)|대학\s*미진학", st_text)
+    grad = (re.search(r"대학원|석사|박사", st_text)
+            and not re.search(r"(?:대학원|석사|박사)\s*(?:에\s*)?(?:진학|준비|갈|가려|가고|입시|지원|생각|고민)", st_text))
+    if hs_grad and not grad and not re.search(r"대학생|학부생|재학|휴학|[1-6]\s*학년|대학교?\s*졸업", st_text.replace(hs_grad.group(0), " ")):
+        prof["status"] = "고졸"
+        prof["education"] = "고졸"
+    elif re.search(r"수료|졸업\s*유예", st_text := re.sub(r"고졸|고등학교\s*(?:를\s*)?졸업(?:하고|했고|한\s*뒤|\s*후)?|고교\s*졸업", " ", st_text)):
         prof["status"] = "수료"
-    elif re.search(r"졸업\s*예정|졸예|막학기|마지막\s*학기", flat):
+    elif re.search(r"졸업\s*예정|졸예|막학기|마지막\s*학기", st_text):
         prof["status"] = "졸업예정"
-    elif re.search(r"휴학", flat):
+    elif re.search(r"휴학", st_text):
         prof["status"] = "휴학"
-    elif re.search(r"졸업(?:했|함|생|자|하고|한\s*(?:뒤|후|지)|\s*후)|졸업한|학사\s*취득", flat):
+    elif re.search(r"졸업(?:했|함|생|자|하고|한\s*(?:뒤|후|지)|\s*후)|졸업한|학사\s*취득", st_text):
         prof["status"] = "졸업"
-    elif re.search(r"재학|학년|대학생|학부생|다니|다녀|다님", flat):
+    elif re.search(r"재학|학년|대학생|학부생|다니|다녀|다님", st_text) or (
+            grad and re.search(r"대학원생|(?:석사|박사|석박사)\s*(?:과정|생|중|[1-8]\s*학기)|대학원\s*[1-8]\s*학기|(?:석사|박사|대학원)\s*[1-8]\s*년", st_text)):
         prof["status"] = "재학"
+    if grad and prof.get("status") != "고졸":
+        prof["education"] = "대학원"
     if "status" in prof:
-        found.append(f"학적 {prof['status']}")
+        found.append(f"학적 {prof['status']}" + (" (고등학교 졸업 — 대학 졸업과 구분)" if prof["status"] == "고졸" else ""))
+    if prof.get("education") == "대학원":
+        found.append("과정 대학원(석·박사)")
+    # 선택 항목(말한 경우에만): 외국인 여부·장애 여부·병역. 말하지 않으면 추측하지 않는다.
+    if re.search(r"한국\s*국적|대한민국\s*국적|내국인", flat):
+        prof["foreigner"] = False
+    elif re.search(r"외국인|유학생|외국\s*국적", flat) and not re.search(r"(?:외국인|유학생|교환학생)\s*(?:들)?\s*(?:과|와|을|를|에게|한테|멘토|버디|도우미|돕|도와|친구)", flat):
+        prof["foreigner"] = True
+    if "foreigner" in prof:
+        found.append("외국인" if prof["foreigner"] else "대한민국 국적")
+    if re.search(r"비장애|장애\s*(?:는|가)?\s*없", flat):
+        prof["disabled"] = False
+    elif re.search(r"장애\s*(?:가|를)?\s*(?:있|등록|판정|\d\s*급|정도)|장애인\s*(?:이에요|입니다|이고|인데|이라|이며|이야|이예요)|등록\s*장애|장애\s*등급", flat):
+        prof["disabled"] = True
+    if "disabled" in prof:
+        found.append("장애 있음" if prof["disabled"] else "장애 없음")
+    if re.search(r"군\s*(?:복무|생활)\s*중|복무\s*중|군대에?\s*(?:있|가\s*있)|현역\s*(?:복무|군인|이|입)|입대\s*(?:했|중)", flat):
+        prof["military"] = "복무중"
+    elif re.search(r"전역|제대|군필|예비군", flat):
+        prof["military"] = "전역"
+    elif re.search(r"미필", flat):
+        prof["military"] = "미필"
+    elif re.search(r"(?:군|병역)\s*면제", flat):
+        prof["military"] = "면제"
+    if "military" in prof:
+        found.append(f"병역 {prof['military']}")
 
     m = re.search(r"([1-6])\s*학년", flat)
-    if m:
+    if m and prof.get("status") != "고졸":
         prof["grade"] = int(m.group(1))
         found.append(f"{m.group(1)}학년")
         if prof.get("status") is None:
             prof["status"] = "재학"
+            found.append("학적 재학")
     m = (re.search(r"(?:만\s*)?(\d{2})\s*(?:살|세)", flat) or re.search(r"나이\s*(?:는|은|:)?\s*(?:만\s*)?(\d{2})", flat)
          or re.search(r"만\s*(\d{2})(?!\d)", flat))
     if m and 14 <= int(m.group(1)) <= 45:
@@ -151,10 +189,20 @@ def parse_profile(text: str) -> dict:
                 found.append(f"학교 소재지 {hit['region']}(학교명으로 확인)")
         else:
             found.append(f"학교 {hit['name']}(소재지는 학교 목록에 없어 추측하지 않음)")
-    m = re.search(r"(?:학점|평점|GPA|성적)\s*[:은는]?\s*([0-4]\.\d{1,2})", flat, re.I) or re.search(r"([0-4]\.\d{1,2})\s*/\s*4\.5", flat)
+    m = (re.search(r"(?:학점|평점|GPA|성적)\s*[:은는이가]?\s*([0-4]\.\d{1,2})(?!\d)", flat, re.I)
+         or re.search(r"([0-4]\.\d{1,2})\s*/\s*4\.[35]", flat))
     if m:
-        prof["gpa"] = float(m.group(1))
-        found.append(f"평점 {m.group(1)}")
+        g = float(m.group(1))
+        after = flat[m.end():m.end() + 12]
+        if re.match(r"\s*(?:/|점)?\s*(?:\(?\s*4\.3|만점\s*4\.3)", after) or re.search(r"4\.3\s*만점|4\.3\s*기준|만점\s*4\.3", flat[max(0, m.start() - 12):m.end() + 12]):
+            if g <= 4.3:
+                conv = round(g * 4.5 / 4.3, 2)
+                prof["gpa"] = conv
+                found.append(f"평점 {m.group(1)}/4.3 → 4.5 만점 {conv}")
+        elif g <= 4.5:
+            prof["gpa"] = g
+            found.append(f"평점 {m.group(1)}")
+    flat = re.sub(r"석박사|석사|박사", " ", flat)  # '박사과정'의 '사과'를 '사학과'로 읽지 않게
     for short, full in MAJOR_ABBR.items():
         if short in flat and full not in flat:
             flat = flat.replace(short, full)
@@ -190,11 +238,18 @@ def compare(ids: list[str], profile=None, today: str = "") -> dict:
     p = engine.resolve_profile(profile)
     t = engine._today(today)
     rows = []
-    for i in [str(x) for x in (ids or [])][:5]:
+    seen: set = set()
+    for i in [str(x).strip() for x in (ids or [])]:
+        if engine.norm_id(i) in seen:
+            continue
+        seen.add(engine.norm_id(i))
+        if len(seen) > 5:
+            break
         o = engine.BY_ID.get(i)
         if not o:
             rows.append({"id": i, "오류": "없는 공고 id"})
             continue
+        i = o["id"]
         ch = engine.check(o, p)
         sc = engine.score(o, p, ch["판정"])
         b = engine._brief(o, t)
@@ -226,12 +281,23 @@ def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: i
         rec = engine.recommend(p, "", today, 8)
         ids = [r["id"] for r in rec["지원가능"]]
     tasks = []
-    for i in ids:
+    uniq, missing, closed, always = [], [], [], []
+    for i in ids:  # 같은 id는 한 번만(대소문자 무시), 없는 id는 따로 알린다
         o = engine.BY_ID.get(i)
         if not o:
+            if str(i) not in missing:
+                missing.append(str(i)[:40])
             continue
+        if o["id"] not in uniq:
+            uniq.append(o["id"])
+    for i in uniq:
+        o = engine.BY_ID[i]
         dl = engine._deadline(o)
-        if dl is None or dl.date() < t.date():
+        if dl is None:
+            always.append(i)
+            continue
+        if dl.date() < t.date():
+            closed.append(i)
             continue
         h = EFFORT_HOURS.get(o.get("effort"), 8)
         need_days = max(1, math.ceil(h / daily))
@@ -260,7 +326,15 @@ def plan(ids: list[str] | None, profile=None, today: str = "", hours_per_week: i
     for x in tasks:
         x.pop("_s"), x.pop("_d")
     total = sum(x["예상_시간"] for x in tasks)
-    return {"기준일": t.date().isoformat(), "주당_가용시간": hpw, **({"보정": "주당 가용시간이 올바르지 않아 10시간으로 계산"} if adjusted and hours_per_week not in (None, 10) else {}), "일정": tasks, "주별_부담": load,
+    notes = {}
+    if missing:
+        notes["찾을_수_없음"] = missing
+        notes["찾을_수_없음_안내"] = f"공고 id {', '.join(missing)}은(는) 콕콕에 없어 일정에서 뺐어요. id를 다시 확인해 주세요."
+    if closed:
+        notes["이미_마감"] = closed
+    if always:
+        notes["상시_접수(일정 제외)"] = always
+    return {"기준일": t.date().isoformat(), "주당_가용시간": hpw, **({"보정": "주당 가용시간이 올바르지 않아 10시간으로 계산"} if adjusted and hours_per_week not in (None, 10) else {}), **notes, "일정": tasks, "주별_부담": load,
             "총_예상시간": total, "산식": "준비 시간: 신청 폼 1·짧은 글 3·서류 8·면접 12시간, 착수일 = 마감 − 필요 일수(주당 가용시간 기준) − 서류형 여유 1일",
             "경고": [w for w in (f"{l['주_시작(월)']} 주 예상 {l['예상_시간']}시간 > 가용 {hpw}시간" for l in load if l["예상_시간"] > hpw)]}
 
@@ -304,7 +378,7 @@ def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
     t = engine._today(today)
     wd = engine._num(within_days, int)
     within_days = 7 if wd is None else min(max(0, wd), 90)
-    rec = engine.recommend(profile, "", today, 50)
+    rec = engine.recommend(profile, "", today, None)  # 내부 호출은 상한 없이
     lim = t.date() + timedelta(days=within_days)
     rows = [r for r in rec["지원가능"] if r["마감"] != "상시" and datetime.fromisoformat(r["마감"]).date() <= lim]
     return {"기준일": t.date().isoformat(), "기간": f"{within_days}일 이내", "건수": len(rows),
@@ -316,7 +390,7 @@ def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
 def calendar_items(profile=None, category: str = "", today: str = "") -> dict:
     """지원 가능(충족·확인 필요) 공고의 마감 일정을 날짜별로 돌려준다. 판정은 recommend와 같은 규칙 코드."""
     t = engine._today(today)
-    rec = engine.recommend(profile, category, today, 50, detail=True)
+    rec = engine.recommend(profile, category, today, None, detail=True)  # 캘린더는 지원 가능 공고 전부
     items = []
     for r in rec["지원가능"]:
         o = engine.BY_ID[r["id"]]
@@ -378,17 +452,24 @@ CRISIS_WORDS = ["자살", "죽고 싶", "죽고싶", "죽어버리", "죽을래"
                 "자해", "극단적 선택", "목숨을 끊", "목숨 끊", "다 끝내고 싶", "인생 끝내", "삶을 끝내", "모든 걸 끝내", "그만 살고 싶"]
 
 NEEDS = [
-    {"필요": "생활비·돈", "words": ["생활비", "돈", "월세", "알바", "용돈", "빠듯", "빚", "대출", "통장", "가난", "형편", "경제적"],
-     "pick": lambda o: o["category"] == "장학금" and any(k in o["benefit_text"] for k in ["생활", "학업장려", "학습보조"])
-                       or o["id"] == "P01" or (o["category"] == "인턴" and any(k in o["benefit_text"] for k in ["시급", "일 ", "임금", "원"])),
-     "이유": "돈이 바로 들어오는 것(생활비성 장학금·구직 수당·방학 인턴 급여)부터 골랐어요.",
-     "방법": ["학교 장학팀 공지(교내 생활비 장학금은 외부보다 경쟁이 낮은 편)", "대학일자리플러스센터·학생처의 근로장학 자리 문의"]},
+    {"필요": "생활비·돈", "words": ["생활비", "돈", "월세", "알바", "용돈", "빠듯", "빚", "대출", "통장", "가난", "형편", "경제적",
+                                  "병원비", "의료비", "치료비", "진료비", "수술비", "약값", "식비", "교통비", "주거비", "집세", "관리비",
+                                  "공과금", "보증금", "카드값", "생계"],
+     "pick": lambda o: (o["category"] == "장학금" and any(k in o["benefit_text"] for k in ["생활", "학업장려", "학습보조"]))
+                       or o["id"] == "P01" or "생활비" in (o.get("tags") or [])
+                       or (o["category"] == "인턴" and re.search(r"시급|임금|급여|월급|일\s*[\d,]+\s*원|[\d,]+\s*만\s*원", o["benefit_text"])),
+     "이유": "돈이 바로 들어오는 것(생활비성 장학금·구직 수당·급여가 적힌 방학 인턴)부터 골랐어요. 면허·특정 전형 전용 공고는 뺐어요.",
+     "방법": ["학교 장학팀 공지(교내 생활비 장학금은 외부보다 경쟁이 낮은 편)", "대학일자리플러스센터·학생처의 근로장학 자리 문의"],
+     "추가_방법": [(["병원비", "의료비", "치료비", "진료비", "수술비", "약값"],
+                  "병원비가 부담되면 병원 사회복지팀(의료사회복지사)에 진료비 지원 제도를, 주민센터에 긴급복지지원(의료)을 문의")],
+     "특정자격_제외": True},
     {"필요": "등록금", "words": ["등록금", "학비", "학자금"],
      "pick": lambda o: o["category"] == "장학금" and any(k in o["benefit_text"] for k in ["등록금", "학자금", "소득연계"]) or o["id"] == "S01",
      "이유": "등록금을 직접 덜어 주는 장학금만 골랐어요.",
      "방법": ["한국장학재단 국가장학금 신청 기간을 놓치지 않기(1차 신청이 재학생에게 유리)"]},
     {"필요": "취업·경력", "words": ["취업", "취준", "서류", "탈락", "떨어", "경력", "경험", "인턴", "면접", "막막", "스펙", "백수", "졸업"],
-     "pick": lambda o: o["category"] == "인턴" or o["id"] in ("P01", "P02", "P05", "P06", "P07") or "공공기관" in (o.get("tags") or []),
+     "pick": lambda o: o["category"] == "인턴" or o["id"] in ("P01", "P02", "P05", "P06", "P07")
+                       or ("공공기관" in (o.get("tags") or []) and o["category"] != "공모전"),
      "이유": "이력서에 바로 한 줄이 되는 인턴·행정체험과, 취업 연계가 붙은 국비 과정을 골랐어요.",
      "방법": ["대학일자리플러스센터 1:1 취업 상담(자소서 첨삭 포함, 재학생 무료)", "고용24 국민취업지원제도 상담으로 취업지원서비스 받기"]},
     {"필요": "진로 고민", "words": ["진로", "뭘 해야", "뭐 해야", "모르겠", "방향", "적성", "하고 싶은"],
@@ -414,6 +495,16 @@ NEEDS = [
 ]
 
 
+# 한 글자 고민 단어('돈', '빚')는 다른 낱말의 일부('돈까스', '빚다')로 읽지 않게, 앞은 낱말 경계·뒤는 조사·서술어로 이어질 때만 인정한다.
+_SHORT_TAIL = r"(?:[^가-힣]|$|이|가|을|를|은|는|도|만|에|으로|이랑|때문|문제|걱정|벌|없|부족|모으|모아|빌|많|좀|갚|생각|얘기|관리|쓰|써|나가|들)"
+
+
+def _has_word(text: str, w: str) -> bool:
+    if len(w) == 1:
+        return re.search(rf"(?<![가-힣]){w}{_SHORT_TAIL}", text) is not None
+    return w in text
+
+
 def consult(concern: str, profile=None, today: str = "", per_need: int = 3) -> dict:
     """고민 문장을 읽고, 그 고민을 덜어 줄 '지원 가능한' 공고와 공고 밖의 방법을 함께 돌려준다."""
     text = str(concern or "").strip()[:500]
@@ -425,20 +516,21 @@ def consult(concern: str, profile=None, today: str = "", per_need: int = 3) -> d
                 "연락처": ["정신건강 위기상담 109 (24시간, 무료)", "가까운 사람에게 지금 연락해 보기"],
                 "공고": []}
     n = min(max(1, engine._num(per_need, int) or 3), 5)
-    rec = engine.recommend(profile, today=today, top_n=50)
+    rec = engine.recommend(profile, today=today, top_n=None)  # 상한 없이 전부 본 뒤 필요별로 고른다
     rows = {r["id"]: r for r in rec["지원가능"]}
     found = []
     for need in NEEDS:
-        hits = [w for w in need["words"] if w in text]
+        hits = [w for w in need["words"] if _has_word(text, w)]
         if not hits:
             continue
-        picks = [rows[o["id"]] for o in engine.OPPS if o["id"] in rows and need["pick"](o)]
+        picks = [rows[o["id"]] for o in engine.OPPS if o["id"] in rows and need["pick"](o)
+                 and not (need.get("특정자격_제외") and rows[o["id"]].get("특정자격_한정"))]
         picks.sort(key=lambda r: (r["판정"] != "충족", -r["점수"], r["마감"]))
         found.append({"필요": need["필요"], "읽은_말": hits, "고른_이유": need["이유"],
                       "공고": [{"id": r["id"], "분야": r["분야"], "공고명": r["공고명"], "혜택": r.get("혜택", ""),
                                "마감": r["마감"], "D-day": r.get("D-day", ""), "판정": r["판정"], "점수": r["점수"]}
                               for r in picks[:n]],
-                      "공고_밖의_방법": need["방법"]})
+                      "공고_밖의_방법": need["방법"] + [m for ws, m in need.get("추가_방법", []) if any(_has_word(text, w) for w in ws)]})
     if not found:
         return {"기준일": rec["기준일"], "읽은_고민": [], "필요별": [],
                 "되묻기": "어떤 점이 가장 힘드신지 조금만 더 알려 주세요. (예: 돈·생활비 / 취업·경력 / 진로 / 실력·포트폴리오 / 지침)"}

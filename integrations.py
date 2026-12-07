@@ -133,7 +133,7 @@ KAKAO_PER_MIN, KAKAO_PER_DAY = 3, 30
 
 def kakao_memo(opportunity_ids: list[str], profile=None, today: str = "") -> dict:
     """공고 id 목록으로 서버가 직접 브리핑 문구를 만들어 보낸다(임의 문구·임의 링크는 보내지 않는다)."""
-    ids = [str(i) for i in (opportunity_ids or []) if str(i) in engine.BY_ID][:5]
+    ids = list(dict.fromkeys(engine.norm_id(i) for i in (opportunity_ids or []) if i in engine.BY_ID))[:5]
     if not ids:
         return {"상태": "보내지 않음", "안내": "보낼 공고 id가 없거나 모두 없는 id다."}
     text = engine.briefing(ids, profile, today)
