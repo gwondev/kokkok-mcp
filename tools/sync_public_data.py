@@ -8,6 +8,7 @@
 1) 재정경제부 공공기관 채용정보 조회서비스(알리오)  — DATA_GO_KR_KEY
 2) 한국장학재단 학자금지원정보(대학생, 파일데이터 자동 OpenAPI) — DATA_GO_KR_KEY
 3) 고용24 국민내일배움카드 훈련과정 — WORK24_TRAINING_KEY
+4) 온통청년 청년정책(한국고용정보원) — YOUTH_API_KEY
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ STATUS: dict = {"실행시각_KST": dt.datetime.now(KST).isoformat(timespec="sec
 
 
 def _mask(s: str) -> str:
-    for k in ("DATA_GO_KR_KEY", "WORK24_TRAINING_KEY"):
+    for k in ("DATA_GO_KR_KEY", "WORK24_TRAINING_KEY", "YOUTH_API_KEY"):
         v = os.environ.get(k)
         if v:
             s = s.replace(v, "***").replace(urllib.parse.quote(v, safe=""), "***")
@@ -158,9 +159,40 @@ def work24(key: str) -> None:
     STATUS["소스"]["고용24_훈련과정"] = {"전체": len(rows), "마지막응답": last}
 
 
+# ───────── 4) 온통청년 청년정책 ─────────
+def youth(key: str) -> None:
+    url = "https://www.youthcenter.go.kr/go/ythip/getPlcy"
+    rows, last = [], None
+    for page in range(1, 31):  # 최대 3,000건
+        code, body = get(url, {"apiKeyNm": key, "pageNum": page, "pageSize": 100, "rtnType": "json"})
+        j = parse(body)
+        res = j.get("result", {}) if isinstance(j, dict) else {}
+        lst = (res.get("youthPolicyList") if isinstance(res, dict) else None) or []
+        last = {"http": code, "keys": list(j.keys()) if isinstance(j, dict) else type(j).__name__,
+                "msg": _mask(str(j.get("resultMessage") or j.get("resultMsg") or ""))[:200] if isinstance(j, dict) else "",
+                "전체건수": (res.get("pagging") or {}).get("totCount") if isinstance(res, dict) else None}
+        if page == 1:
+            save("youth_page1_raw.json", j)
+        if not lst:
+            break
+        rows.extend(lst)
+        if len(lst) < 100:
+            break
+        time.sleep(0.3)
+    save("youth_policies.json", rows)
+    # 대학생·졸업예정 청년이 지금 신청할 수 있을 법한 것만 따로 표시(검수 후보)
+    def open_now(it: dict) -> bool:
+        ap = str(it.get("aplyYmd") or "")
+        ends = re.findall(r"(\d{8})", ap)
+        return (not ends) or max(ends) >= TODAY.strftime("%Y%m%d")
+    save("youth_open_candidates.json", [it for it in rows if open_now(it)])
+    STATUS["소스"]["온통청년"] = {"전체": len(rows), "신청가능후보": sum(1 for it in rows if open_now(it)), "마지막응답": last}
+
+
 def main() -> int:
     dk, wk = os.environ.get("DATA_GO_KR_KEY", "").strip(), os.environ.get("WORK24_TRAINING_KEY", "").strip()
-    for name, fn, key in (("알리오", alio, dk), ("한국장학재단", kosaf, dk), ("고용24_훈련과정", work24, wk)):
+    yk = os.environ.get("YOUTH_API_KEY", "").strip()
+    for name, fn, key in (("알리오", alio, dk), ("한국장학재단", kosaf, dk), ("고용24_훈련과정", work24, wk), ("온통청년", youth, yk)):
         if not key:
             STATUS["소스"][name] = {"오류": "키 없음"}
             continue
@@ -173,7 +205,7 @@ def main() -> int:
     # 키가 어떤 산출물에도 들어가지 않았는지 확인
     for fn_ in os.listdir(OUT):
         txt = open(os.path.join(OUT, fn_), encoding="utf-8").read()
-        if (dk and dk in txt) or (wk and wk in txt):
+        if any(k and k in txt for k in (dk, wk, yk)):
             print("키 노출 감지 — 산출물 삭제", fn_)
             os.remove(os.path.join(OUT, fn_))
             return 1
