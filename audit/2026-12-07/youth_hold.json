@@ -1,0 +1,273 @@
+[
+ {
+  "id": "Y01",
+  "category": "지원사업",
+  "title": "K-패스(모두의카드) 청년 대중교통비 환급",
+  "organizer": "국토교통부(온통청년 등록)",
+  "url": "https://korea-pass.kr/info/intro.do",
+  "source_checked": "2026-12-07",
+  "deadline": null,
+  "announce": null,
+  "benefit_text": "월 15회 이상 대중교통 이용 시 청년(19~34세) 이용금액 30% 환급(연중)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "전국",
+  "tags": [
+   "생활비",
+   "전공무관"
+  ],
+  "eligibility_text": "청년 : [청년기본법]에 의거하여 만 19 ~ 34세 / 월15회 이상 K-패스 교통카드 사용 시 청년(19~34세) 대중교통비 30% 환급",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 34,
+   "other": "연중 운영(마감 없음). 2026년 '모두의카드'로 개편, K-패스 카드 발급·회원가입 후 이용하면 다음 달 카드사로 환급"
+  },
+  "documents": [
+   {
+    "name": "모두의카드(K-패스) 교통카드",
+    "how": "카드사에서 발급 후 누리집·앱 회원가입"
+   }
+  ],
+  "how_to_apply": "모두의카드(K-패스) 카드 발급 → 누리집/앱 회원가입 → 대중교통 이용 → 익월 카드사로 환급",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ },
+ {
+  "id": "Y02",
+  "category": "지원사업",
+  "title": "K-뉴딜 아카데미 (청년 미취업자 기업 연계 훈련)",
+  "organizer": "고용노동부(고용24)",
+  "url": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260714005400113258",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-31",
+  "announce": null,
+  "benefit_text": "훈련비 전액 + 참여수당 최대 월 50만 원(과정별 모집)",
+  "benefit_max_krw": 500000,
+  "winners": null,
+  "lottery": false,
+  "effort": "form",
+  "region": "전국",
+  "tags": [
+   "교육",
+   "취업",
+   "IT",
+   "전공무관"
+  ],
+  "eligibility_text": "미취업 청년(만 15세 이상~만 34세 이하) * 참여 신청일 현재 고용보험에 가입되어 있지 않은 사람 / 참여수당(최대 월 50만원까지)과 훈련비 전액 지원(자부담 없음)",
+  "conditions": {
+   "age_min": 15,
+   "age_max": 34,
+   "status_allowed": [
+    "졸업예정",
+    "졸업",
+    "휴학",
+    "고졸"
+   ],
+   "unemployed_required": true,
+   "other": "재학생은 제외 — 대학 졸업예정자(4학년 2학기 이상 또는 마지막 학기 등록자)와 장기휴학생만 참여 가능. 과정별 모집 마감은 고용24 각 과정에서 확인. 구직등록 필요, 국비훈련 수강 중이면 불가",
+   "needs_check": "졸업예정이면 4학년 2학기 이상(마지막 학기)인지, 휴학이면 장기휴학인지"
+  },
+  "documents": [
+   {
+    "name": "구직등록",
+    "how": "고용24"
+   }
+  ],
+  "how_to_apply": "고용24에서 'K-뉴딜 아카데미' 검색 → 연계된 기업 과정 모집 페이지에서 수강 신청",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ },
+ {
+  "id": "Y03",
+  "category": "지원사업",
+  "title": "서울 취업날개 — 면접 정장 무료 대여",
+  "organizer": "서울특별시",
+  "url": "https://news.seoul.go.kr/economy/archives/571529",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-31",
+  "announce": null,
+  "benefit_text": "면접 정장 무료 대여(1회 3박 4일, 연 최대 10회)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "서울",
+  "tags": [
+   "취업",
+   "전공무관"
+  ],
+  "eligibility_text": "‘취업날개’는 고교졸업 예정자부터 39세 이하 서울시 거주자라면 누구나 이용할 수 있으며 / 정장은 1회 대여에 3박 4일간, 연간 최대 10회까지 ... 모두 무료로 빌릴 수 있습니다.",
+  "conditions": {
+   "age_max": 39,
+   "region_residence": [
+    "서울"
+   ],
+   "other": "면접 일정 증빙 필요(체험형 인턴·AI·비실시간 영상 면접 포함). 제대군인은 최대 3세 연장"
+  },
+  "documents": [
+   {
+    "name": "면접 증빙(면접 안내 문자·메일 등)",
+    "how": "예약 시 제출"
+   }
+  ],
+  "how_to_apply": "서울시 통합회원 가입 → 서울일자리포털 '취업날개'에서 업체·방문일 예약 → 방문 대여",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ },
+ {
+  "id": "Y04",
+  "category": "지원사업",
+  "title": "부산 드림옷장 — 면접 정장 무료 대여",
+  "organizer": "부산광역시(청년부산잡스)",
+  "url": "https://busanjob.net/yjob/view.do?no=1113",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-31",
+  "announce": null,
+  "benefit_text": "면접 정장 무료 대여(연 7회, 3박 4일) — 11~12월은 예산 범위 내 인원 제한",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "부산",
+  "tags": [
+   "취업",
+   "전공무관"
+  ],
+  "eligibility_text": "만 15세~39세 이하 부산 거주(거소) 청년 (부산 소재 대학 재학생 포함) / 면접정장 무료 대여 ... 연 7회 대여 가능, 대여일로 부터 3박 4일 (연장불가)",
+  "conditions": {
+   "age_min": 15,
+   "age_max": 39,
+   "other": "부산 거주(거소) 또는 부산 소재 대학 재학생. 타 지역 거주자는 부산 소재 기업 면접일 때만. 예산 조기 소진으로 11~12월 이용 인원 제한(선착순). 대학원·모의면접·채용박람회는 불가",
+   "needs_check": "부산 거주이거나 부산 소재 대학 재학생인지(타 지역이면 부산 소재 기업 면접일 때만)"
+  },
+  "documents": [
+   {
+    "name": "부산 거주 확인 서류, 면접 사실 확인 서류, 고용24 구직인증번호",
+    "how": "온라인 예약 시 첨부"
+   }
+  ],
+  "how_to_apply": "고용24 구직신청 → 드림옷장 온라인 예약(서류 첨부) → 승인 후 방문",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문",
+  "in_person_region": [
+   "부산"
+  ]
+ },
+ {
+  "id": "Y05",
+  "category": "지원사업",
+  "title": "광주 남구 청년 자격증 취득 지원(응시료)",
+  "organizer": "광주광역시 남구",
+  "url": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260408005400212626",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-18",
+  "announce": null,
+  "benefit_text": "자격증 응시료 지원(1인 연 2회, 최대 20만 원) — 국가기술자격·어학·한국사",
+  "benefit_max_krw": 200000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "광주",
+  "tags": [
+   "생활비",
+   "취업",
+   "어학",
+   "전공무관"
+  ],
+  "eligibility_text": "공고일 전일부터 신청일까지 광주 남구 거주사실(주민등록 기준)이 확인 가능해야 함 / 자격증 시험 응시료 지원(1인 연 2회, 최대 20만원 한도) ... 국가기술자격증(541종), 어학(16종), 한국사",
+  "conditions": {
+   "region_residence": [
+    "광주"
+   ],
+   "region_local": "광주 남구",
+   "unemployed_required": true,
+   "other": "실제 응시 후 신청(응시 인정 2026.1.1~12.17). 미취업 확인 서류(건강보험자격득실확인서) 필요. 연령은 공고문 확인 필요",
+   "needs_check": "광주 남구에 주민등록이 되어 있는지 / 공고문의 연령 기준"
+  },
+  "documents": [
+   {
+    "name": "응시확인서·성적표, 결제영수증, 주민등록초본, 건강보험자격득실확인서, 통장사본",
+    "how": "남구청 방문 또는 이메일"
+   }
+  ],
+  "how_to_apply": "남구청 일자리정책과 청년정책팀 방문 또는 이메일 신청",
+  "source": "온통청년 청년정책 API(한국고용정보원)"
+ },
+ {
+  "id": "Y06",
+  "category": "지원사업",
+  "title": "서귀포시 취업준비 청년 자격증 등 응시료 지원",
+  "organizer": "제주특별자치도 서귀포시",
+  "url": "https://seogwipo.go.kr/group/selfgoverning/planning/application/intro.htm",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-31",
+  "announce": null,
+  "benefit_text": "응시료 1인 10만 원 범위 내 횟수 제한 없이 지원(예산 소진 시 조기 마감)",
+  "benefit_max_krw": 100000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "제주",
+  "tags": [
+   "생활비",
+   "취업",
+   "전공무관"
+  ],
+  "eligibility_text": "신청일 현재 주민등록 상 주소지가 서귀포시인 미취업 청년(신청일 기준 만 19세 이상 ~ 39세 이하) / 1인당 10만원 범위 내 횟수 제한 없이 지원 가능",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 39,
+   "region_residence": [
+    "제주"
+   ],
+   "region_local": "제주 서귀포시",
+   "unemployed_required": true,
+   "other": "예산 소진 시 조기 마감. 아르바이트 등 근로 중이거나 직장가입자면 불가. 응시일 인정 ~2026.12.31",
+   "needs_check": "서귀포시에 주민등록이 되어 있는지"
+  },
+  "documents": [
+   {
+    "name": "성적표·응시확인서, 영수증, 통장사본, 건강보험자격득실, 사업자등록사실여부, 주민등록초본",
+    "how": "홈페이지 등록 후 이메일 제출"
+   }
+  ],
+  "how_to_apply": "서귀포시 응시료 지원사업 홈페이지 등록 → 서류 이메일 제출",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ },
+ {
+  "id": "Y07",
+  "category": "지원사업",
+  "title": "인천 i-패스 — 청년 대중교통비 환급",
+  "organizer": "인천광역시",
+  "url": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=371",
+  "source_checked": "2026-12-07",
+  "deadline": null,
+  "announce": null,
+  "benefit_text": "대중교통비 30% 정률 환급(청년 39세까지 확대, 모두의카드 연계 자동 환급)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "인천",
+  "tags": [
+   "생활비",
+   "전공무관"
+  ],
+  "eligibility_text": "(인천 i - 패스) 청년 나이 39세까지 확대 지원 / 30% 정률환급액, 모두의 카드 기준금액 초과분 중 큰 금액 자동 환급",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 39,
+   "region_residence": [
+    "인천"
+   ],
+   "other": "연중 운영(마감 없음). 모두의카드(K-패스)로 월 15회 이상 이용 시 자동 환급. K-패스(전국)와 같은 카드로 받음",
+   "needs_check": "인천 거주 여부(원문은 연령·이용 횟수만 표기)"
+  },
+  "documents": [
+   {
+    "name": "모두의카드(K-패스) 교통카드",
+    "how": "카드 발급·회원가입"
+   }
+  ],
+  "how_to_apply": "모두의카드(K-패스) 카드 발급·회원가입 후 이용하면 자동 환급",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ }
+]
