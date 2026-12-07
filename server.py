@@ -623,7 +623,7 @@ async def _wait_job(jid: str) -> JSONResponse:
 async def api_chat(request: Request):
     url = os.environ.get("AGENT_URL")
     key = os.environ.get("AGENT_API_KEY")
-    if not url or not key:
+    if not url or not key or os.environ.get("KOKKOK_NO_EXTERNAL"):
         return JSONResponse({"error": "에이전트 연결 설정이 없어 데모 모드로만 동작합니다."}, status_code=503)
     ip = _client_ip(request)
     if not _allow(ip):

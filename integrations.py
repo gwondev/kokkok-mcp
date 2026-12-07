@@ -81,6 +81,8 @@ _TOKEN: dict = {"v": None, "exp": 0.0}
 
 
 def _kakao_token() -> str | None:
+    if os.environ.get("KOKKOK_NO_EXTERNAL"):  # 외부 전송을 끈 배포: 키가 있어도 보내지 않고 '연결 설정 없음' 안내만
+        return None
     if _TOKEN["v"] and time.time() < _TOKEN["exp"] - 60:
         return _TOKEN["v"]
     kj = _json_env("KAKAO_JSON")  # 시크릿 칸 절약용: {"rest_api_key","refresh_token","client_secret"} 하나로 받기
