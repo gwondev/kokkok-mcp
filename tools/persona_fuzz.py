@@ -26,7 +26,9 @@ def run(n: int = 1200, seed: int = 7) -> int:
         if rnd.random() < 0.5:  # 선택 항목(외국인·장애·병역·과정·4.3 만점)도 섞는다
             p.update({"foreigner": rnd.choice([True, False, None, "네"]), "disabled": rnd.choice([True, False, None, "x"]),
                       "military": rnd.choice(["복무중", "전역", "미필", "면제", None, 3]),
-                      "education": rnd.choice(["대학원", "고졸", None, ""]), "gpa_scale": rnd.choice([4.3, 4.5, None, "abc"])})
+                      "education": rnd.choice(["대학원", "고졸", None, ""]), "gpa_scale": rnd.choice([4.3, 4.5, None, "abc"]),
+                      "wants": rnd.choice([None, ["장학금"], ["인턴", "공모전"], "취업, 생활비", 3, [None, {}]]),
+                      "licenses": rnd.choice([None, ["방사선사"], "간호사", 5]), "veteran": rnd.choice([True, None, "x"])})
         try:
             rp = engine.resolve_profile(p)
             engine.recommend(rp)

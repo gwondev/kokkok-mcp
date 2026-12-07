@@ -26,16 +26,17 @@ INTEREST_WORDS = {
     "IT": ["IT", "개발", "코딩", "프로그래밍", "소프트웨어", "SW", "컴퓨터", "앱", "웹"],
     "데이터": ["데이터", "분석", "통계", "빅데이터"],
     "AI": ["AI", "인공지능", "머신러닝", "딥러닝", "LLM", "에이전트"],
-    "창업": ["창업", "스타트업", "사업"],
-    "디자인": ["디자인", "UX", "UI", "그래픽"],
+    "창업": ["창업", "스타트업", "사업 아이템", "사업아이템", "사업계획"],
+    "디자인": ["디자인", "UX", "UI", "그래픽", "포스터", "일러스트"],
     "영상": ["영상", "유튜브", "숏폼", "UCC", "편집"],
     "글쓰기": ["글쓰기", "에세이", "수필", "작문", "슬로건", "네이밍"],
     "마케팅": ["마케팅", "홍보", "광고", "브랜딩", "SNS"],
-    "정책": ["정책", "아이디어", "제안", "행정"],
+    "정책": ["정책", "행정"],
     "공공기관": ["공기업", "공공기관", "공무원", "공사", "공단"],
     "금융": ["금융", "은행", "증권", "경제", "투자"],
     "환경": ["환경", "기후", "탄소", "ESG", "에너지"],
     "사회공헌": ["봉사", "사회공헌", "나눔", "복지"],
+    "문화": ["문화", "축제", "관광", "공연", "전시", "예술"],
 }
 MAJOR_WORDS = ["컴퓨터공학", "소프트웨어", "전자공학", "전기공학", "정보통신", "기계공학", "산업공학", "화학공학",
                "경영학", "경제학", "회계", "행정학", "법학", "정치외교", "사회복지", "심리학", "국어국문", "영어영문",
@@ -67,6 +68,30 @@ MAJOR_ABBR = {"컴공": "컴퓨터공학", "컴퓨터과": "컴퓨터공학", "�
               "신방": "신문방송", "간호과": "간호학", "통계과": "통계학", "경영": "경영학"}
 
 
+# 찾는 종류(wants): 정렬·노출에만 쓴다(판정과 무관). '취업'은 넓은 목표라 엔진이 약하게 본다.
+WANT_RULES = [
+    ("장학금", r"장학"),
+    ("인턴", r"인턴|체험형|채용|일자리|일경험|연구직|입사"),
+    ("공모전", r"공모전|공모|경진\s*대회|대회|해커톤|콘테스트|챌린지"),
+    ("교육", r"교육(?!학|과|대)|훈련|부트\s*캠프|강의|아카데미|국비\s*과정"),
+    ("대외활동", r"대외\s*활동|서포터즈|기자단|홍보단|봉사\s*활동"),
+    ("지원사업", r"지원\s*사업|청년\s*정책|정책\s*(?:을|도)?\s*(?:받|지원|혜택)|지원금|청년\s*수당|청년\s*혜택"),
+    ("생활비", r"생활비|월세|주거|집세|교통비|병원비|의료비|생계|식비|용돈"),
+    ("자격증", r"자격증|응시료|토익|어학\s*시험|시험\s*비"),
+    ("취업지원", r"면접\s*(?:정장|사진|복장)|정장\s*대여|증명\s*사진|취업\s*지원"),
+    ("취업", r"취업\s*(?:준비|이\s*막막|이\s*어렵|이\s*걱정|이\s*안\s*돼|하고\s*싶)|취준|(?<!연)구직|일\s*(?:구하|찾)"),
+]
+# 부정 표현('부산대 학생은 아니고', '컴공은 아님')의 앞말은 내 정보가 아니므로 지우고 읽는다
+NEG_RE = re.compile(r"[가-힣A-Za-z0-9]+(?:\s+(?:학생|재학생|전공|출신|소속|학과))?\s*(?:은|는|이|가)?\s*"
+                    r"아(?:니고|님|니에요|니예요|니라|닌데|니요|니야|닙니다|니구요)")
+# 학과 이름: '관광경영학과' → '관광경영학'(원문 그대로), '수의예과' → '수의예'. '과'만 붙은 말은 학년·졸업 같은 학적 말이 이어질 때만.
+DEPT_RE = re.compile(r"([가-힣]{2,12}?)(학과|학부|과(?=\s*(?:[1-6]\s*학년|졸업|재학|휴학|학생|전공|출신|이고|이에요|이예요|입니다|이며|$)))")
+DEPT_STOP = {"대학", "학교", "우리", "무슨", "어느", "다른", "같은", "해당", "졸업", "휴학", "재학", "공과", "사범", "인문", "자연"}
+# 사전 전공어 뒤에 이런 말이 붙으면 전공이 아니다('교통비', '금융 공모전', '관광·지역')
+MAJOR_OK_TAIL = re.compile(r"\s*(?:학|공학|과|전공|계열|[1-6]\s*학년|졸업|재학|휴학|학생)|$")
+LICENSE_RE = re.compile(r"([가-힣]{2,8}(?:사|원))\s*(?:면허|자격)(?:증)?\s*(?:을|를|이|가|도)?\s*(?:있|보유|소지|취득|땄|따\s*놨|가지|갖)")
+
+
 def _region_from(text: str, after: str) -> str | None:
     """'광주 사는' / '거주지 광주' / '광주광역시에 살아요' 같은 표현에서 지역을 찾는다."""
     for long, short in REGION_LONG.items():
@@ -79,6 +104,7 @@ def parse_profile(text: str) -> dict:
     t = str(text or "").strip()[:1000]
     # 따옴표·괄호로 인용한 공고명('조선대학교 CSU AI 경진대회')은 내 정보가 아니므로 지우고 읽는다
     t = re.sub(r"[\'\"‘’“”「『][^\'\"‘’“”」』]{2,80}[\'\"‘’“”」』]", " ", t)
+    t = NEG_RE.sub(" ", t)
     flat = t
     for long, short in REGION_LONG.items():
         flat = flat.replace(long, short)
@@ -93,7 +119,7 @@ def parse_profile(text: str) -> dict:
     flat_wo_school = re.sub(rf"[가-힣]*(?:{'|'.join(REGIONS)})[가-힣]*?(?:대학교|대학|대)(?![가-힣])", " ", flat_wo_school)
     flat_wo_school = re.sub(rf"({'|'.join(CITY_REGION)})(?:시|군)?(?=\s|에|에서|살|거주|사는|$|,|\.)",
                             lambda m: CITY_REGION[m.group(1)], flat_wo_school)
-    res = _region_from(flat_wo_school, "살|거주|사는|산다|주소|집") or (
+    res = _region_from(flat_wo_school, "살|거주|사는|산다|주소|집|자취") or (
         re.search(rf"거주(?:지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat_wo_school) or [None, None])[1]
     sch = _region_from(flat_wo_school, "소재|에 있는 대학|대학|대학교|학교|캠퍼스") or (
         re.search(rf"학교\s*(?:소재지)?\s*[:은는]?\s*({'|'.join(REGIONS)})", flat_wo_school) or [None, None])[1]
@@ -206,30 +232,68 @@ def parse_profile(text: str) -> dict:
     for short, full in MAJOR_ABBR.items():
         if short in flat and full not in flat:
             flat = flat.replace(short, full)
-    for mj in MAJOR_WORDS:
-        if mj in flat or (mj.endswith("학") and mj[:-1] + "과" in flat):
-            prof["major"] = mj
-            found.append(f"전공 {mj}")
-            break
-    if "major" not in prof:  # 사전에 없는 학과: '○○학과', '○○과', '○○ 전공', '○○학부'
-        m = re.search(r"([가-힣]{2,10}?)(?:학과|학부|과(?=[\s,.]|$|\d)|\s*전공)", flat)
-        if m and m.group(1) not in ("대학", "학교", "졸업", "휴학", "재학"):
+    dept_span = None
+    for m in DEPT_RE.finditer(flat):  # 학과 이름이 있으면 원문 그대로(축약하지 않음)
+        name = m.group(1)
+        if name in DEPT_STOP or name.endswith("대") or name.endswith("대학"):
+            continue
+        prof["major"] = name + ("학" if m.group(2) in ("학과", "학부") else "")
+        dept_span = m.span()
+        found.append(f"전공 {prof['major']}")
+        break
+    if "major" not in prof:
+        for mj in MAJOR_WORDS:
+            for m in re.finditer(re.escape(mj), flat):
+                if mj.endswith("학") or MAJOR_OK_TAIL.match(flat, m.end()):
+                    prof["major"] = mj
+                    dept_span = m.span()
+                    found.append(f"전공 {mj}")
+                    break
+            if "major" in prof:
+                break
+    if "major" not in prof:  # 사전에 없는 '○○ 전공'
+        m = re.search(r"([가-힣]{2,10})\s*전공", flat)
+        if m and m.group(1) not in DEPT_STOP:
             prof["major"] = m.group(1)
+            dept_span = m.span()
             found.append(f"전공 {m.group(1)}(학과명 그대로)")
-    if re.search(r"미취업|취준|취업\s*준비|구직|백수|무직|퇴사|그만두|그만뒀|그만둬", flat):
+    if re.search(r"미취업|취준|취업\s*(?:준비|이\s*막막|이\s*어렵|이\s*걱정|이\s*안\s*돼)|(?<!연)구직|백수|무직|퇴사|그만두|그만뒀|그만둬", flat):
         prof["unemployed"] = True
         found.append("미취업")
     elif re.search(r"재직|직장인|회사\s*다니|근무\s*중", flat):
         prof["unemployed"] = False
         found.append("재직 중")
-    interests = [k for k, words in INTEREST_WORDS.items() if any(w.lower() in flat.lower() for w in words)]
+    if prof.get("military") == "복무중" and prof.get("status") in (None, "재학"):
+        prof["status"] = "휴학"  # 군 복무 중 대학생은 군휴학(학기 중 재학이 아님)
+        found[:] = [x for x in found if not x.startswith("학적 ")]
+        found.append("학적 휴학(군 복무 중 → 군휴학으로 봄)")
+    lic = [m.group(1) for m in LICENSE_RE.finditer(flat)]
+    if lic:
+        prof["licenses"] = list(dict.fromkeys(lic))
+        found.append("보유 면허·자격 " + "·".join(prof["licenses"]))
+    if re.search(r"보훈\s*대상|국가유공자\s*(?:본인|자녀|유족|이에요|입니다|예요|이고|인데)", flat):
+        prof["veteran"] = True
+        found.append("보훈 대상")
+    # 관심·찾는 종류는 학교·학과 이름과 '청년 정책'·'지원사업' 같은 요청 말을 뺀 문장에서 읽는다
+    itext = flat if dept_span is None else flat[:dept_span[0]] + " " + flat[dept_span[1]:]
+    if hit:
+        itext = itext.replace(hit["matched"], " ")
+    wants = [w for w, rx in WANT_RULES if re.search(rx, itext)]
+    if wants:
+        prof["wants"] = wants
+        found.append("찾는 종류 " + "·".join(wants))
+    itext = re.sub(r"청년\s*정책|정책\s*(?:을|도)?\s*(?:받|지원|혜택)|지원\s*사업|청년\s*지원", " ", itext)
+    interests = [k for k, words in INTEREST_WORDS.items() if any(w.lower() in itext.lower() for w in words)]
     if interests:
         prof["interests"] = interests
         found.append("관심 " + "·".join(interests))
     missing = [label for key, label in (("residence", "거주지"), ("school_region", "학교 소재지"), ("status", "학적"),
                                         ("grade", "학년"), ("age", "나이"), ("major", "전공"), ("gpa", "평점"),
                                         ("unemployed", "취업 여부")) if key not in prof]
-    return {"프로필": prof, "인식": found, "빠진_항목": missing,
+    core_missing = not any(k in prof for k in engine.CORE_KEYS)
+    return {**({"프로필_안내": "학적(재학·휴학·졸업예정 등)·학년·나이·사는 곳·학교·전공을 알려 주면 자격을 판정해 맞는 공고를 골라 드려요. "
+                           "지금은 전국 누구나 볼 수 있는 공고만 최대 3건 보여 드려요."} if core_missing else {}),
+            "프로필": prof, "인식": found, "빠진_항목": missing,
             "안내": "빠진 항목은 판정에서 '확인 필요'로 처리된다. 정확도를 높이려면 빠진 항목을 더 알려 주면 된다." if missing else "판정에 필요한 항목이 모두 있다."}
 
 
@@ -380,7 +444,8 @@ def due_soon(profile=None, within_days: int = 7, today: str = "") -> dict:
     within_days = 7 if wd is None else min(max(0, wd), 90)
     rec = engine.recommend(profile, "", today, None)  # 내부 호출은 상한 없이
     lim = t.date() + timedelta(days=within_days)
-    rows = [r for r in rec["지원가능"] if r["마감"] != "상시" and datetime.fromisoformat(r["마감"]).date() <= lim]
+    rows = sorted((r for r in rec["지원가능"] if not re.search(r"전용 —|대면·지역|전일제", r.get("뒤로_간_이유") or "") and r["마감"] != "상시"
+                   and datetime.fromisoformat(r["마감"]).date() <= lim), key=lambda r: (r["마감"], -r["점수"]))
     return {"기준일": t.date().isoformat(), "기간": f"{within_days}일 이내", "건수": len(rows),
             "공고": [{k: r[k] for k in ("id", "분야", "공고명", "마감", "D-day", "판정", "점수", "링크")} for r in rows],
             "알림_문구": (f"⏰ {within_days}일 안에 마감 {len(rows)}건: " + ", ".join(f"{r['공고명']}({r['D-day']})" for r in rows[:5])) if rows else f"{within_days}일 안에 마감되는 지원 가능 공고가 없다."}
@@ -524,7 +589,8 @@ def consult(concern: str, profile=None, today: str = "", per_need: int = 3) -> d
         if not hits:
             continue
         picks = [rows[o["id"]] for o in engine.OPPS if o["id"] in rows and need["pick"](o)
-                 and not (need.get("특정자격_제외") and rows[o["id"]].get("특정자격_한정"))]
+                 and not (need.get("특정자격_제외") and rows[o["id"]].get("특정자격_한정"))
+                 and not re.search(r"전용 —|대면·지역", rows[o["id"]].get("뒤로_간_이유") or "")]  # 근거 없는 전용 전형·다른 지역 대면 활동은 빼기
         picks.sort(key=lambda r: (r["판정"] != "충족", -r["점수"], r["마감"]))
         found.append({"필요": need["필요"], "읽은_말": hits, "고른_이유": need["이유"],
                       "공고": [{"id": r["id"], "분야": r["분야"], "공고명": r["공고명"], "혜택": r.get("혜택", ""),

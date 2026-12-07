@@ -193,6 +193,18 @@ def resolve_profile(profile: dict | str | None) -> dict:
             base[k] = _bool_or_none(base[k])
     if "military" in base:
         base["military"] = MILITARY_SYN.get(str(base["military"]).replace(" ", "")) if isinstance(base["military"], str) else None
+    if "veteran" in base:
+        base["veteran"] = _bool_or_none(base["veteran"])
+    for k in ("wants", "licenses"):  # 찾는 종류(정렬용)·보유 면허(전용 전형 근거) — 목록이 아니면 쉼표로 나눈다
+        if k in base:
+            v = base[k]
+            if isinstance(v, str):
+                v = [x.strip() for x in re.split(r"[,·/]", v) if x.strip()]
+            v = [str(x).strip() for x in v if isinstance(x, (str, int))] if isinstance(v, (list, tuple, set)) else []
+            if k == "wants":
+                v = [WANT_SYN.get(x, x) for x in v]
+                v = list(dict.fromkeys(x for x in v if x in WANTS))
+            base[k] = [x[:20] for x in v][:10]
     if "education" in base:
         base["education"] = {"대학원": "대학원", "대학원생": "대학원", "석사": "대학원", "박사": "대학원",
                              "고졸": "고졸", "고등학교졸업": "고졸"}.get(str(base["education"] or "").replace(" ", ""))
@@ -249,7 +261,8 @@ MAJOR_FAMILY = [  # 전공 키워드 → 공고 태그(관심 분야). 원문 �
     (("경영", "경제", "회계", "무역", "금융", "관광", "호텔"), {"마케팅", "금융"}),
     (("행정", "정치", "사회복지", "법학", "심리"), {"정책", "공공기관"}),
     (("국어", "국문", "영어", "영문", "일어", "중어", "문예", "사학", "철학", "문헌"), {"글쓰기"}),
-    (("기계", "전기", "산업", "신소재", "재료", "항공", "자동차"), {"공공기관", "IT"}),
+    (("전기",), {"공공기관", "IT", "환경"}),
+    (("기계", "산업", "신소재", "재료", "항공", "자동차"), {"공공기관"}),
 ]
 
 
@@ -558,6 +571,189 @@ def score(o: dict, p: dict, verdict: str) -> dict:
             "혜택": b, "선발": s, "준비": e, "관심": i, "감점": pen}
 
 
+# ---------------------------------------------------------------- 추천 적합도(정렬·노출 규칙 — 판정에는 쓰지 않음)
+# 찾는 종류(wants). '취업'은 넓은 목표라 약하게(관심과 겹칠 때만 앞쪽) 본다.
+WANTS = ["장학금", "인턴", "공모전", "교육", "대외활동", "지원사업", "생활비", "자격증", "취업지원", "취업"]
+WANT_SYN = {"채용": "인턴", "체험형 인턴": "인턴", "일자리": "인턴", "공모": "공모전", "대회": "공모전", "훈련": "교육",
+            "부트캠프": "교육", "서포터즈": "대외활동", "청년정책": "지원사업", "청년 정책": "지원사업", "주거": "생활비",
+            "교통비": "생활비", "월세": "생활비", "응시료": "자격증", "어학": "자격증", "취업 준비": "취업", "구직": "취업"}
+SOFT_WANTS = {"취업"}
+CATEGORY_WANT = {"장학금": "장학금", "인턴": "인턴", "공모전": "공모전", "지원사업": "지원사업"}
+_EDU_RE = re.compile(r"과정|교육|훈련|부트캠프|캠프|아카데미|학업반|수강|프로그램|스터디|준비반")
+_ACT_RE = re.compile(r"서포터즈|기자단|홍보단|홍보대사|프렌즈|멘토|봉사|체험단|크루|대사|버디|메이트|아미")
+_LIVING_RE = re.compile(r"생활|월세|주거|교통|의료|병원|심리상담|문화패스|생계|식비")
+_CERT_RE = re.compile(r"자격증|응시료|토익|어학\s*시험|시험\s*비")
+_JOBAID_RE = re.compile(r"면접|정장|증명사진|취업\s*지원|취업지원|구직")
+# 전일제·구직자 대상(체험형 인턴, 평일 종일 국비 과정, 일경험 등). 방학 단기 행정체험·현장실습은 학생용이라 뺀다.
+_JOB_RE = re.compile(r"내일배움카드\s*(?:발급|소지)|양성\s*과정|KDT|부트캠프|직업\s*훈련|일경험|주\s*5일|전일\s*(?:제|근무)")
+_JOB_TITLE_RE = re.compile(r"국민취업지원|내일배움카드")
+_SHORT_STUDENT_RE = re.compile(r"방학|동계|하계|행정체험|아르바이트|현장실습")
+_LOCAL_RE = re.compile(r"구민|군민|시민|도민|생활권|주민등록|거주\s*여부|주소")
+CORE_KEYS = ("status", "grade", "age", "residence", "school", "major")
+LOOSE = 10  # 관심·전공·찾는 종류 어느 것과도 맞지 않는 묶음
+
+
+def want_match(o: dict, w: str) -> bool:
+    """공고가 찾는 종류(w)에 드는가. 분야(category)와 태그·제목 단어로만 본다(판정과 무관)."""
+    cat, tags, title = o.get("category"), set(o.get("tags") or []), o.get("title", "")
+    other = (o.get("conditions") or {}).get("other") or ""
+    if w in ("장학금", "인턴", "공모전"):
+        return cat == w or (w == "인턴" and re.search(r"인턴|일경험", title) is not None)
+    if w == "지원사업":  # 청년 지원사업·정책: 교내 프로그램과 서포터즈·멘토 같은 대외활동은 뺀다
+        return cat == "지원사업" and not (o.get("conditions") or {}).get("schools") and _ACT_RE.search(title) is None
+    if w == "교육":
+        return cat == "지원사업" and _EDU_RE.search(title) is not None
+    if w == "대외활동":
+        return cat != "공모전" and ("봉사" in tags or _ACT_RE.search(title) is not None)
+    if w == "생활비":
+        return "생활비" in tags or (cat != "공모전" and _LIVING_RE.search(title) is not None)
+    if w == "자격증":
+        return cat != "공모전" and _CERT_RE.search(title) is not None
+    if w == "취업지원":
+        return cat == "지원사업" and ("취업" in tags or _JOBAID_RE.search(title) is not None)
+    if w == "취업":
+        return cat == "인턴" or job_track(o) or ("취업" in tags and cat != "공모전")
+    return False
+
+
+def job_track(o: dict) -> bool:
+    """체험형 인턴·전일제 근무·구직자 대상 국비 과정인가(학기 중 학생에게는 맞지 않는 공고)."""
+    c = o.get("conditions") or {}
+    title = o.get("title", "")
+    if c.get("schools") or (_SHORT_STUDENT_RE.search(title) and not c.get("full_time_required")):
+        return False  # 교내 프로그램(그 학교 학생용)·방학 단기 행정체험·현장실습은 학생 대상
+    return (o.get("category") == "인턴" or bool(c.get("full_time_required")) or _JOB_TITLE_RE.search(title) is not None
+            or _JOB_RE.search(title + " " + (c.get("other") or "")) is not None)
+
+
+def job_ok(p: dict, wants: list) -> bool:
+    """전일제 인턴·구직자 과정을 상위에 보여 줄 프로필인가."""
+    if p.get("military") == "복무중":
+        return False
+    if "인턴" in wants:
+        return True
+    st = p.get("status")
+    if st in ("졸업", "졸업예정", "휴학", "고졸", "수료"):
+        return True
+    if p.get("unemployed") is False:
+        return False
+    if st == "재학":
+        g = p.get("grade")
+        return bool(p.get("unemployed")) and g is not None and g >= 4
+    return bool(p.get("unemployed"))
+
+
+_EXCL_LICENSE = re.compile(r"면허(?:증)?\s*(?:소지|보유)|면허\s*(?:필수|필요|소지자)")
+_EXCL_VETERAN = re.compile(r"보훈\s*(?:대상자?|전형)|국가유공자\s*(?:본인|자녀|유족)?\s*(?:한정|전형|전용|만)")
+
+
+def exclusive_kind(o: dict) -> str | None:
+    """장애인 전형·면허 소지·보훈 대상 전용 공고인가(우선선발·우대·가점 문구는 빼고 본다)."""
+    c = o.get("conditions") or {}
+    if c.get("disability_required"):
+        return "장애인 전형"
+    for seg in re.split(r"[.;]\s*|\s/\s", (c.get("other") or "") + ". " + (c.get("needs_check") or "")):
+        if re.search(r"우선|우대|가점|특별선발", seg):
+            continue
+        if _EXCL_LICENSE.search(seg):
+            return "면허"
+        if _EXCL_VETERAN.search(seg):
+            return "보훈"
+    return None
+
+
+def exclusive_evidence(o: dict, p: dict, kind: str) -> bool:
+    """프로필에 전용 전형 근거가 있는가(장애 여부·보유 면허 이름·보훈 대상)."""
+    if kind == "장애인 전형":
+        return p.get("disabled") is True
+    if kind == "보훈":
+        return p.get("veteran") is True
+    if kind == "면허":
+        txt = ((o.get("conditions") or {}).get("other") or "") + " " + o.get("eligibility_text", "")
+        have = [str(x) for x in (p.get("licenses") or []) + (p.get("certs") or []) if x]
+        return any(len(h) >= 2 and h.replace(" 면허", "") in txt for h in have)
+    return False
+
+
+def local_regions(o: dict) -> set:
+    """특정 시·도에서만 할 수 있는 대면 활동·지역 한정 공고의 시·도 집합(없으면 빈 집합).
+    데이터 in_person_region이 있으면 그것, 없으면 거주 조건 없이 '확인할 점'에 구민·생활권 같은 지역 한정이 적힌 공고의 지역 표기."""
+    v = o.get("in_person_region")
+    if v:
+        return {_norm_region(x) for x in v}
+    c = o.get("conditions") or {}
+    reg = (o.get("region") or "").strip()
+    if c.get("region_residence") or not reg or reg.startswith("전국"):
+        return set()
+    if "출신" in reg:  # '부산·울산·경남(출신 고교)'처럼 출신 지역 한정
+        return {_norm_region(x) for x in re.split(r"[·,\s]", reg.split("(")[0]) if x}
+    if _LOCAL_RE.search(c.get("needs_check") or "") or re.search(r"도내|관내|구내|군내", o.get("title", "")):
+        return {_norm_region(re.split(r"[\s(·]", reg)[0])}
+    return set()
+
+
+def _nationwide(o: dict) -> bool:
+    c = o.get("conditions") or {}
+    return not (c.get("region_residence") or c.get("region_school") or c.get("schools") or c.get("region_local")
+                or local_regions(o)) and (o.get("region") or "전국").startswith("전국")
+
+
+def _fit(o: dict, p: dict, wants: list, empty: bool) -> dict:
+    """정렬 묶음(rank)과 뒤로 보내는 이유(back). rank가 작을수록 앞: 0 전용 전형 근거 있음 · 1~3 찾는 종류 일치(관심 직접·전공 계열·그 밖)
+    · 4~5 넓은 목표 '취업' 일치+관심 · 6 관심(직접 말한 것) · 7 '취업'만 · 8 전공 계열 · 9 '공공기관' 같은 넓은 관심 · 10 무관."""
+    tags = set(o.get("tags") or [])
+    explicit = set(p.get("interests") or [])
+    major = major_tags(p.get("major"))
+    int_exp = bool((tags & explicit) - BROAD_TAGS)
+    int_maj = bool((tags & major) - BROAD_TAGS)
+    strong = [w for w in wants if w not in SOFT_WANTS and want_match(o, w)]
+    soft = any(w in SOFT_WANTS and want_match(o, w) for w in wants)
+    kind = exclusive_kind(o)
+    evid = bool(kind) and exclusive_evidence(o, p, kind)
+    if evid:
+        rank = 0
+    elif strong and int_exp:
+        rank = 1
+    elif strong and int_maj:
+        rank = 2
+    elif strong:
+        rank = 3
+    elif soft and int_exp:
+        rank = 4
+    elif soft and int_maj:
+        rank = 5
+    elif int_exp:
+        rank = 6
+    elif soft:
+        rank = 7
+    elif int_maj:
+        rank = 8
+    elif tags & explicit & BROAD_TAGS:
+        rank = 9
+    else:
+        rank = LOOSE
+    if any(w not in SOFT_WANTS for w in wants) and not strong and rank > 0:
+        rank = max(rank, 4)  # 찾는 종류가 있으면 다른 분야는 뒤 묶음(관심 일치여도)
+    back = None
+    loc = local_regions(o)
+    res = _norm_region(p.get("residence"))
+    if kind and not evid:
+        back = f"{kind} 전용 — 프로필에 해당 근거가 없어 기본 목록에서 뺌"
+    elif job_track(o) and not job_ok(p, wants) and not evid:
+        why = ("군 복무 중" if p.get("military") == "복무중" else "재직 중" if p.get("unemployed") is False
+               else f"재학 {p.get('grade')}학년" if p.get("status") == "재학" and p.get("grade") else "학적·취업 여부 정보 없음"
+               if p.get("status") is None else "재학 중")
+        back = f"전일제 인턴·구직자 과정 — {why}이라 기본 목록에서 뺌(인턴·채용을 찾는다고 하면 보여 줌)"
+    elif loc and (p.get("military") == "복무중" or not ({res, _norm_region(p.get("school_region"))} & loc)):
+        back = (f"{'·'.join(sorted(x for x in loc if x))}에서 하는 대면·지역 활동 — "
+                + ("군 복무 중" if p.get("military") == "복무중" else f"거주지({res or '모름'})와 달라") + " 기본 목록에서 뺌")
+    elif empty and not _nationwide(o):
+        back = "프로필이 비어 있어 전국 대상 공고만 먼저 보여 줌"
+    elif empty and wants and not (strong or soft):
+        back = "프로필이 비어 있어 찾는 종류와 맞는 공고만 먼저 보여 줌"
+    return {"rank": rank, "wm": len(strong), "want": bool(strong) or soft, "strong": strong, "back": back}
+
+
 def _brief(o: dict, today: datetime) -> dict:
     dl = _deadline(o)
     dday = None if dl is None else (dl.date() - today.date()).days
@@ -573,10 +769,16 @@ def _cut(x: str, n: int) -> str:
 
 
 def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10, exclude_ids=None, keyword: str = "",
-              detail: bool = False) -> dict:
+              detail: bool = False, show_all: bool = False) -> dict:
     p = resolve_profile(profile)
     t = _today(today)
     cut = deadline_cutoff(today)
+    category = category if isinstance(category, str) else ""
+    keyword = keyword if isinstance(keyword, str) else ""
+    wants = list(p.get("wants") or [])
+    if CATEGORY_WANT.get(category) and CATEGORY_WANT[category] not in wants:
+        wants.append(CATEGORY_WANT[category])  # 분야를 직접 고르면 그 분야를 찾는 것으로 본다(인턴이면 전일제 제한도 풂)
+    empty = not any(p.get(k) is not None for k in CORE_KEYS)
     ex = {norm_id(x) for x in (exclude_ids or []) if not isinstance(x, (dict, list))} if isinstance(exclude_ids, (list, tuple, set)) else set()
     ok, need, no = [], [], []
     hidden_school = 0
@@ -595,51 +797,104 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
             continue  # 마감일이 지났거나, 마감 당일 마감 시각(KST)이 지난 공고
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
+        fit = _fit(o, p, wants, empty)
         row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"], "관심일치": sc["관심"] == 20,
-               "특정자격_한정": ch["판정"] == "확인 필요" and special_track(ch["조건별"]), "_넓은일치": sc["관심"] == 12,
+               "요청일치": fit["want"], "정렬_묶음": fit["rank"],
+               "특정자격_한정": ch["판정"] == "확인 필요" and special_track(ch["조건별"]),
+               "_rank": fit["rank"], "_wm": fit["wm"], "_strong": fit["strong"], "_back": fit["back"],
                "근거_원문": ch["근거_원문"] if detail else _cut(ch["근거_원문"], 140),
                "조건별": ch["조건별"] if detail else [i for i in ch["조건별"] if i["판정"] != "충족"]}
         (ok if ch["판정"] == "충족" else need if ch["판정"] == "확인 필요" else no).append(row)
 
     def key(r):
         d = r["마감"] if r["마감"] != "상시" else "9999"
-        grp = 0 if r["관심일치"] else 1 if r["_넓은일치"] else 2
-        return (grp, 1 if r["특정자격_한정"] else 0, d, -r["점수"], r["공고명"])
+        return (r["_rank"], -r["_wm"], 1 if r["특정자격_한정"] else 0, -r["점수"], d, r["공고명"])
 
-    allrows = sorted(ok + need, key=key)
-    if top_n is None:  # 내부 호출(캘린더·상담·임박 알림)은 상한 없이 전부
-        cand = allrows
+    n = None if top_n is None else min(max(1, _num(top_n, int) or 6), 50)
+    front, back = [], []
+    loose = 0  # 관심·전공·요청 어느 것과도 맞지 않는 공고 수(상위 노출 제한)
+    cap = 2 if n is None or n <= 6 else max(2, n // 3)
+    for r in sorted(ok + need, key=key):
+        if r["_back"] is None and r["_rank"] >= 9:  # 무관 + '공공기관' 같은 넓은 태그만 맞은 공고
+            loose += 1
+            if loose > cap:
+                r["_back"] = f"관심·전공·찾는 종류와 맞지 않는 공고 — 상위 노출은 {cap}건까지"
+        if r["_back"] is None and empty and len(front) >= 3:
+            r["_back"] = "프로필이 비어 있어 최대 3건만 먼저 보여 줌"
+        (back if r["_back"] else front).append(r)
+    for r in front + back:
+        r["기본목록"] = r["_back"] is None
+        if r["_back"]:
+            r["뒤로_간_이유"] = r["_back"]
+    if top_n is None or show_all or keyword:  # 내부 호출(캘린더·상담·임박 알림)·show_all·검색어는 뒤로 보낸 공고까지 전부(기본 목록 먼저)
+        allrows = front + back
+        cand = allrows if top_n is None else allrows[:n]
     else:
-        n = _num(top_n, int) or 6
-        n = min(max(1, n), 50)
-        cand = allrows[:n]
+        cand = front[:n]
+        sw = [w for w in wants if w not in SOFT_WANTS]
+        if len(sw) >= 2:  # 찾는 종류가 여럿이면 종류마다 최소 자리(최대 2건)를 먼저 잡는다(예: 공모전이랑 장학금)
+            per = max(1, min(2, n // len(sw)))
+            keep = []
+            for w in sw:
+                keep += [r["id"] for r in front if w in r["_strong"] and r["id"] not in keep][:per]
+            keep = keep[:n]
+            keep += [r["id"] for r in front if r["id"] not in keep][: n - len(keep)]
+            cand = [r for r in front if r["id"] in set(keep)]
+    shown = {r["id"] for r in cand}
+    more = [{"id": r["id"], "분야": r["분야"], "공고명": r["공고명"], "판정": r["판정"], "마감": r["마감"], "뒤로_간_이유": r["_back"]}
+            for r in back if r["id"] not in shown]
+    sw = [w for w in wants if w not in SOFT_WANTS]
+    fit_n = sum(1 for r in front if (r["_strong"] if sw else r["_rank"] < LOOSE))
+    label = "·".join(w for w in wants if w not in SOFT_WANTS) or "·".join(p.get("interests") or []) or ""
+    guide = ""
+    if not cand:
+        guide = (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
+                 else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")
+    elif n is not None and not empty and fit_n < n:
+        guide = ((f"조건에 맞는 {label + ' ' if label else ''}공고가 지금은 {fit_n}건뿐이에요." if fit_n
+                  else f"조건에 맞는 {label + ' ' if label else ''}공고가 지금은 없어요.")
+                 + ("" if label else " 관심 분야나 찾는 종류(장학금·공모전·인턴·교육 등)를 알려 주면 더 맞게 골라요.")
+                 + (f" 관심과 거리가 있거나 조건이 맞지 않을 수 있는 공고 {len(more)}건은 '더_보기_목록'에 두었어요." if more else ""))
+    if "지원사업" in wants and not empty:
+        guide = (guide + " " if guide else "") + "지역 청년정책은 youth_policy_search(온통청년)로 더 찾아볼 수 있어요."
     excl = [{"id": r["id"], "공고명": r["공고명"],
              "사유": next((i for i in r["조건별"] if i["판정"] == "불충족"), None)} for r in sorted(no, key=key)][: (999 if detail else 5)]
     for r in ok + need + no:
-        r.pop("_넓은일치", None)
+        for k in ("_rank", "_wm", "_strong", "_back"):
+            r.pop(k, None)
+    profile_guide = ("" if not empty else
+                     "프로필 정보가 없어 자격 조건을 판정하지 못했어요. 학적(재학·휴학·졸업예정 등)·학년·나이·사는 곳·학교·전공을 알려 주면 "
+                     "바로 판정해서 맞는 공고를 골라 드려요. 그전까지는 " + (f"{label} 중 " if label else "")
+                     + "전국 누구나 볼 수 있는 공고만 최대 3건 보여 드려요.")
     return {
+        **({"프로필_안내": profile_guide} if empty else {}),
         "기준일": t.date().isoformat(), "모드": today_mode(today),
         **({"기준시각": cut.strftime("%Y-%m-%d %H:%M") + " KST(마감 당일 이 시각 이후 마감 공고 제외)"} if cut is not None else {}),
-        "안내": ("" if cand else (f"'{category}' 분야는 지금 조건에 맞는 열린 공고가 없어요. 다른 분야나 전체로 다시 찾아볼 수 있어요." if category
-                 else "지금 조건에 맞는 열린 공고가 없어요. 제외 사유를 보면 어떤 조건이 걸렸는지 알 수 있어요.")),
+        "안내": guide,
         "데이터": DATA_NOTE,
         "학교_안내": school_note(p, hidden_school),
-        "프로필_안내": ("" if any(p.get(k) is not None for k in ("status", "grade", "age", "residence", "school", "major"))
-                    else "프로필 정보가 없어 자격 조건을 판정하지 못하고 모두 '확인 필요'로 두었어요. 학적·학년·나이·사는 곳·학교·전공을 알려 주면 바로 판정해요."),
+        **({} if empty else {"프로필_안내": ""}),
         "프로필": p, "지원가능": cand,
         "제외": excl,
         "집계": {"충족": len(ok), "확인필요": len(need), "불충족": len(no), "지원가능_전체": len(ok) + len(need),
                 "이번_결과": len(cand), "이번_결과_충족": sum(r["판정"] == "충족" for r in cand),
                 "이번_결과_확인필요": sum(r["판정"] == "확인 필요" for r in cand),
-                "남은_지원가능": max(0, len(ok) + len(need) - len(cand))},
-        "더_보기": "남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다." if len(ok) + len(need) > len(cand) else "",
+                "남은_지원가능": max(0, len(ok) + len(need) - len(cand)), "뒤로_보낸": len(back)},
+        "더_보기": ("남은 공고는 exclude_ids에 이번 결과 id를 넣어 다시 부르거나 top_n을 늘려 본다. "
+                  "'더_보기_목록'의 공고(전용 전형·전일제·다른 지역 대면 활동·관심 무관)까지 보려면 show_all=true."
+                  if len(ok) + len(need) > len(cand) else ""),
+        "더_보기_목록": more if detail else more[:5],
         "정렬규칙": SORT_RULE,
     }
 
 
-SORT_RULE = ("관심 분야·전공과 맞는 공고 먼저('공공기관'처럼 넓은 태그만 맞은 공고는 그다음) → 같은 묶음 안에서 "
-             "특정 전형·자격 전용 조건(장애인 전형·면허·자격증·공인영어·추천·특정 학년 등)으로 '확인 필요'인 공고는 뒤로 → "
-             "마감 빠른 순 → 점수 높은 순 → 공고명")
+SORT_RULE = ("① 찾는 종류(wants: 장학금·인턴·공모전·교육·대외활동·지원사업·생활비·자격증·취업지원)와 맞는 공고 먼저, 그 안에서 관심 분야·전공과 "
+             "맞는 공고 먼저 → ② 관심 분야(직접 말한 것) → ③ 전공 계열 → ④ 그 밖. 장애인 전형·면허·보훈 대상 전용 공고는 프로필에 근거가 "
+             "있으면 맨 앞, 없으면 기본 목록에서 뺌. 전일제 인턴·구직자 과정은 인턴·채용을 찾거나 졸업(예정)·휴학·고졸·수료·미취업일 때만 "
+             "기본 목록(재학 1~3학년·재직·군 복무 중이면 뺌). 특정 시·도에서 하는 대면·지역 활동은 거주 시·도가 다르면 뺌. "
+             "관심·전공·찾는 종류와 맞지 않는 공고는 상위 6건 중 2건까지만(빈자리는 채우지 않고 '안내'로 알림). "
+             "같은 묶음 안에서는 특정 전형·자격 조건으로 '확인 필요'인 공고를 뒤로 → 마감 빠른 순 → 점수 높은 순 → 공고명. "
+             "뺀 공고는 '더_보기_목록'(이유 포함), show_all=true면 함께 보여 줌")
 
 
 def deadline_cutoff(today) -> datetime | None:

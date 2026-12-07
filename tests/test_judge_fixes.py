@@ -57,7 +57,7 @@ def test_internal_calls_are_not_capped():
     assert "S01" in picks
     cal = F.calendar_items("A")
     assert len(cal["일정"]) == cal["집계"]["지원가능_전체"] > 50
-    assert len(E.recommend("A", top_n=999)["지원가능"]) == 50  # 외부 호출 상한은 그대로
+    assert len(E.recommend("A", top_n=999, show_all=True)["지원가능"]) == 50  # 외부 호출 상한은 그대로
 
 
 # 3. 정렬
@@ -76,11 +76,13 @@ def test_broad_tag_only_weakens_interest():
 
 
 def test_special_track_goes_behind_in_same_group():
-    rows = E.recommend("A", top_n=None)["지원가능"]
-    grp = [r for r in rows if not r["관심일치"]]
-    flags = [r["특정자격_한정"] for r in rows if r["관심일치"]]
-    assert flags == sorted(flags)  # 같은 묶음에서 특정 전형·자격 전용 △는 뒤
-    assert any(r["id"] == "I11" and r["특정자격_한정"] for r in grp)
+    rows = E.recommend("A", top_n=50)["지원가능"]
+    for g in {r["정렬_묶음"] for r in rows}:
+        flags = [r["특정자격_한정"] for r in rows if r["정렬_묶음"] == g]
+        assert flags == sorted(flags)  # 같은 묶음에서 특정 전형·자격 전용 △는 뒤
+    every = E.recommend("A", top_n=None)["지원가능"]
+    assert any(r["id"] == "I11" and r["특정자격_한정"] for r in every)  # 면허 전용은 기본 목록에서 빠지지만 전체 판정에는 남음
+    assert "I11" not in {r["id"] for r in rows}
 
 
 # 4. 고민 상담

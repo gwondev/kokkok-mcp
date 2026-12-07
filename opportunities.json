@@ -639,6 +639,7 @@
   "lottery": false,
   "effort": "interview",
   "region": "전국",
+  "in_person_region": ["서울", "경기", "인천"],
   "tags": [
    "IT",
    "전공무관"
@@ -3818,6 +3819,7 @@
   "lottery": false,
   "effort": "document",
   "region": "경남",
+  "in_person_region": ["경남", "부산", "울산"],
   "tags": [
    "글쓰기",
    "영상",
@@ -4046,6 +4048,7 @@
   "lottery": false,
   "effort": "form",
   "region": "대구",
+  "in_person_region": ["대구", "경북"],
   "tags": [
    "창업",
    "AI",
@@ -4349,6 +4352,7 @@
   "lottery": false,
   "effort": "interview",
   "region": "전국",
+  "in_person_region": ["서울", "경기", "인천"],
   "tags": [
    "생활비",
    "봉사",

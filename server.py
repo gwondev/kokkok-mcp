@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.6"
+VERSION = "1.7"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -138,15 +138,19 @@ PROFILE_DOC = (
     "school_region(학교 소재 시·도), status('재학'|'휴학'|'수료'|'졸업예정'|'졸업'|'고졸' — 고졸은 고등학교 졸업·대학 미진학), grade(학년 숫자), age(만 나이), major(전공), "
     "gpa(4.5 만점 평점, gpa_scale 4.3을 함께 주면 4.5 만점으로 환산), unemployed(미취업 여부 true/false), interests(관심 분야 목록: IT, 데이터, AI, 창업, 디자인, 영상, 글쓰기, "
     "마케팅, 정책, 공공기관, 금융, 환경, 사회공헌). 선택 항목(사용자가 말한 경우에만): education('대학원'|'고졸'), foreigner(외국인 여부 true/false), "
-    "disabled(장애 여부 true/false), military('복무중'|'전역'|'미필'|'면제'). 값이 없는 항목은 '확인 필요'로 판정되고, 선택 항목이 없으면 추측하지 않는다."
+    "disabled(장애 여부 true/false), military('복무중'|'전역'|'미필'|'면제'), licenses(보유 면허·자격 이름 목록, 예 ['방사선사']), veteran(보훈 대상 true). "
+    "wants(찾는 종류 목록 — 정렬·노출에만 쓰고 판정에는 쓰지 않음: 장학금, 인턴, 공모전, 교육, 대외활동, 지원사업, 생활비, 자격증, 취업지원, 취업). "
+    "값이 없는 항목은 '확인 필요'로 판정되고, 선택 항목이 없으면 추측하지 않는다."
 )
 
 
 @mcp.tool(title="맞춤 공고 추천", annotations=ToolAnnotations(title="맞춤 공고 추천", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
           description=(
     "사용자 프로필에 맞는 공고를 추천한다. 모든 공고의 자격 조건을 규칙 코드로 판정(충족/확인 필요/불충족)하고 "
-    "콕 점수(100점 고정 산식)를 계산해 관심 분야·전공과 맞는 공고 먼저('공공기관'처럼 넓은 태그만 맞은 공고는 그다음), 같은 묶음 안에서는 "
-    "특정 전형·자격 전용 조건(장애인 전형·면허·자격증·공인영어·추천·특정 학년 등)으로 '확인 필요'인 공고를 뒤로, 그다음 마감 빠른 순→점수 순으로 돌려준다. "
+    "콕 점수(100점 고정 산식)를 계산해 찾는 종류(wants)와 맞는 공고 먼저, 그다음 관심 분야(직접 말한 것)·전공 계열 순으로 돌려준다. "
+    "장애인 전형·면허·보훈 전용 공고는 근거가 없으면, 전일제 인턴·구직자 과정은 재학 1~3학년·재직·군 복무 중이면, 다른 시·도의 대면·지역 활동은 "
+    "기본 목록에서 빼서 '더_보기_목록'(이유 포함)에 두고, 관심·전공·찾는 종류와 무관한 공고는 상위 6건 중 2건까지만 넣는다(빈자리는 채우지 않고 '안내'로 알림). "
+    "같은 묶음 안에서는 특정 자격 조건으로 '확인 필요'인 공고를 뒤로, 그다음 점수 높은 순→마감 빠른 순. 프로필이 비어 있으면 '프로필_안내'를 먼저 주고 전국 공고만 최대 3건. "
     "불충족 공고는 '제외'에 첫 불충족 사유와 함께 담긴다. 추천·지원 가능 공고 조회 요청에 사용한다. "
     + PROFILE_DOC +
     " intro: 사용자 자기소개 문장(선택, 500자까지). profile이 비어 있을 때 자기소개 문장을 그대로 intro로 넘기면 parse_profile과 같은 규칙으로 "
@@ -154,13 +158,15 @@ PROFILE_DOC = (
     "category: '공모전'|'장학금'|'인턴'|'지원사업'|''(전체). today: 'YYYY-MM-DD'(비우면 기본 기준일 = 데모 기준일 2026-12-08과 오늘 KST 중 늦은 날, 형식이 틀리면 기본 기준일). "
     "'YYYY-MM-DDTHH:MM'처럼 시각을 주거나 today를 비워 실제 오늘이 기준일이면, 마감 당일 마감 시각(KST)이 지난 공고도 뺀다. top_n: 최대 개수(기본 6, 최대 50). exclude_ids: 결과에서 뺄 공고 id 목록. "
     "keyword: 제목·주최·태그 검색어(선택). 결과는 간결형(충족 조건 생략, 원문 140자, 제외 상위 5건)이며 '집계'에 전체 건수와 이번 결과의 충족·확인 필요 수가 있다. "
-    "detail=true면 모든 조건과 전체 제외 목록을 준다."
+    "detail=true면 모든 조건과 전체 제외 목록을 준다. show_all=true면 기본 목록에서 뺀 공고('더_보기_목록')까지 순서대로 함께 준다."
 ))
 @_lenient
 def recommend(profile: Any = None, category: str = "", today: str = "", top_n: Any = 6,
-              exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False, intro: str = "") -> dict:
+              exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False, intro: str = "",
+              show_all: bool = False) -> dict:
     prof, info = _profile_with_intro(profile, intro)
-    r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail)
+    r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail,
+                         show_all is True or str(show_all).strip().lower() in ("true", "1", "yes"))
     return {**r, **({"자기소개_해석": info} if info else {})}
 
 
@@ -176,7 +182,8 @@ def _profile_with_intro(profile, intro: str):
     if not _empty_profile(profile):
         return profile, {"안내": "profile이 함께 와서 profile을 썼어요(intro는 해석하지 않음)."}
     pp = features.parse_profile(intro)
-    return pp["프로필"], {"프로필": pp["프로필"], "인식": pp["인식"], "빠진_항목": pp["빠진_항목"], "프로필_안내": pp["안내"]}
+    return pp["프로필"], {"프로필": pp["프로필"], "인식": pp["인식"], "빠진_항목": pp["빠진_항목"],
+                          "프로필_안내": pp.get("프로필_안내") or pp["안내"]}
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
