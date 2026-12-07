@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "2.1"
+VERSION = "1.7"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
