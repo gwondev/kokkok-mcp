@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.11"
+VERSION = "1.12"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -256,6 +256,36 @@ def _render_reco(r: dict, prof: dict | None) -> str:
     return "\n".join(L)
 
 
+
+def _render_consult(r: dict) -> str:
+    """consult_concern 결과를 정해진 모양의 글로(같은 결과 = 같은 답변)."""
+    if r.get("위기_안내") is True:
+        return "\n".join([str(r.get("안내", ""))] + [f"📞 {c}" for c in r.get("연락처") or []])
+    if r.get("오류"):
+        return str(r["오류"])
+    L = [f"🔎 콕콕 · 기준일 {r.get('기준일', '')} · 고민 상담"]
+    p = r.get("프로필") if isinstance(r.get("프로필"), dict) else {}
+    parts = [p.get("school"), f"{p['grade']}학년" if p.get("grade") else None, p.get("status"),
+             f"만 {p['age']}세" if p.get("age") else None, f"{p['residence']} 거주" if p.get("residence") else None,
+             p.get("major"), " · ".join(p.get("interests") or []) or None]
+    parts = [x for x in parts if x]
+    if parts:
+        L.append("👤 알아들은 정보: " + " · ".join(parts))
+    for blk in r.get("필요별") or []:
+        L.append(f"💭 읽은 고민: {blk.get('필요', '')} (읽은 말: {', '.join(blk.get('읽은_말') or [])})")
+        if blk.get("고른_이유"):
+            L.append(str(blk["고른_이유"]))
+        items = blk.get("공고") or []
+        L.append(f"📌 지원 가능 {len(items)}건 (자격 판정을 통과한 공고만)")
+        for i, x in enumerate(items, 1):
+            mm = str(x.get("마감") or "")[5:10].replace("-", "/")
+            L.append(f"{i}. {x.get('점수')}점 {x.get('공고명')} ({x.get('분야', '')}) — {_cut(x.get('혜택'), 40)} · {x.get('D-day', '')} (마감 {mm}) · {x.get('판정', '')}")
+        for m in blk.get("공고_밖의_방법") or []:
+            L.append(f"   ➕ {m}")
+    L.append('💬 이렇게 말해 보세요: "1번 나 돼?" · "1번 서류 뭐 필요해?" · "1번 마감 넣어 줘"')
+    return "\n".join(L)
+
+
 def _empty_profile(p) -> bool:
     return p is None or p == {} or p == [] or (isinstance(p, str) and not p.strip())
 
@@ -434,7 +464,7 @@ def parse_profile(text: str) -> dict:
 def consult_concern(concern: str, profile: Any = None, today: str = "", per_need: Any = 3, intro: str = "") -> dict:
     prof, info = _profile_with_intro(profile, intro)
     r = features.consult(concern, prof, today, per_need)
-    return {**r, **({"자기소개_해석": info} if info else {})}
+    return {"표시용_답변": _render_consult(r), **r, **({"자기소개_해석": info} if info else {})}
 
 
 @mcp.tool(title="내 일정 말로 넣기", annotations=ToolAnnotations(title="내 일정 말로 넣기", **RO),

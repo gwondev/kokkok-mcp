@@ -57,3 +57,11 @@ def test_rendered_answer_identical():
             if "profile" in n:
                 continue
             assert asyncio.run(server.recommend(intro=intro, **n))["표시용_답변"] == a, (intro, n)
+
+
+def test_consult_rendered_and_crisis():
+    a = asyncio.run(server.consult_concern(concern="취업이 막막해요", intro=INTROS[5]))["표시용_답변"]
+    assert a == asyncio.run(server.consult_concern(concern="취업이 막막해요", intro=INTROS[5]))["표시용_답변"]
+    assert "True" not in a and "📌" in a
+    c = asyncio.run(server.consult_concern(concern="죽고 싶어요"))["표시용_답변"]
+    assert "109" in c and "True" not in c
