@@ -1,0 +1,35 @@
+{
+ "rec_video": "assets/raw3.webm",
+ "rec_marks": "assets/marks3.json",
+ "broll": "assets/broll.webm",
+ "kakao_img": "assets/kakao_card.png",
+ "n_opps": 139,
+ "ver": "v1.7",
+ "survey_line": "실제 청년 사용자",
+ "hl": {
+  "sum": [
+   0.255,
+   0.21,
+   0.49,
+   0.36
+  ],
+  "cond": [
+   0.25,
+   0.32,
+   0.5,
+   0.12
+  ],
+  "src": [
+   0.25,
+   0.45,
+   0.5,
+   0.1
+  ],
+  "sc": [
+   0.25,
+   0.56,
+   0.5,
+   0.1
+  ]
+ }
+}
