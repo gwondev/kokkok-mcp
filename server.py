@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import os
 import time
 import uuid
@@ -208,6 +209,9 @@ def recommend(profile: Any = None, category: str = "", today: str = "", top_n: A
         top_n = 6  # 자기소개로 처음 추천할 때는 개수를 고정(더 보기는 show_all)
     r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail,
                          show_all is True or str(show_all).strip().lower() in ("true", "1", "yes"))
+    miss = _missing_specific(intro, prof)
+    if miss:
+        r = {**r, "안내": (miss + " " + str(r.get("안내") or "")).strip()}
     out = {**r, **({"자기소개_해석": info} if info else {})}
     if not detail and not (show_all is True or str(show_all).strip().lower() in ("true", "1", "yes")):
         out = {"표시용_답변": _render_reco(r, prof if isinstance(prof, dict) else (info or {}).get("프로필")), **out}
@@ -284,6 +288,43 @@ def _render_consult(r: dict) -> str:
             L.append(f"   ➕ {m}")
     L.append('💬 이렇게 말해 보세요: "1번 나 돼?" · "1번 서류 뭐 필요해?" · "1번 마감 넣어 줘"')
     return "\n".join(L)
+
+
+_WANT_WORDS = ("인턴", "장학금", "공모전", "대외활동", "지원사업", "지원금", "교육")
+_Q_STOP = {"체험형", "청년", "대학생", "교내", "교외", "국가", "근로", "공공기관", "기업", "관련", "분야", "쪽", "위주", "같은", "다른", "모든", "아무",
+           "방학", "동계", "하계", "단기", "장기", "유급", "무급", "지역", "전국", "국내", "해외", "온라인", "이번", "요즘", "지금", "올해", "내년"}
+_Q_TAIL = ("요", "고", "서", "데", "는", "은", "이", "가", "을", "를", "에", "도", "만", "랑", "와", "과", "나", "의", "로", "한", "할", "된", "던", "게", "지", "면", "다", "줘")
+_CORPUS = None
+
+
+def _missing_specific(intro: str, prof) -> str:
+    """'병원 인턴'처럼 찾는 종류 앞에 붙은 세부 말이 공고 데이터 어디에도 없으면, 그 사실을 먼저 알린다(추천·순서는 바꾸지 않음)."""
+    global _CORPUS
+    t = str(intro or "")
+    if not t.strip():
+        return ""
+    if _CORPUS is None:
+        _CORPUS = {}
+        for o in engine.OPPS:
+            _CORPUS[o.get("category", "")] = _CORPUS.get(o.get("category", ""), "") + json.dumps(o, ensure_ascii=False)
+    p = prof if isinstance(prof, dict) else {}
+    known = {str(x) for x in (p.get("interests") or [])} | {str(p.get(k) or "") for k in ("residence", "school", "major", "school_region", "residence_local")}
+    out = []
+    for m in re.finditer(r"([가-힣A-Za-z]{2,10})\s*(" + "|".join(_WANT_WORDS) + r")", t):
+        q, w = m.group(1), m.group(2)
+        if q in _Q_STOP or q in _WANT_WORDS or q.endswith(_Q_TAIL) or re.search(r"학년|학과|학부|대학|살$", q):
+            continue
+        if any(q in k or k in q for k in known if k):
+            continue
+        cat = {"인턴": "인턴", "장학금": "장학금", "공모전": "공모전", "대외활동": "공모전"}.get(w, "지원사업")
+        if q in _CORPUS.get(cat, "") or q.upper() in _CORPUS.get(cat, ""):
+            continue
+        if (q, w) not in out:
+            out.append((q, w))
+    if not out:
+        return ""
+    names = "·".join(f"'{q} {w}'" for q, w in out[:2])
+    return f"{names}에 딱 맞는 공고는 지금 데이터에 없어요. 대신 자격이 맞는 다른 공고를 보여 드려요."
 
 
 def _empty_profile(p) -> bool:

@@ -65,3 +65,10 @@ def test_consult_rendered_and_crisis():
     assert "True" not in a and "📌" in a
     c = asyncio.run(server.consult_concern(concern="죽고 싶어요"))["표시용_답변"]
     assert "109" in c and "True" not in c
+
+
+def test_missing_specific_notice():
+    a = asyncio.run(server.recommend(intro="전남대 전자공학과 3학년 반도체 교육 찾고 있어"))
+    assert "반도체 교육" in a["안내"] and "반도체 교육" in a["표시용_답변"]
+    b = asyncio.run(server.recommend(intro=INTROS[0]))
+    assert "딱 맞는" not in (b.get("안내") or "")
