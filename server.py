@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.9"
+VERSION = "1.10"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -202,6 +202,7 @@ def recommend(profile: Any = None, category: str = "", today: str = "", top_n: A
               exclude_ids: list[str] | None = None, keyword: str = "", detail: bool = False, intro: str = "",
               show_all: bool = False) -> dict:
     prof, info = _profile_with_intro(profile, intro)
+    category = _intro_category(intro, category)
     r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail,
                          show_all is True or str(show_all).strip().lower() in ("true", "1", "yes"))
     return {**r, **({"자기소개_해석": info} if info else {})}
@@ -212,15 +213,45 @@ def _empty_profile(p) -> bool:
 
 
 def _profile_with_intro(profile, intro: str):
-    """profile이 비어 있고 intro(자기소개 원문)가 있으면 parse_profile과 같은 규칙으로 프로필을 만든다. profile이 있으면 profile이 우선."""
+    """intro(자기소개 원문)가 있으면 parse_profile과 같은 규칙으로 해석한다.
+    profile이 비어 있으면 해석한 프로필을 쓰고, profile이 함께 와도 빈 항목은 원문 해석값으로 채우고
+    관심 분야는 합친다(LLM이 인자를 빠뜨려도 같은 문장이면 같은 결과가 나오게)."""
     intro = str(intro or "").strip()[:500]
     if not intro:
         return profile, None
-    if not _empty_profile(profile):
-        return profile, {"안내": "profile이 함께 와서 profile을 썼어요(intro는 해석하지 않음)."}
     pp = features.parse_profile(intro)
-    return pp["프로필"], {"프로필": pp["프로필"], "인식": pp["인식"], "빠진_항목": pp["빠진_항목"],
-                          "프로필_안내": pp.get("프로필_안내") or pp["안내"]}
+    parsed = pp["프로필"]
+    info = {"프로필": parsed, "인식": pp["인식"], "빠진_항목": pp["빠진_항목"],
+            "프로필_안내": pp.get("프로필_안내") or pp["안내"]}
+    if _empty_profile(profile) or not isinstance(profile, dict):
+        return parsed, info
+    merged = dict(profile)
+    for k, v in parsed.items():
+        if k == "interests":
+            cur = merged.get("interests") or []
+            if isinstance(cur, str):
+                cur = [cur]
+            merged["interests"] = list(dict.fromkeys(list(cur) + list(v or [])))
+        elif merged.get(k) in (None, "", [], {}):
+            merged[k] = v
+    info["프로필"] = merged
+    info["안내"] = "profile에 자기소개 원문에서 읽은 빈 항목·관심 분야를 합쳤어요."
+    return merged, info
+
+
+_CAT_WORDS = {"공모전": ("공모전", "경진대회", "대회", "공모"), "장학금": ("장학",), "인턴": ("인턴", "현장실습"),
+              "지원사업": ("지원사업", "지원금", "청년 정책", "청년정책", "수당")}
+
+
+def _intro_category(intro: str, category: str) -> str:
+    """자기소개 원문에 분야가 두 개 이상 나오면 category를 비워(전체) 한 분야만 고르는 흔들림을 막는다."""
+    t = str(intro or "")
+    hits = [c for c, ws in _CAT_WORDS.items() if any(w in t for w in ws)]
+    if len(hits) >= 2:
+        return ""
+    if len(hits) == 1 and not str(category or "").strip():
+        return ""
+    return category
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
