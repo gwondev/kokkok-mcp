@@ -180,7 +180,7 @@ def resolve_profile(profile: dict | str | None) -> dict:
     if not isinstance(base.get("interests"), list):
         base["interests"] = [] if base.get("interests") in (None, "") else [str(base["interests"])]
     base["interests"] = [str(x) for x in base["interests"] if x is not None and not isinstance(x, (dict, list))][:20]
-    for k in ("residence", "school_region", "major", "name", "school"):
+    for k in ("residence", "residence_local", "school_region", "major", "name", "school"):
         if k in base and base[k] is not None:
             base[k] = str(base[k])[:60] if not isinstance(base[k], (dict, list, bool)) else None
     if base.get("school"):
@@ -314,6 +314,8 @@ def _next_basis(o: dict) -> bool:
     return _next_term(o)
 
 
+REGION_NAMES = {"서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"}
+
 # 대학원생 제외 문구('대학원생 제외', '제외대상: 수료생, 졸업생, 대학원생')
 GRAD_EXCLUDED = re.compile(r"대학원생[^.\n]{0,15}(?:제외|불가)|(?:제외|불가)\s*(?:대상)?\s*[:：]?[^.\n]{0,25}대학원생")
 # 국적: 대한민국 국적 한정(외국인 불충족) / '대한민국 국민 누구나'처럼 국민 대상으로만 적힌 문구(외국인 확인 필요)
@@ -349,7 +351,9 @@ def check(o: dict, p: dict) -> dict:
         elif st is None:
             add("학적", "확인 필요", "프로필에 학적 정보 없음")
         elif st == "고졸":
-            if "졸업" in allowed:
+            if "졸업" in allowed and (c.get("grade_min") is not None or c.get("grade_max") is not None or c.get("degree_required")):
+                add("학적", "불충족", "고등학교 졸업(대학 미진학) — 대학 학년·학위 기준이 있는 공고라 '졸업'은 대학 졸업을 뜻함")
+            elif "졸업" in allowed:
                 add("학적", "확인 필요", "고등학교 졸업(대학 미진학) — 이 공고의 '졸업'이 대학 졸업을 뜻하는지 확인 필요")
             else:
                 add("학적", "불충족", f"고등학교 졸업(대학 미진학)은 허용 학적({'·'.join(allowed)}, 대학 기준)이 아님")
@@ -368,14 +372,16 @@ def check(o: dict, p: dict) -> dict:
     if g is not None and st == "재학" and _next_basis(o) and (c.get("grade_max") is not None or c.get("grade_min") is not None):
         if g < 4:  # 12월 재학생은 2027-1학기에 한 학년 올라감(4학년은 그대로 — 학년 상한)
             g, g_note = g + 1, f"(다음 학기 기준 {g + 1}학년으로 계산)"
-    if c.get("grade_max") is not None:
+    if st == "고졸":
+        pass  # 대학 학년 조건은 위 학적 판정으로 끝냄
+    elif c.get("grade_max") is not None:
         if g is None:
             add("학년", "확인 필요", "프로필에 학년 없음")
         elif g <= c["grade_max"]:
             add("학년", "충족", f"{g}학년 ≤ {c['grade_max']}학년{g_note}")
         else:
             add("학년", "불충족", f"{g}학년 > {c['grade_max']}학년 이하 조건{g_note}")
-    if c.get("grade_min") is not None:
+    if c.get("grade_min") is not None and st != "고졸":
         if g is None:
             add("학년(하한)", "확인 필요", "프로필에 학년 없음")
         elif g >= c["grade_min"]:
@@ -432,7 +438,14 @@ def check(o: dict, p: dict) -> dict:
             if have is None:
                 add(label, "확인 필요", f"프로필에 {label} 없음")
             elif have in want and key == "region_residence" and c.get("region_local"):
-                add(label, "확인 필요", f"{c['region_local']} 한정 — 프로필은 시·도({have})까지만 있어 {c['region_local']} 주민인지 확인 필요")
+                stems = [s for s in re.findall(r"([가-힣]{2,4}?)(?:시|군|구)(?![가-힣])", c["region_local"]) if s not in REGION_NAMES]
+                mine = p.get("residence_local")
+                if mine and stems and mine not in stems:
+                    add(label, "불충족", f"{c['region_local']} 한정 — 거주지 {have} {mine}은(는) 해당하지 않음")
+                elif mine and stems:
+                    add(label, "확인 필요" if "(" in c["region_local"] else "충족", f"{have} {mine} → {c['region_local']}")
+                else:
+                    add(label, "확인 필요", f"{c['region_local']} 한정 — 프로필은 시·도({have})까지만 있어 {c['region_local']} 주민인지 확인 필요")
             elif have in want:
                 add(label, "충족", f"{have} → {'·'.join(lst)}")
             else:
@@ -681,6 +694,34 @@ def exclusive_evidence(o: dict, p: dict, kind: str) -> bool:
     return False
 
 
+# 특정 시험 합격·자격 소지·과정 이수·추천이 있어야 지원할 수 있는 공고(우대·가점 문구는 뺌)
+_PREREQ_RE = re.compile(r"\d차\s*(?:이상\s*)?합격|합격자|(?:자격|면허|자격증|면허증)\s*(?:소지|보유)자?|(?<!학기\s)(?<!학점\s)(?<!학기)(?<!학점)(?:과정\s*)?(?:이수자|수료자)|예술활동증명|지망생")
+
+
+def prereq(o: dict) -> str | None:
+    """선행 자격(시험 합격·자격 소지·이수·추천)이 있어야 하는 공고면 그 문구 조각, 아니면 None. 면허·보훈·장애인 전형은 exclusive_kind가 따로 본다."""
+    c = o.get("conditions") or {}
+    for seg in re.split(r"[.;,]\s*|\s/\s", (c.get("needs_check") or "") + ". " + o.get("eligibility_text", "")):
+        if re.search(r"우선|우대|가점|특별선발|가능|포함|불가|제외|않", seg):
+            continue
+        m = _PREREQ_RE.search(seg)
+        if m and re.search(r"이수자|수료자", m.group(0)) and re.search(r"학기|학점", seg):
+            continue  # '2개 학기 이상 이수자'·'6학점 이상 이수자'는 일반 재학생 조건
+        if m:
+            s = seg.strip()
+            k = s.find(m.group(0))
+            return "선행 자격(" + _cut(s[max(0, k - 18):k + len(m.group(0))].strip(), 30) + ")"
+    return None
+
+
+def prereq_evidence(o: dict, p: dict) -> bool:
+    if (prereq(o) or "").find("지망생") >= 0:  # 분야 지망생 전용: 관심·전공이 그 분야와 맞으면 근거로 봄
+        return bool((set(o.get("tags") or []) & (set(p.get("interests") or []) | major_tags(p.get("major")))) - BROAD_TAGS)
+    have = [str(x) for x in (p.get("licenses") or []) + (p.get("certs") or []) if x]
+    txt = ((o.get("conditions") or {}).get("needs_check") or "") + " " + o.get("eligibility_text", "")
+    return any(len(h) >= 2 and h in txt for h in have)
+
+
 def local_regions(o: dict) -> set:
     """특정 시·도에서만 할 수 있는 대면 활동·지역 한정 공고의 시·도 집합(없으면 빈 집합).
     데이터 in_person_region이 있으면 그것, 없으면 거주 조건 없이 '확인할 점'에 구민·생활권 같은 지역 한정이 적힌 공고의 지역 표기."""
@@ -741,6 +782,10 @@ def _fit(o: dict, p: dict, wants: list, empty: bool) -> dict:
     if any(w not in SOFT_WANTS for w in wants) and not strong and rank > 0:
         rank = max(rank, 4)  # 찾는 종류가 있으면 다른 분야는 뒤 묶음(관심 일치여도)
     back = None
+    c = o.get("conditions") or {}
+    allowed = c.get("status_allowed") or []
+    sw = [w for w in wants if w not in SOFT_WANTS]
+    pre = prereq(o)
     loc = local_regions(o)
     res = _norm_region(p.get("residence"))
     if kind and not evid:
@@ -753,6 +798,13 @@ def _fit(o: dict, p: dict, wants: list, empty: bool) -> dict:
     elif loc and (p.get("military") == "복무중" or not ({res, _norm_region(p.get("school_region"))} & loc)):
         back = (f"{'·'.join(sorted(x for x in loc if x))}에서 하는 대면·지역 활동 — "
                 + ("군 복무 중" if p.get("military") == "복무중" else f"거주지({res or '모름'})와 달라") + " 기본 목록에서 뺌")
+    elif pre and not prereq_evidence(o, p):
+        back = f"{pre} 전용 — 프로필에 해당 근거가 없어 기본 목록에서 뺌"
+    elif (p.get("status") is None and p.get("unemployed") is False and allowed and "무관" not in allowed
+          and set(allowed) <= {"재학", "휴학", "졸업예정", "수료"}):
+        back = "대학 재학·휴학생 대상 — 재직 중이라고 해서 기본 목록에서 뺌(학생이면 학적을 알려 주기)"
+    elif sw and "공모전" not in sw and o.get("category") == "공모전" and not strong and not int_exp:
+        back = f"찾는 종류({'·'.join(sw)})가 아닌 공모전 — 기본 목록에서 뺌"
     elif empty and not _nationwide(o):
         back = "프로필이 비어 있어 전국 대상 공고만 먼저 보여 줌"
     elif empty and wants and not (strong or soft):
@@ -804,6 +856,12 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
         ch = check(o, p)
         sc = score(o, p, ch["판정"])
         fit = _fit(o, p, wants, empty)
+        if (fit["back"] is None and _next_basis(o) and (p.get("status") == "졸업예정" or (p.get("status") == "재학" and p.get("grade") == 4))
+                and set((o.get("conditions") or {}).get("status_allowed") or []) & {"재학", "휴학"}
+                and not set((o.get("conditions") or {}).get("status_allowed") or []) & {"졸업", "졸업예정"}):
+            fit["back"] = "다음 학기(2027-1) 재학생 대상 — 4학년·졸업예정이라 2월에 졸업하면 해당하지 않아 기본 목록에서 뺌"
+        if fit["back"] is None and any(i["조건"] == "과정(대학원)" and i["판정"] == "확인 필요" for i in ch["조건별"]):
+            fit["back"] = "대학원생도 대상인지 원문에 없음 — 대학원생이라 기본 목록에서 뺌(학부생 대상일 수 있음)"
         row = {**_brief(o, t), "판정": ch["판정"], "점수": sc["점수"], "점수식": sc["식"], "관심일치": sc["관심"] == 20,
                "요청일치": fit["want"], "정렬_묶음": fit["rank"],
                "특정자격_한정": ch["판정"] == "확인 필요" and special_track(ch["조건별"]),

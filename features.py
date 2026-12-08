@@ -100,6 +100,24 @@ def _region_from(text: str, after: str) -> str | None:
     return m.group(1) if m else None
 
 
+# 시·군·구: '여수 살아요', '부산 해운대 살아요', '영암군 거주'. 시·도 이름 바로 뒤이거나 시·군·구 접미사가 있거나 알려진 시·군일 때만 읽는다.
+LOCAL_STOP = {"혼자", "같이", "따로", "기숙사", "자취", "집에", "본가", "학교", "근처", "시내", "지방", "수도권", "타지"}
+
+
+def _local_from(text: str) -> str | None:
+    s = str(text or "")
+    for long, short in REGION_LONG.items():
+        s = s.replace(long, short)
+    rg = "|".join(REGIONS)
+    for m in re.finditer(r"(?:(" + rg + r")(?:도|시)?\s+)?([가-힣]{2,4}?)(시|군|구)?\s*(?:에|에서)?\s*(?:살|거주|사는|산다|자취)", s):
+        name = m.group(2)
+        if name in REGIONS or name in LOCAL_STOP:
+            continue
+        if m.group(1) or m.group(3) or name in CITY_REGION:
+            return name
+    return None
+
+
 def parse_profile(text: str) -> dict:
     t = str(text or "").strip()[:1000]
     # 따옴표·괄호로 인용한 공고명('조선대학교 CSU AI 경진대회')은 내 정보가 아니므로 지우고 읽는다
@@ -130,6 +148,10 @@ def parse_profile(text: str) -> dict:
     if res:
         prof["residence"] = res
         found.append(f"거주지 {res}")
+        loc = _local_from(t if not hit else t.replace(hit["matched"], " "))
+        if loc:
+            prof["residence_local"] = loc
+            found.append(f"시·군·구 {loc}")
     if sch:
         prof["school_region"] = sch
         found.append(f"학교 소재지 {sch}" + ("(거주지와 같다고 가정 — 다르면 알려 주기)" if assumed else ""))
