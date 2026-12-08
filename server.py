@@ -203,6 +203,9 @@ def recommend(profile: Any = None, category: str = "", today: str = "", top_n: A
               show_all: bool = False) -> dict:
     prof, info = _profile_with_intro(profile, intro)
     category = _intro_category(intro, category)
+    keyword = _intro_keyword(intro, keyword)
+    if str(intro or "").strip():
+        top_n = 6  # 자기소개로 처음 추천할 때는 개수를 고정(더 보기는 show_all)
     r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail,
                          show_all is True or str(show_all).strip().lower() in ("true", "1", "yes"))
     return {**r, **({"자기소개_해석": info} if info else {})}
@@ -246,14 +249,22 @@ _CAT_WORDS = {"공모전": ("공모전", "경진대회", "대회", "공모"), "�
 
 
 def _intro_category(intro: str, category: str) -> str:
-    """자기소개 원문에 분야가 두 개 이상 나오면 category를 비워(전체) 한 분야만 고르는 흔들림을 막는다."""
+    """자기소개 원문이 있으면 분야를 원문에서 정한다(LLM이 고르는 흔들림 차단).
+    원문에 분야가 두 개 이상이거나 없으면 → 전체, 하나 → 그 분야. (원문이 없을 때만 넘어온 category를 쓴다)"""
     t = str(intro or "")
+    if not t.strip():
+        return category
     hits = [c for c, ws in _CAT_WORDS.items() if any(w in t for w in ws)]
     if len(hits) >= 2:
         return ""
-    if len(hits) == 1 and not str(category or "").strip():
-        return ""
-    return category
+    if len(hits) == 1:
+        return hits[0]
+    return ""
+
+
+def _intro_keyword(intro: str, keyword: str) -> str:
+    """자기소개 원문이 있으면 keyword는 쓰지 않는다(관심 분야는 원문에서 읽어 정렬에 반영 — LLM이 검색어를 넣고 빼는 흔들림 차단)."""
+    return "" if str(intro or "").strip() else keyword
 
 
 @mcp.tool(title="자격 조건 판정", annotations=ToolAnnotations(title="자격 조건 판정", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
