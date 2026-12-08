@@ -1,0 +1,134 @@
+[
+ {
+  "id": "I18",
+  "url": "https://kei.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=274656",
+  "deadline_quote": "접수기간 : 2026.12.07.(월) ~ 2026.12.22(화) 10:00까지",
+  "apply_start": "2026-12-07",
+  "verify_note": "잡알리오 진행중 공고 전체(인턴 포함, 마감 12-19 이후)를 크롬으로 훑어 유일 후보로 확인 → KEI 채용사이트 공고 페이지와 첨부 공고문(HWP) 원문에서 접수기간·자격·보수 확인. 기존 I10(제18차, jobnoticeSn=274315)과 별개 차수·별개 공고(19차는 기획조정실 행정인턴)",
+  "verify": {
+   "url": "https://kei.recruiter.co.kr/app/jobnotice/view?systemKindCode=MRS2&jobnoticeSn=274656",
+   "verdict": "ok",
+   "why": "KEI 채용사이트 공고·첨부 HWP 원문과 접수기간(12.22 10:00)·자격·보수·인원 일치. 제18차(I10, jobnoticeSn=274315)와 차수·공고번호·직무(기획조정실 행정인턴)가 다른 별개 공고",
+   "fix": {}
+  }
+ },
+ {
+  "id": "I19",
+  "url": "https://www.gunpo.go.kr/www/selectEminwonView.do?key=3907&Not_ancmt_se_code=01&not_ancmt_mgt_no=46344&notAncmtSeCd=01",
+  "deadline_quote": "신청기간: 2026. 12. 15.(화) 09:00 ~ 12. 22.(화) 18:00",
+  "apply_start": "2026-12-15",
+  "verify_note": "군포시청 고시공고(군포시 공고 제2026-1825호) 상세 페이지 본문에서 신청기간·자격·인원 직접 확인(첨부 PDF는 서버 연결 거부로 미열람)",
+  "verify": {
+   "url": "https://www.gunpo.go.kr/www/selectEminwonView.do?key=3907&Not_ancmt_se_code=01&not_ancmt_mgt_no=46344&notAncmtSeCd=01",
+   "verdict": "ok",
+   "why": "군포시 공고 제2026-1825호 원문(크롬)과 신청기간 12.22 18:00·군포시 주민등록 19~34세 미취업·25명·전산추첨 일치",
+   "fix": {}
+  }
+ },
+ {
+  "id": "S19",
+  "url": "https://www.okscholarship.or.kr/#/applyScholarship/announce/49",
+  "deadline_quote": "서류접수 : 2026.12.07 08:50 ~ 2027.01.11 14:00",
+  "apply_start": "2026-12-07",
+  "verify_note": "재단 홈페이지 선발공고(접수기간)·지원 자격 페이지·공지 94번(18기 필수서류, 휴학·교환 예정자 불가)을 크롬으로 직접 확인",
+  "verify": {
+   "url": "https://www.okscholarship.or.kr/#/applyScholarship/announce/49",
+   "verdict": "ok",
+   "why": "재단 선발공고(2026.12.07 08:50~2027.01.11 14:00)·지원자격 페이지(4년제 재학·잔여 2학기 이상·등록금 전액 장학 수혜·8분위·평점 4.0/4.5)와 일치",
+   "fix": {}
+  }
+ },
+ {
+  "id": "S20",
+  "url": "https://www.insulationkorea.co.kr/board/charity/board_view.php?num=2595",
+  "deadline_quote": "신청 기간: 2026. 12. 28.(월)~2027. 01. 04.(월) 15:00까지",
+  "apply_start": "2026-12-28",
+  "verify_note": "인슐레이션코리아 공식 홈페이지 재단소식 게시글(공고문 이미지 3쪽)을 직접 내려받아 기간·자격·금액·서류 확인",
+  "verify": {
+   "url": "https://www.insulationkorea.co.kr/board/charity/board_view.php?num=2595",
+   "verdict": "ok",
+   "why": "공고문 이미지 3쪽 원문과 신청기간 2026.12.28~2027.01.04 15:00·1인 120만원 60명·재학생 기준·제출서류·수여식 2.17 일치",
+   "fix": {}
+  }
+ },
+ {
+  "id": "P22",
+  "url": "https://www.kopo.ac.kr/gwangju/content.do?menu=8849",
+  "deadline_quote": "원서접수: 2026.11.1.(일)~2027.2.1.(월)",
+  "apply_start": "2026-11-01",
+  "verify_note": "광주캠퍼스 하이테크과정 모집요강 페이지(전형일정)와 첨부 2027학년도 직업교육과정 모집요강(HWP) 원문 확인, 고용노동부 보도자료(2026-11-02)로 교차 확인",
+  "verify": {
+   "url": "https://www.kopo.ac.kr/gwangju/content.do?menu=8849",
+   "verdict": "ok",
+   "why": "광주캠퍼스 모집요강 페이지·첨부 HWP와 원서접수 2026.11.1~2027.2.1·만15~39세·105명·훈련장려금(월 11만6천원 기준, 최대 25만원)·재학생 잔여 2년 이내 조건 일치",
+   "fix": {
+    "conditions": {
+     "age_min": 15
+    }
+   }
+  }
+ },
+ {
+  "id": "P23",
+  "url": "https://youth.seoul.go.kr/youthConts.do?key=2608240001&sc_pbancSeCd=033",
+  "deadline_quote": "② 본접수 : 2027. 1. 18. ~ 2027. 1. 29.",
+  "apply_start": "2026-12-21",
+  "verify_note": "서울시 청년몽땅정보통 교육훈련 페이지 원문에서 대상·접수기간 확인(서울시가 운영 주체)",
+  "verify": {
+   "url": "https://youth.seoul.go.kr/youthConts.do?key=2608240001&sc_pbancSeCd=033",
+   "verdict": "ok",
+   "why": "청년몽땅정보통 원문과 서울 거주 19~29세(1998~2008년생)·우선접수 12.21~1.15·본접수 2027.1.18~1.29 일치",
+   "fix": {}
+  }
+ },
+ {
+  "id": "P24",
+  "url": "https://youth.seoul.go.kr/content.do?key=2505020001",
+  "deadline_quote": "신청기간 상시",
+  "apply_start": null,
+  "verify_note": "서울시 청년몽땅정보통 원문에서 '신청기간 상시'·대상 확인, 운영 사이트 seoulyouth.co.kr FAQ·공지(2026.11 특강 게시)로 운영 중임 확인. 마감은 상시이므로 연말로 표기",
+  "verify": {
+   "url": "https://youth.seoul.go.kr/content.do?key=2505020001",
+   "verdict": "ok",
+   "why": "원문 '신청기간 상시'·'만 15~39세 이하 청년 누구나' 확인, 연말 종료 명시 없음 → deadline null, 나이 하한 15 추가",
+   "fix": {
+    "deadline": null,
+    "conditions": {
+     "age_min": 15,
+     "other": "상시(원문 표기). 국가·국적·지역 무관. seoulyouth.co.kr 회원가입·본인인증 후 신청"
+    }
+   }
+  }
+ },
+ {
+  "id": "P25",
+  "url": "https://youth.seoul.go.kr/youthConts.do?key=2310100072&sc_pbancSeCd=102&sc_bbsStngSn=2310160002&sc_bbsCtgrySn=0&sc_qnaCtgryCd=001&sc_faqCtgryCd=015",
+  "deadline_quote": "접수기간 : 서울 영테크 홈페이지에서 수시접수",
+  "apply_start": null,
+  "verify_note": "서울시 청년몽땅정보통 서울 영테크 소개 원문에서 대상·'수시접수' 확인. 상시이므로 마감은 연말로 표기",
+  "verify": {
+   "url": "https://youth.seoul.go.kr/youthConts.do?key=2310100072&sc_pbancSeCd=102&sc_bbsStngSn=2310160002&sc_bbsCtgrySn=0&sc_qnaCtgryCd=001&sc_faqCtgryCd=015",
+   "verdict": "ok",
+   "why": "원문 '서울 거주 만19~39세(제대군인 최대 42세)'·'수시접수' 확인, 연말 종료 명시 없음 → deadline null",
+   "fix": {
+    "deadline": null,
+    "conditions": {
+     "other": "상시(원문 표기: 서울 영테크 홈페이지에서 수시접수). 제대군인은 최대 42세까지 가능. 금융상품 추천·가입권유는 하지 않음"
+    }
+   }
+  }
+ },
+ {
+  "id": "P26",
+  "url": "https://www.koreajobworld.or.kr/boardView.do?bid=1&mid=42&idx=56233&rnum=1&pageNo=&pageType=&site=10&portalMenuNo=39&searchField=0&searchString=",
+  "deadline_quote": "접수기간: 2026.11.27.(금)~12.28.(월) 11:59까지",
+  "apply_start": "2026-11-27",
+  "verify_note": "한국잡월드 새소식&공지 원문과 첨부 모집공고(HWPX) 확인. 게시글 본문의 '2027.11.27.'은 오기로 보이며 첨부 공고의 '2026.11.27.~12.28.(월) 11:59'를 따름(11:59는 오전으로 보수적 표기)",
+  "verify": {
+   "url": "https://www.koreajobworld.or.kr/boardView.do?bid=1&mid=42&idx=56233&rnum=1&pageNo=&pageType=&site=10&portalMenuNo=39&searchField=0&searchString=",
+   "verdict": "ok",
+   "why": "첨부 HWPX 공고 원문과 접수 2026.11.27~12.28 11:59·만19~34세·누적 참여 2회 이하·3인(팀)·포트폴리오 가산점 일치(본문 '2027.11.27.'은 오기)",
+   "fix": {}
+  }
+ }
+]
