@@ -3,16 +3,16 @@
 html,body{width:1920px;height:1080px;overflow:hidden;background:#0d0f14;color:#fff;font-family:"Noto Sans CJK KR",sans-serif}
 :root{--o:#ff8a1f;--o2:#ffc36b;--g:#35c27a;--r:#ff5a5a;--ink:#0d0f14;--mut:#9aa3b2}
 .bg{position:absolute;inset:0;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55;animation:drift 14s ease-in-out infinite alternate}
-.b1{width:900px;height:900px;background:#ff8a1f;left:-250px;top:-350px}
-.b2{width:800px;height:800px;background:#3b5bdb;right:-250px;bottom:-350px;animation-duration:18s;opacity:.35}
+.blob{position:absolute;border-radius:50%;animation:drift 14s ease-in-out infinite alternate}
+.b1{width:1500px;height:1500px;background:radial-gradient(closest-side,rgba(255,138,31,.55),rgba(255,138,31,0));left:-550px;top:-650px}
+.b2{width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(59,91,219,.36),rgba(59,91,219,0));right:-550px;bottom:-650px;animation-duration:18s}
 @keyframes drift{to{transform:translate(160px,110px) scale(1.15)}}
 .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:80px 80px;animation:pan 30s linear infinite}
 @keyframes pan{to{background-position:160px 80px}}
 #R{position:absolute;inset:0}
 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;text-align:center}
 .sub{position:absolute;left:0;right:0;bottom:64px;display:flex;justify-content:center;z-index:50}
-.sub span{background:rgba(0,0,0,.72);backdrop-filter:blur(8px);padding:14px 30px;border-radius:14px;font-size:40px;font-weight:600;letter-spacing:-.5px;max-width:1600px}
+.sub span{background:rgba(0,0,0,.72);padding:14px 30px;border-radius:14px;font-size:40px;font-weight:600;letter-spacing:-.5px;max-width:1600px}
 .tag{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:16px;font-size:28px;font-weight:700;color:var(--o2);z-index:40}
 .lg{display:inline-flex;align-items:center;justify-content:center;border-radius:26%;background:linear-gradient(135deg,#ffc36b,#ff7a00);color:#fff;font-weight:900}
 h1{font-size:120px;font-weight:900;letter-spacing:-4px;line-height:1.12}
@@ -25,7 +25,7 @@ h2{font-size:76px;font-weight:800;letter-spacing:-2px;line-height:1.2}
 .float{animation:fl 5s ease-in-out infinite alternate}
 @keyframes fl{to{transform:translateY(-26px) rotate(var(--rr,2deg))}}
 .card{background:#fff;color:#1d1d1f;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:28px 34px;text-align:left}
-.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:30px;backdrop-filter:blur(12px)}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:30px;}
 .pill{display:inline-block;padding:10px 26px;border-radius:999px;font-size:34px;font-weight:800}
 /* browser frame */
 .stage3d{position:absolute;inset:0;perspective:2400px}
@@ -35,7 +35,7 @@ h2{font-size:76px;font-weight:800;letter-spacing:-2px;line-height:1.2}
 .bar i{width:14px;height:14px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
 .bar b{margin-left:24px;background:#fff;border-radius:10px;padding:6px 22px;font-size:20px;color:#555;font-weight:500}
 .vp{position:relative;width:1600px;height:828px;overflow:hidden;background:#f4f5f7}
-.zl{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}.vp video{position:absolute;left:0;top:0;width:2248.9px}.zl .cal{font-size:19px;padding:6px 14px;border-radius:9px}
+.zl{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}.vp img.V{position:absolute;left:0;top:0;width:1600px}.zl .cal{font-size:19px;padding:6px 14px;border-radius:9px}
 .hl{position:absolute;border:3px solid var(--o);border-radius:12px;box-shadow:0 0 0 4000px rgba(13,15,20,.45);opacity:0;transition:opacity .5s,all .9s cubic-bezier(.16,1,.3,1);z-index:5}
 .cal{position:absolute;z-index:45;background:var(--o);color:#fff;font-weight:800;font-size:34px;padding:12px 26px;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .live{position:absolute;right:72px;top:60px;z-index:40;font-size:24px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:10px 20px;border-radius:999px}
@@ -54,25 +54,27 @@ const P=new URLSearchParams(location.search),SC=P.get('s'),D=JSON.parse(decodeUR
 const R=document.getElementById('R'),S=document.getElementById('S');
 const at=(t,f)=>setTimeout(f,Math.max(0,t*1000));
 const T=(D.sents||[]).map(x=>x.t); // 문장 시작 시각(장면 기준 초)
-(D.sents||[]).forEach(x=>{at(x.t,()=>{S.style.display='';S.textContent=x.text});});
+
 const tag=(t)=>`<div class="tag"><span class="lg" style="width:48px;height:48px;font-size:26px">콕</span>${t}</div>`;
 const add=h=>R.insertAdjacentHTML('beforeend',h), set=h=>R.innerHTML=h;
 function count(el,to,d=1500,dec=0){const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(f)})(t0)}
-function media(src,dim=.55){return `<video class="mbg" src="${src}" autoplay muted loop style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 12s linear forwards"></video><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,20,${dim}),rgba(13,15,20,.85))"></div><style>@keyframes kb{from{transform:scale(1)}to{transform:scale(1.18)}}</style>`}
+const SEQ=[];window.__tick=async t=>{for(const q of SEQ){const el=document.getElementById(q.id);if(!el)continue;const u=q.fn(t);if(el.dataset.u!==u){el.dataset.u=u;el.src=u;try{await el.decode()}catch(e){}}}};
+const pad=n=>String(n).padStart(3,'0');
+function media(src,dim=.55){if(!SEQ.find(q=>q.id=='MB'))SEQ.push({id:'MB',fn:t=>{const n=D.broll_n,i=Math.floor(t*30)%(2*n-2);return `${D.broll}/${pad((i<n?i:2*n-2-i)+1)}.jpg`}});return `<img id="MB" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 12s linear forwards"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,20,${dim}),rgba(13,15,20,.85))"></div><style>@keyframes kb{from{transform:scale(1)}to{transform:scale(1.18)}}</style>`}
 // 실제 화면: seg=[start,end,rate], zooms=[{t,x,y,z}] (x,y=영상 1366x768 기준 비율 중심, z=배율), hls=[{t,x,y,w,h,label}]
 function real(o){
-  set(`<div class="stage3d"><div class="brw" id="B"><div class="bar"><i></i><i></i><i></i><b>🔒 kokkok.gwon.run</b></div><div class="vp"><div class="zl" id="Z"><video id="V" src="${D.rec}" muted preload="auto"></video><div class="hl" id="H"></div></div></div></div></div><div class="live">실제 운영 화면</div>${tag(o.tag||'')}`);
+  set(`<div class="stage3d"><div class="brw" id="B"><div class="bar"><i></i><i></i><i></i><b>🔒 kokkok.gwon.run</b></div><div class="vp"><div class="zl" id="Z"><img class="V" id="V"><div class="hl" id="H"></div></div></div></div></div><div class="live">실제 운영 화면</div>${tag(o.tag||'')}`);
   const V=document.getElementById('V'),B=document.getElementById('B'),H=document.getElementById('H'),Z=document.getElementById('Z');
   const W=1600,Hh=828,k=W/1366; // 영상의 왼쪽 위 1366x768 영역이 뷰포트
   const z=(x,y,s)=>{const tx=W/2-x*1366*k*s,ty=Hh/2-y*768*k*s;Z.style.transform=`translate(${Math.min(0,Math.max(W-1366*k*s,tx))}px,${Math.min(0,Math.max(Hh-768*k*s,ty))}px) scale(${s})`};
   z(.5,.5,1);
-  V.addEventListener('loadedmetadata',()=>{V.currentTime=o.seg[0];V.playbackRate=o.seg[2]||1;at(o.delay||0,()=>V.play())});
-  V.addEventListener('timeupdate',()=>{if(V.currentTime>=o.seg[1])V.pause()});
+  SEQ.push({id:'V',fn:o.fn});
   at(o.flat??.9,()=>B.classList.add('flat'));
   (o.zooms||[]).forEach(q=>at(q.t,()=>z(q.x,q.y,q.z)));
   (o.hls||[]).forEach(q=>at(q.t,()=>{const x=q.f[0]*1600,y=q.f[1]*899.6,w=q.f[2]*1600,h=q.f[3]*899.6;H.style.cssText+=`;left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:1`;if(q.label){Z.querySelectorAll('.cal').forEach(e=>e.remove());Z.insertAdjacentHTML('beforeend',`<div class="cal" style="left:${x}px;top:${y-46}px">${q.label}</div>`)}}));
   (o.over||[]).forEach(q=>at(q.t,()=>add(q.html)));
 }
+const cy=f=>f[1]+f[3]/2;
 const scenes={
  open(){ set(media(D.broll,.5)+`<div class="c" id="w" style="flex-direction:row;flex-wrap:wrap;gap:26px;padding:0 200px"></div>`);
   ['공모전','장학금','인턴','청년 지원사업'].forEach((w,i)=>at(.2+i*.75,()=>document.getElementById('w').insertAdjacentHTML('beforeend',`<span class="pill pop" style="font-size:86px;padding:22px 54px;background:${i%2?'#fff':'var(--o)'};color:${i%2?'#111':'#fff'}">${w}</span>`)));
@@ -86,19 +88,19 @@ const scenes={
   at(2.3,()=>document.getElementById('mk').classList.add('on'));at(2.9,()=>document.getElementById('mk2').classList.add('on')); },
  tired(){ set(media(D.broll,.72)+`<div class="c"><h2 class="in">읽다가 지쳐서 <span class="x">놓치고</span></h2><h2 class="in" style="animation-delay:${Math.max(1.6,D.dur*.45)}s">될 공고는 지레 <span class="x">포기</span>합니다</h2></div>`); },
  logo(){ set(`<div class="c"><div class="lg pop" style="width:260px;height:260px;font-size:150px;box-shadow:0 0 140px rgba(255,138,31,.7)">콕</div><h1 class="in" style="animation-delay:.5s">콕콕</h1><div class="in m" style="animation-delay:1s;font-size:44px;font-weight:600">지금 낼 수 있는 곳만, 근거와 함께</div></div>`); },
- r_in(){ const m=D.m; real({tag:'한 문장 입력',seg:[m.type_start-.3,m.submit-.15,1],delay:T[1]-.2,flat:1.0,zooms:[{t:T[1]-.9,x:.5,y:.56,z:1.7}],
+ r_in(){ const m=D.m; real({tag:'한 문장 입력',fn:t=>`${D.rec}/type/${pad(Math.max(0,Math.min(D.man.type-1,Math.floor((t-T[1]+.1)/.1))))}.jpg`,flat:1.0,zooms:[{t:T[1]-.9,x:.5,y:.56,z:1.7}],
    over:[{t:.5,html:`<div class="cal in" style="left:50%;top:150px;transform:translateX(-50%);position:absolute;font-size:44px;background:#fff;color:#111">검색어 대신, <span class="o">한 문장</span></div>`},{t:T[1]-1,html:`<style>.cal{display:none}</style>`}]}); },
- r_wait(){ const m=D.m; const w=(m.result-m.submit-2), d=D.dur; real({tag:'자격 판정',seg:[m.submit+1.5,m.result+3.2,3],flat:0,zooms:[{t:0,x:.5,y:.3,z:1.35},{t:T[1],x:.45,y:.33,z:1.9}],
-   over:[{t:.2,html:`<div id="ov" style="position:absolute;inset:0;background:rgba(13,15,20,.78);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s"><div class="bigN" id="bn">0</div><div style="font-size:54px;font-weight:800">건의 공고, 자격을 <span class="o">하나하나</span> 판정</div><div class="m" style="margin-top:18px;font-size:28px">실제 응답 약 ${Math.round(m.result-m.submit)}초 · 빠르게 감기</div></div>`},{t:.3,html:`<script><\/script>`}],
+ r_wait(){ real({tag:'자격 판정',fn:t=>t<T[1]-.9?`${D.rec}/wait/${pad(Math.min(D.man.wait-1,Math.floor(t/.12)))}.jpg`:`${D.rec}/result.jpg`,flat:0,zooms:[{t:0,x:.5,y:.3,z:1.35},{t:T[1],x:D.hl.sum[0]+D.hl.sum[2]/2,y:cy(D.hl.sum),z:1.8}],
+   over:[{t:.2,html:`<div id="ov" style="position:absolute;inset:0;background:rgba(13,15,20,.78);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s"><div class="bigN" id="bn">0</div><div style="font-size:54px;font-weight:800">건의 공고, 자격을 <span class="o">하나하나</span> 판정</div><div class="m" style="margin-top:18px;font-size:28px">실제 응답 약 ${Math.round(D.man.wait_sec)}초 · 빠르게 감기</div></div>`},{t:.3,html:`<script><\/script>`}],
    hls:[{t:T[1]+1.3,f:D.hl.sum,label:'바로 낼 수 있는 곳 · 확인하면 되는 곳'}]});
-   at(.35,()=>count(document.getElementById('bn'),D.n_opps,1800)); at(T[1]-.9,()=>{const V=document.getElementById('V');V.playbackRate=1;V.currentTime=D.m.result-.2;V.play()});at(T[1]-.3,()=>{document.getElementById('ov').style.opacity=0}); },
+   at(.35,()=>count(document.getElementById('bn'),D.n_opps,1800)); at(T[1]-.3,()=>{document.getElementById('ov').style.opacity=0}); },
  beat(){ set(`<div class="c"><h1 class="in">추천마다 <span class="o">근거</span></h1><div class="line" id="ln"></div></div>`); at(.5,()=>document.getElementById('ln').style.width='520px'); },
- r_ev(){ const m=D.m; real({tag:'판정 근거',seg:[m.expand+2.5,m.evidence,.3],flat:0,zooms:[{t:0,x:.5,y:.42,z:1.75},{t:T[1],x:.5,y:.50,z:1.95},{t:T[2],x:.5,y:.60,z:1.95}],
+ r_ev(){ const m=D.m; real({tag:'판정 근거',fn:t=>`${D.rec}/ev/${pad(Math.min(D.man.ev-1,Math.floor(t*40)))}.jpg`,flat:0,zooms:[{t:1.0,x:.5,y:cy(D.hl.cond),z:1.75},{t:T[1],x:.5,y:cy(D.hl.src),z:1.9},{t:T[2],x:.5,y:cy(D.hl.sc),z:1.9}],
    hls:[{t:.9,f:D.hl.cond,label:'조건마다 판정'},{t:T[1]+.4,f:D.hl.src,label:'공고 원문 그대로'},{t:T[2]+.4,f:D.hl.sc,label:'고정 산식 점수'}]}); },
  rule(){ set(tag('판정 방식')+`<div class="c"><div class="row"><div class="glass node in" style="width:560px;height:320px;opacity:.5"><div style="font-size:90px">🤖</div>언어 모델<small>말을 지어낼 수 있음</small><div id="xx" class="x" style="position:absolute;margin:-250px 0 0 420px;font-size:110px;font-weight:900;opacity:0;transition:.3s">✕</div></div><div class="glass node in" style="width:560px;height:320px;animation-delay:.5s;border-color:var(--o);box-shadow:0 0 90px rgba(255,138,31,.4)"><div style="font-size:90px">⚙️</div>규칙 코드<small>같은 입력 → 같은 판정</small></div></div><h2 class="in" style="animation-delay:${T[0]+4.2}s">그래서 <span class="o">지어낸 자격이 없습니다</span></h2></div>`); at(1.6,()=>{const x=document.getElementById('xx');x.style.opacity=1}); },
  diff(){ const c=(ok,t)=>`<div style="font-size:40px;font-weight:700;margin:20px 0;display:flex;gap:18px;align-items:center"><span class="${ok?'v':'x'}" style="font-size:48px">${ok?'✔':'✖'}</span>${t}</div>`;
   set(tag('조건이 다르면')+`<div class="c"><h2 class="in">조건이 다르면, 결과도 <span class="o">근거대로</span></h2><div class="row"><div class="card in" style="width:740px;animation-delay:.5s"><span class="pill" style="background:#fff1df;color:var(--o);font-size:28px">대학 4학년 · 광주</span>${c(1,'학년 조건 공고')}${c(1,'지역 대학 한정 장학금')}${c(1,'우리 학교 교내 공고')}</div><div class="card in" id="rt" style="width:740px;animation-delay:${T[1]}s"><span class="pill" style="background:#eef;color:#3b5bdb;font-size:28px">고졸 · 직장인</span>${c(0,'학년 조건 공고 — 제외')}${c(0,'재학생 한정 장학금 — 제외')}${c(0,'다른 학교 교내 공고 — 안 보임')}</div></div></div>`); },
- r_cal(){ const m=D.m; real({tag:'맞춤 캘린더',seg:[m.calendar-.2,m.end,.55],flat:.8,zooms:[{t:1.4,x:.33,y:.55,z:1.5},{t:D.dur*.6,x:.72,y:.5,z:1.6}]}); },
+ r_cal(){ const m=D.m; real({tag:'맞춤 캘린더',fn:t=>`${D.rec}/cal/${pad(Math.min(D.man.cal-1,Math.floor(Math.max(0,t-1.4)*22)))}.jpg`,flat:.8,zooms:[{t:1.4,x:.33,y:.55,z:1.5},{t:D.dur*.6,x:.72,y:.5,z:1.6}]}); },
  kakao(){ set(tag('카카오톡')+`<div class="c" style="flex-direction:row;gap:140px"><div style="text-align:left"><h2 class="in">카카오톡으로<br><span class="o">추천 카드</span></h2><div class="in m" style="animation-delay:.5s;font-size:40px;margin-top:26px">마감을 놓치지 않게</div></div><div class="pop float" style="animation:pop .7s .2s cubic-bezier(.34,1.56,.64,1) forwards, fl 5s 1s ease-in-out infinite alternate;border-radius:56px;padding:18px;background:#111;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 3px #333"><img src="${D.kakao}" style="height:820px;border-radius:40px;display:block"></div></div>`); },
  arch(){ set(tag('구성')+`<div class="c" style="gap:60px"><div class="row" style="align-items:center;gap:0"><div class="glass node in">🙋 사용자<small>자기소개 한 문장</small></div><div class="line" id="l1" style="margin:0 0"></div><div class="glass node in" style="animation-delay:.9s">🤖 에이전트<small>Be My Agent · 설명</small></div><div class="line" id="l2"></div><div class="glass node in" style="animation-delay:1.9s;border-color:var(--o);box-shadow:0 0 90px rgba(255,138,31,.45)">⚙️ MCP 서버<small>판정 엔진 · 공고 ${D.n_opps}건</small></div></div><div class="row" id="rr"></div></div>`);
   at(.6,()=>document.getElementById('l1').style.width='150px');at(1.6,()=>document.getElementById('l2').style.width='150px');
@@ -111,5 +113,6 @@ const scenes={
   set(tag('확인')+`<div class="c"><div class="row">${[0,1,2].map(k).join('')}</div><h2 class="in" style="animation-delay:2s">추천 · 순서 · 점수 <span class="v">모두 동일</span></h2></div>`); },
  end(){ set(`<div class="c"><div class="lg pop" style="width:200px;height:200px;font-size:116px;box-shadow:0 0 140px rgba(255,138,31,.7)">콕</div><h1 class="in" style="animation-delay:.4s;font-size:104px">찾지 말고, <span class="o">콕</span> 집어 받으세요</h1><div class="pill in" style="animation-delay:1.3s;background:#fff;color:#111;font-size:44px">kokkok.gwon.run</div></div>`); }
 };
-(scenes[SC]||(()=>{}))();
+window.__start=()=>{(D.sents||[]).forEach(x=>{at(x.t,()=>{S.style.display='';S.textContent=x.text});});(scenes[SC]||(()=>{}))()};
+window.__frame=async t=>{for(const a of document.getAnimations()){if(a.__s===undefined){a.__s=t;a.pause()}a.currentTime=(t-a.__s)*1000}await window.__tick(t)};
 </script></body></html>

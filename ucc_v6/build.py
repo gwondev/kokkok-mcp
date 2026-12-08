@@ -6,7 +6,6 @@ ONLY=r_wait,r_ev python3 build.py   그 장면만 다시 찍고 나머지는 재
 import asyncio, json, os, subprocess, sys, urllib.parse, glob
 H=os.path.dirname(os.path.abspath(__file__)); OUT=H+"/out"; TMP=OUT+"/tmp"; os.makedirs(TMP,exist_ok=True); os.makedirs(OUT+"/shots",exist_ok=True)
 D=json.load(open(H+"/data.json",encoding="utf-8")); N=json.load(open(H+"/narr.json",encoding="utf-8"))
-M=json.load(open(os.path.join(H,D["rec_marks"])))
 ENC=["-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p","-r","30"]
 GAP=0.32
 # 장면: (이름, 문장 번호들(1부터))
@@ -28,28 +27,39 @@ def plan():
         out.append({"name":name,"sents":sents,"dur":d,"start":round(t0,2)}); t0+=d
     return out,t0
 def params(sc):
-    return {**{k:D[k] for k in ("n_opps","hl","ver","survey_line") if k in D},"rec":D["rec_video"],"broll":D["broll"],"kakao":D["kakao_img"],"m":M,"sents":sc["sents"],"dur":sc["dur"]}
+    man=json.load(open(os.path.join(H,D["rec_dir"],"manifest.json")))
+    if man.get("hl"): D["hl"]={**D["hl"],**{k:v for k,v in man["hl"].items() if v}}
+    return {**{k:D[k] for k in ("n_opps","hl","ver","survey_line") if k in D},"rec":D["rec_dir"],"man":json.load(open(os.path.join(H,D["rec_dir"],"manifest.json"))),"broll":D["broll_dir"],"broll_n":len(glob.glob(os.path.join(H,D["broll_dir"],"*.jpg"))),"kakao":D["kakao_img"],"sents":sc["sents"],"dur":sc["dur"]}
+async def render(b,sc,mode):
+    from datetime import datetime
+    url=f"file://{H}/m.html?s={sc['name']}&d="+urllib.parse.quote(json.dumps(params(sc),ensure_ascii=False))
+    pg=await b.new_page(viewport={"width":1920,"height":1080})
+    await pg.clock.install(time=datetime(2026,1,1)); await pg.goto(url); await pg.clock.pause_at(datetime(2026,1,1,0,0,5))
+    await pg.evaluate("window.__start()")
+    n=int(round(sc["dur"]*30))
+    if mode=="shots":
+        k=int(min(n-5,max(80,n*0.7)))
+        for i in range(0,k,3): await pg.clock.run_for(100); await pg.evaluate("t=>window.__frame(t)",(i+3)/30)
+        await pg.screenshot(path=f"{OUT}/shots/{sc['name']}.jpg",type="jpeg",quality=80); await pg.close(); return
+    fin=f"{TMP}/{sc['name']}.mp4"; tmp=f"{TMP}/{sc['name']}.part.mp4"
+    ff=await asyncio.create_subprocess_exec("ffmpeg","-v","error","-y","-f","image2pipe","-framerate","30","-c:v","mjpeg","-i","-",*ENC,"-an",tmp,stdin=asyncio.subprocess.PIPE)
+    for i in range(n):
+        await pg.evaluate("t=>window.__frame(t)",i/30)
+        ff.stdin.write(await pg.screenshot(type="jpeg",quality=92)); await ff.stdin.drain()
+        await pg.clock.run_for(33 if i%3 else 34)
+    ff.stdin.close(); rc=await ff.wait(); await pg.close()
+    if rc==0: os.replace(tmp,fin)
+    print("scene",sc["name"],sc["dur"],rc,flush=True)
 async def run(mode):
     from playwright.async_api import async_playwright
     P,total=plan(); only=set(filter(None,os.environ.get("ONLY","").split(",")))
+    todo=[sc for sc in P if mode=="shots" or not(only and sc["name"] not in only and os.path.exists(f"{TMP}/{sc['name']}.mp4"))]
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required","--allow-file-access-from-files"])
-        for sc in P:
-            url=f"file://{H}/m.html?s={sc['name']}&d="+urllib.parse.quote(json.dumps(params(sc),ensure_ascii=False))
-            if mode=="shots":
-                pg=await b.new_page(viewport={"width":1920,"height":1080}); await pg.goto(url)
-                await pg.wait_for_timeout(int(min(sc["dur"]-0.3,max(2.6,sc["dur"]*0.7))*1000))
-                await pg.screenshot(path=f"{OUT}/shots/{sc['name']}.jpg",type="jpeg",quality=80); await pg.close(); continue
-            fin=f"{TMP}/{sc['name']}.mp4"
-            if only and sc["name"] not in only and os.path.exists(fin): continue
-            vd=f"{TMP}/v_{sc['name']}"; os.makedirs(vd,exist_ok=True)
-            for f in glob.glob(vd+"/*.webm"): os.remove(f)
-            ctx=await b.new_context(viewport={"width":1920,"height":1080},record_video_dir=vd,record_video_size={"width":1920,"height":1080})
-            pg=await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(int((sc["dur"]+0.7)*1000)); await ctx.close()
-            webm=glob.glob(vd+"/*.webm")[0]; tmp=f"{TMP}/{sc['name']}.part.mp4"
-            sh("ffmpeg","-v","error","-y","-ss","0.4","-i",webm,"-t",f"{sc['dur']:.2f}","-vf","fps=30,format=yuv420p",*ENC,"-an",tmp); os.replace(tmp,fin)
-            print("scene",sc["name"],sc["dur"],flush=True)
-        await b.close()
+        b=await p.chromium.launch(args=["--allow-file-access-from-files"])
+        sem=asyncio.Semaphore(4)
+        async def one(sc):
+            async with sem: await render(b,sc,mode)
+        await asyncio.gather(*[one(sc) for sc in todo]); await b.close()
     if mode=="shots": return
     lst=TMP+"/list.txt"; open(lst,"w").write("".join(f"file '{TMP}/{s['name']}.mp4'\n" for s in P))
     sh("ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",lst,"-c","copy",TMP+"/video.mp4")
