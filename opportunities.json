@@ -5406,5 +5406,124 @@
    }
   ],
   "how_to_apply": "서류를 갖춰 학부대학 담당자 메일(hs.jeon@snu.ac.kr)로 제출, 메일 제목 [언어교육원 외국어 교육비] (학번) (성명)"
+ },
+ {
+  "id": "Y05",
+  "category": "지원사업",
+  "title": "광주 남구 청년 자격증 취득 지원(응시료)",
+  "organizer": "광주광역시 남구",
+  "url": "https://www.youthcenter.go.kr/youthPolicy/ythPlcyTotalSearch/ythPlcyDetail/20260408005400212626",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-18",
+  "announce": null,
+  "benefit_text": "자격증 응시료 지원(1인 연 2회, 최대 20만 원) — 국가기술자격·어학·한국사",
+  "benefit_max_krw": 200000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "광주",
+  "tags": [
+   "생활비",
+   "취업",
+   "어학",
+   "전공무관"
+  ],
+  "eligibility_text": "공고일 전일부터 신청일까지 광주 남구 거주사실(주민등록 기준)이 확인 가능해야 함 / 자격증 시험 응시료 지원(1인 연 2회, 최대 20만원 한도) ... 국가기술자격증(541종), 어학(16종), 한국사",
+  "conditions": {
+   "region_residence": [
+    "광주"
+   ],
+   "region_local": "광주 남구",
+   "unemployed_required": true,
+   "other": "실제 응시 후 신청(응시 인정 2026.1.1~12.17). 미취업 확인 서류(건강보험자격득실확인서) 필요. 연령은 공고문 확인 필요",
+   "needs_check": "광주 남구에 주민등록이 되어 있는지 / 공고문의 연령 기준"
+  },
+  "documents": [
+   {
+    "name": "응시확인서·성적표, 결제영수증, 주민등록초본, 건강보험자격득실확인서, 통장사본",
+    "how": "남구청 방문 또는 이메일"
+   }
+  ],
+  "how_to_apply": "남구청 일자리정책과 청년정책팀 방문 또는 이메일 신청",
+  "source": "온통청년 청년정책 API(한국고용정보원)"
+ },
+ {
+  "id": "Y06",
+  "category": "지원사업",
+  "title": "서귀포시 취업준비 청년 자격증 등 응시료 지원",
+  "organizer": "제주특별자치도 서귀포시",
+  "url": "https://seogwipo.go.kr/group/selfgoverning/planning/application/intro.htm",
+  "source_checked": "2026-12-07",
+  "deadline": "2026-12-31",
+  "announce": null,
+  "benefit_text": "응시료 1인 10만 원 범위 내 횟수 제한 없이 지원(예산 소진 시 조기 마감)",
+  "benefit_max_krw": 100000,
+  "winners": null,
+  "lottery": false,
+  "effort": "document",
+  "region": "제주",
+  "tags": [
+   "생활비",
+   "취업",
+   "전공무관"
+  ],
+  "eligibility_text": "신청일 현재 주민등록 상 주소지가 서귀포시인 미취업 청년(신청일 기준 만 19세 이상 ~ 39세 이하) / 1인당 10만원 범위 내 횟수 제한 없이 지원 가능",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 39,
+   "region_residence": [
+    "제주"
+   ],
+   "region_local": "제주 서귀포시",
+   "unemployed_required": true,
+   "other": "예산 소진 시 조기 마감. 아르바이트 등 근로 중이거나 직장가입자면 불가. 응시일 인정 ~2026.12.31",
+   "needs_check": "서귀포시에 주민등록이 되어 있는지"
+  },
+  "documents": [
+   {
+    "name": "성적표·응시확인서, 영수증, 통장사본, 건강보험자격득실, 사업자등록사실여부, 주민등록초본",
+    "how": "홈페이지 등록 후 이메일 제출"
+   }
+  ],
+  "how_to_apply": "서귀포시 응시료 지원사업 홈페이지 등록 → 서류 이메일 제출",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
+ },
+ {
+  "id": "Y07",
+  "category": "지원사업",
+  "title": "인천 i-패스 — 청년 대중교통비 환급",
+  "organizer": "인천광역시",
+  "url": "https://youth.incheon.go.kr/youthpolicy/youthPolicyInfoDetail.do?poly_seq=371",
+  "source_checked": "2026-12-07",
+  "deadline": null,
+  "announce": null,
+  "benefit_text": "대중교통비 30% 정률 환급(청년 39세까지 확대, 모두의카드 연계 자동 환급)",
+  "benefit_max_krw": null,
+  "winners": null,
+  "lottery": false,
+  "effort": "short",
+  "region": "인천",
+  "tags": [
+   "생활비",
+   "전공무관"
+  ],
+  "eligibility_text": "(인천 i - 패스) 청년 나이 39세까지 확대 지원 / 30% 정률환급액, 모두의 카드 기준금액 초과분 중 큰 금액 자동 환급",
+  "conditions": {
+   "age_min": 19,
+   "age_max": 39,
+   "region_residence": [
+    "인천"
+   ],
+   "other": "연중 운영(마감 없음). 모두의카드(K-패스)로 월 15회 이상 이용 시 자동 환급. K-패스(전국)와 같은 카드로 받음",
+   "needs_check": "인천 거주 여부(원문은 연령·이용 횟수만 표기)"
+  },
+  "documents": [
+   {
+    "name": "모두의카드(K-패스) 교통카드",
+    "how": "카드 발급·회원가입"
+   }
+  ],
+  "how_to_apply": "모두의카드(K-패스) 카드 발급·회원가입 후 이용하면 자동 환급",
+  "source": "온통청년 청년정책 API(한국고용정보원) + 기관 원문"
  }
 ]
