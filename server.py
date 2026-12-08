@@ -223,8 +223,10 @@ def _profile_with_intro(profile, intro: str):
     parsed = pp["프로필"]
     info = {"프로필": parsed, "인식": pp["인식"], "빠진_항목": pp["빠진_항목"],
             "프로필_안내": pp.get("프로필_안내") or pp["안내"]}
-    if _empty_profile(profile) or not isinstance(profile, dict):
+    if _empty_profile(profile):
         return parsed, info
+    if not isinstance(profile, dict):  # 시연 프로필('A'·'B')은 그대로
+        return profile, {"안내": "profile이 함께 와서 profile을 썼어요(intro는 해석하지 않음)."}
     merged = dict(profile)
     for k, v in parsed.items():
         if k == "interests":
