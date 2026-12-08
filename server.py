@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.10"
+VERSION = "1.11"
 
 
 # ───────────── 관대한 입력 처리 ─────────────
@@ -208,7 +208,52 @@ def recommend(profile: Any = None, category: str = "", today: str = "", top_n: A
         top_n = 6  # 자기소개로 처음 추천할 때는 개수를 고정(더 보기는 show_all)
     r = engine.recommend(prof, category, today, 6 if top_n is None else top_n, exclude_ids, keyword, detail,
                          show_all is True or str(show_all).strip().lower() in ("true", "1", "yes"))
-    return {**r, **({"자기소개_해석": info} if info else {})}
+    out = {**r, **({"자기소개_해석": info} if info else {})}
+    if not detail and not (show_all is True or str(show_all).strip().lower() in ("true", "1", "yes")):
+        out = {"표시용_답변": _render_reco(r, prof if isinstance(prof, dict) else (info or {}).get("프로필")), **out}
+    return out
+
+
+def _cut(t, n):
+    t = " ".join(str(t or "").split())
+    return t if len(t) <= n else t[: n - 1] + "…"
+
+
+def _render_reco(r: dict, prof: dict | None) -> str:
+    """recommend 결과를 출력 형식 그대로 글로 만든다(같은 결과 = 한 글자도 같은 답변)."""
+    L = [f"🔎 콕콕 · 기준일 {r.get('기준일', '')} · 공고 {len(engine.OPPS) if hasattr(engine, 'OPPS') else ''}건 판정".replace("공고 건", "공고")]
+    p = prof if isinstance(prof, dict) else {}
+    if p:
+        parts = [p.get("school"), f"{p['grade']}학년" if p.get("grade") else None, p.get("status"),
+                 f"만 {p['age']}세" if p.get("age") else None, f"{p['residence']} 거주" if p.get("residence") else None,
+                 p.get("major"), " · ".join(p.get("interests") or []) or None]
+        parts = [x for x in parts if x]
+        if parts:
+            L.append("👤 알아들은 정보: " + " · ".join(parts))
+    for k in ("학교_안내", "프로필_안내", "안내"):
+        if r.get(k):
+            L.append(str(r[k]))
+    items = r.get("지원가능") or []
+    L.append(f"📌 지원 가능 {len(items)}건 (맞춤순)")
+    for i, x in enumerate(items, 1):
+        mm = str(x.get("마감") or "")[5:10].replace("-", "/")
+        L.append(f"{i}. {x.get('점수')}점 {x.get('공고명')} — {_cut(x.get('혜택'), 40)} · {x.get('D-day', '')} (마감 {mm})")
+        if x.get("근거_원문"):
+            L.append(f'   ✔ 근거: "{_cut(x.get("근거_원문"), 60)}"')
+        for c in [c for c in (x.get("조건별") or []) if c.get("판정") == "확인 필요"][:2]:
+            L.append(f"   △ {c.get('조건')} — {_cut(c.get('이유'), 30)}")
+        L.append(f"   🔗 {x.get('링크', '')} · 출처: {x.get('출처', '')}")
+        L.append(f"   점수: {x.get('점수식', '')}")
+    ex = r.get("제외") or []
+    if ex:
+        n_ex = (r.get("집계") or {}).get("불충족", len(ex))
+        L.append(f"🚫 제외한 공고 ({n_ex}건)")
+        for e in ex[:3]:
+            L.append(f"- {e.get('공고명')} — ✖ {(e.get('사유') or {}).get('이유', '')}")
+        if n_ex > 3:
+            L.append(f"- 외 {n_ex - 3}건")
+    L.append('💬 이렇게 말해 보세요: "1번 나 돼?" · "2번 서류 뭐 필요해?" · "1번 마감 넣어 줘" · "준비 일정 짜 줘"')
+    return "\n".join(L)
 
 
 def _empty_profile(p) -> bool:

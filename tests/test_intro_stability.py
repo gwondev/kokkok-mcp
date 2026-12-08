@@ -48,3 +48,12 @@ def test_top_n_fixed_with_intro():
     a = _key(asyncio.run(server.recommend(intro=intro)))
     for n in (3, 5, 10, 20):
         assert _key(asyncio.run(server.recommend(intro=intro, top_n=n))) == a
+
+
+def test_rendered_answer_identical():
+    for intro in INTROS:
+        a = asyncio.run(server.recommend(intro=intro))["표시용_답변"]
+        for n in NOISE:
+            if "profile" in n:
+                continue
+            assert asyncio.run(server.recommend(intro=intro, **n))["표시용_답변"] == a, (intro, n)
