@@ -1,0 +1,18 @@
+[fc#0 @ 0x5581d5356540] Invalid file index 11 in filtergraph description [1:a]adelay=400|400,volume=1.0[n0];[3:a]adelay=27200|27200,volume=1.0[n2];[5:a]adelay=52199|52199,volume=1.0[n4];[7:a]adelay=82120|82120,volume=1.0[n6];[9:a]adelay=103960|103960,volume=1.0[n8];[11:a]adelay=122560|122560,volume=1.0[n10];[13:a]adelay=140060|140060,volume=1.0[n12];[15:a]adelay=158140|158140,volume=1.0[n14];[17:a]volume=0.1,afade=t=in:d=1.5,afade=t=out:st=171.62:d=3[bg];[n0][n2][n4][n6][n8][n10][n12][n14][bg]amix=inputs=9:normalize=0,atrim=0:174.62[a].
+Error initializing complex filters: Invalid argument
+Traceback (most recent call last):
+  File "/home/claude/ucc_v5/build.py", line 163, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/ucc_v5/build.py", line 155, in main
+    sh("ffmpeg", "-v", "error", "-y", "-i", silent, *ins, "-filter_complex", fc, "-map", "0:v", "-map", "[a]",
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       "-vf", vf, *ENC, "-c:a", "aac", "-b:a", "160k", "-t", f"{total:.2f}", "-movflags", "+faststart", final)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/ucc_v5/build.py", line 20, in sh
+    subprocess.run([str(x) for x in a], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['ffmpeg', '-v', 'error', '-y', '-i', '/home/claude/ucc_v5/out/tmp/video.mp4', '-i', '/home/claude/ucc_v5/audio/S1.wav', '-i', '/home/claude/ucc_v5/audio/S2.wav', '-i', '/home/claude/ucc_v5/audio/S3.wav', '-i', '/home/claude/ucc_v5/audio/S4.wav', '-i', '/home/claude/ucc_v5/audio/S5.wav', '-i', '/home/claude/ucc_v5/audio/S6.wav', '-i', '/home/claude/ucc_v5/audio/S7.wav', '-i', '/home/claude/ucc_v5/audio/S8.wav', '-stream_loop', '-1', '-i', '/home/claude/ucc_v5/audio/bgm.mp3', '-filter_complex', '[1:a]adelay=400|400,volume=1.0[n0];[3:a]adelay=27200|27200,volume=1.0[n2];[5:a]adelay=52199|52199,volume=1.0[n4];[7:a]adelay=82120|82120,volume=1.0[n6];[9:a]adelay=103960|103960,volume=1.0[n8];[11:a]adelay=122560|122560,volume=1.0[n10];[13:a]adelay=140060|140060,volume=1.0[n12];[15:a]adelay=158140|158140,volume=1.0[n14];[17:a]volume=0.1,afade=t=in:d=1.5,afade=t=out:st=171.62:d=3[bg];[n0][n2][n4][n6][n8][n10][n12][n14][bg]amix=inputs=9:normalize=0,atrim=0:174.62[a]', '-map', '0:v', '-map', '[a]', '-vf', 'ass=/home/claude/ucc_v5/out/tmp/cap.ass', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '160k', '-t', '174.62', '-movflags', '+faststart', '/home/claude/ucc_v5/out/kokkok_ucc.mp4']' returned non-zero exit status 234.

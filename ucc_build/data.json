@@ -1,0 +1,22 @@
+{
+ "rec_video": "assets/raw3.webm",
+ "rec_marks": "assets/marks3.json",
+ "crop": [
+  171,
+  0,
+  1024,
+  576
+ ],
+ "kakao_img": "assets/kakao_card.png",
+ "broll": "assets/broll.webm",
+ "n_opps": 139,
+ "q_kinds": 40,
+ "q_runs": 46,
+ "median": 23.7,
+ "measure_date": "2026-12-08",
+ "s_n": 8,
+ "s_found": 8,
+ "s_check": 4,
+ "s_match": 4,
+ "s_nps": 8.3
+}
