@@ -878,11 +878,15 @@ def recommend(profile=None, category: str = "", today: str = "", top_n: int = 10
     front, back = [], []
     loose = 0  # 관심·전공·요청 어느 것과도 맞지 않는 공고 수(상위 노출 제한)
     cap = 2 if n is None or n <= 6 else max(2, n // 3)
+    sw0 = [w for w in wants if w not in SOFT_WANTS]
+    want_hits = sum(1 for r in ok + need if r["_back"] is None and r["_strong"]) if sw0 else 0
+    if want_hits >= 3:  # 찾는 종류와 맞는 공고가 3건 이상이면 무관한 공고로 빈칸을 채우지 않는다
+        cap = 0
     for r in sorted(ok + need, key=key):
         if r["_back"] is None and r["_rank"] >= 9:  # 무관 + '공공기관' 같은 넓은 태그만 맞은 공고
             loose += 1
             if loose > cap:
-                r["_back"] = f"관심·전공·찾는 종류와 맞지 않는 공고 — 상위 노출은 {cap}건까지"
+                r["_back"] = (f"관심·전공·찾는 종류와 맞지 않는 공고 — 상위 노출은 {cap}건까지" if cap else "찾는 종류와 맞는 공고가 충분해 관심·전공과 무관한 공고는 기본 목록에서 뺌")
         if r["_back"] is None and empty and len(front) >= 3:
             r["_back"] = "프로필이 비어 있어 최대 3건만 먼저 보여 줌"
         (back if r["_back"] else front).append(r)

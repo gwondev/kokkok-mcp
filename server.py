@@ -19,7 +19,7 @@ import engine
 import features
 import integrations
 
-VERSION = "1.8"
+VERSION = "1.9"
 
 
 # ───────────── 관대한 입력 처리 ─────────────

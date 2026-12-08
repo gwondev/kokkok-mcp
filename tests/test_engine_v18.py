@@ -45,3 +45,9 @@ def test_unrequested_contest_not_in_default_list():
 def test_grad_student_unclear_undergrad_scholarship_back():
     p = prof("서울대 대학원 석사과정 컴퓨터공학 전공, 서울 거주 27살. 연구 장학금 찾아요.")
     assert not {"S01", "S11", "S12", "S13"} & set(top(p))
+
+
+def test_no_unrelated_filler_when_enough_wanted():
+    p = prof("부산대 기계공학부 4학년, 부산 거주, 26살 남자. 군대 다녀왔고 공기업 체험형 인턴 찾아요.")
+    got = E.recommend(p, top_n=6, today="2026-12-15")["지원가능"]
+    assert len(got) >= 3 and all(r["요청일치"] for r in got)
