@@ -779,13 +779,13 @@ async def _wait_job(jid: str) -> JSONResponse:
     return JSONResponse(body, status_code=code)
 
 
-CURRENT_AGENT_URL = "https://kokkok-b7a477.agent.be-myagent.ai/agent/v1/run"  # Agent 릴리즈 v1.5 (2026-12-08 배포)
+CURRENT_AGENT_URL = "https://kokkok-92b50a.agent.be-myagent.ai/agent/v1/run"  # Agent 릴리즈 v1.8 (2026-12-09 배포)
 
 
 @mcp.custom_route("/api/chat", methods=["POST"])
 async def api_chat(request: Request):
     url = os.environ.get("AGENT_URL")
-    if url and "kokkok-9a51df" in url:  # 옛 운영 릴리즈(v1.0, 샘플) 주소면 현재 운영 릴리즈로 — 주소는 비밀값이 아님
+    if url and ("kokkok-9a51df" in url or "kokkok-b7a477" in url):  # 옛 운영 릴리즈(v1.0, 샘플) 주소면 현재 운영 릴리즈로 — 주소는 비밀값이 아님
         url = CURRENT_AGENT_URL
     key = os.environ.get("AGENT_API_KEY")
     if not url or not key or os.environ.get("KOKKOK_NO_EXTERNAL"):
